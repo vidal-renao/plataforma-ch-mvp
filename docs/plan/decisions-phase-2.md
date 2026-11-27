@@ -1,0 +1,32 @@
+# Decisiones y desviaciones — Fase 2
+
+## T2.1 Empleo temporal y directo
+- La modalidad se decide por empleador. Cualquier indicio de misión (documento temporal aunque esté pendiente, o empresa de destino) cuenta como temporal.
+- Empleo directo solo con un contrato que conste: `arbeitsvertrag` o `unbefristet`. Mixto exige ambos juegos; desconocido exige el juego temporal.
+- Interpretación pendiente de revisión jurídica.
+
+## T2.2 Reviewer por caso
+- Una concesión (`case_review_grants`) cubre un documento o un permiso, máximo 30 días, revocable una sola vez.
+- El reviewer solo tiene `SELECT (id, user_id)`. El contenido se lee con `review_document` / `review_permit`, que auditan antes de devolver. Postgres no puede auditar un `SELECT`.
+- Las funciones `SECURITY DEFINER` son una lista cerrada comprobada por pgTAP. Solo `erase_user_data` escribe en tablas protegidas.
+- La auditoría de lectura depende de que la transacción se confirme (PostgREST confirma por defecto; no habilitar `tx=rollback`).
+- Los archivos de Storage siguen denegados al reviewer (decisión del propietario aún abierta).
+- No hay pantalla para conceder o revocar: solo API.
+
+## T2.3 Supresión (ADR)
+Orden: (1) `erase_user_data` (una transacción; bloquea nuevas escrituras), (2) purga de la carpeta del usuario por la API de Storage, (3) borrado lógico en Auth, (4) vaciado de email e IP en `auth.audit_log_entries` y segunda purga. Cada paso es repetible.
+
+**Método:** sobrescritura y borrado irreversibles (anonimización de campos), **no** crypto-shredding con claves por usuario. La tarea nombra "crypto-shredding": esta es una desviación que requiere aprobación.
+
+**Se elimina:** nombres de empleador y empresa, misión, ruta y hash del archivo, tipo de documento, perfiles de permiso, apuntes propuestos, notas y copias de datos en `audit_log`, archivos, email de Auth.
+
+**Permanece (seudónimo bajo el UUID):** periodos y cantón de los documentos; apuntes confirmados con concepto (incluido enfermedad/accidente), horas e importes; eventos de auditoría sin datos. Requiere revisión jurídica para decidir si basta bajo nDSG/RGPD.
+
+**No cubierto:** copias de seguridad, WAL, registros del proveedor (Auth, Storage, Postgres) y subidas multiparte a medias.
+
+### Riesgos aceptados tras la auditoría Opus
+- El reviewer puede deducir `verification_status` por el error de una transición inválida, sin fila de lectura.
+- La excepción depende de `current_user = 'postgres'` más una marca: una futura función definer, un job o una sesión SQL de operador la heredarían. Endurecer con un rol propietario dedicado antes de Gate 1.
+- Los JWT `reviewer` de un usuario suprimido no deben emitirse (hoy nadie los emite).
+
+La excepción a la inmutabilidad exige a la vez `current_user = 'postgres'` (contexto definer) y la marca local `app.erasure` del usuario.

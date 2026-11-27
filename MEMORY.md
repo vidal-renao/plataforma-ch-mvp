@@ -23,7 +23,7 @@
 89 unitarios, 97 pgTAP, 11 de API local, 6 E2E, typecheck y lint sin errores, `npm audit` 0. Salida en `docs/evidence/`. Todo ejecutado sobre el árbol final.
 
 ## Fase 2 (decidido por el propietario)
-- `reviewer` por caso y con consentimiento expreso; nunca acceso global a expedientes médicos. Las políticas actuales aún son globales: no emitir JWT `reviewer`.
+- `reviewer` por caso y con consentimiento expreso; nunca acceso global a expedientes médicos. Implementado en T2.2 (solo local); sigue sin emitirse ningún JWT `reviewer`.
 
 ## Antes de Gate 1
 - [x] Revisión de enlaces ELI (2026-11-27): AVIG, AVIV, AIG y UVG en `registry.ts`; `alv.evidence` y `permit.third_country` con `legal_review_pending: false` por instrucción del propietario.
@@ -33,4 +33,7 @@
 - [x] `npm run verify` incluye `test:rls` (requiere `npx supabase start`).
 
 ## Progreso Fase 2 (docs/tasks/phase-2.md)
-- [ ] T2.1 a T2.10 pendientes de ejecución (plan aprobado, listo para iniciar con Sonnet 5.5 / gpt-5.3-codex).
+- [x] Bloque A (T2.1–T2.3), rama `feat/phase-2`: empleo temporal/directo, reviewer por caso, supresión nDSG/RGPD. Auditoría Opus de T2.2/T2.3 aplicada (sus correcciones no se han reauditado). T2.1 solo autoverificada.
+- [ ] Bloque B (T2.4–T2.7)
+- [ ] Bloque C (T2.8–T2.10)
+- Decisiones: `docs/plan/decisions-phase-2.md` (la supresión NO es crypto-shredding: requiere aprobación).

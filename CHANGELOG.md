@@ -1,5 +1,11 @@
 # Changelog
 
+## Fase 2 — Bloque A (2026-11-27, sin publicar)
+- EARS-LEG-002: la puerta ALV distingue empleo temporal y directo; nuevo tipo `arbeitsvertrag`.
+- EARS-SEC-002: acceso del reviewer por recurso (`case_review_grants`), con expiración, revocación y lectura auditada.
+- EARS-SEC-002: `erase_user_data` y servicio de supresión (base de datos, Storage, Auth y su registro).
+- Correcciones de la auditoría Opus: email/IP en el registro de Auth, carrera con la supresión, ruta reservada, rastro de consentimiento.
+
 ## [Sin publicar] — Fase 1 (2026-11-27)
 
 | Tarea | EARS | Implementación | Tests |

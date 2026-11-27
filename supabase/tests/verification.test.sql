@@ -71,13 +71,21 @@ select throws_ok($$ update public.documents set content_sha256 = repeat('b', 64)
 select throws_ok($$ update public.documents set verification_status = 'officially_verified' where id = '10000000-0000-4000-8000-0000000000e2' $$,
   'P0001', null, 'no se verifica lo que el usuario no ha confirmado');
 
--- Reviewer
+-- Reviewer: desde T2.2 necesita una concesión activa por recurso
+reset role;
+insert into public.case_review_grants (user_id, reviewer_id, document_id, consent_text_version, expires_at)
+select user_id, '00000000-0000-4000-8000-0000000000f1', id, 'v1', now() + interval '1 day'
+  from public.documents where user_id = '00000000-0000-4000-8000-0000000000e1';
+insert into public.case_review_grants (user_id, reviewer_id, permit_id, consent_text_version, expires_at)
+select user_id, '00000000-0000-4000-8000-0000000000f1', id, 'v1', now() + interval '1 day'
+  from public.permit_profiles where user_id = '00000000-0000-4000-8000-0000000000e1';
 set local role reviewer;
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000000f1","role":"reviewer"}';
 select lives_ok($$ update public.documents set verification_status = 'officially_verified' where id = '10000000-0000-4000-8000-0000000000e1' $$, 'reviewer verifica');
-select is((select verification_status from public.documents where id = '10000000-0000-4000-8000-0000000000e1'), 'officially_verified', 'queda verificado');
+select is((select public.review_document('10000000-0000-4000-8000-0000000000e1') ->> 'verification_status'), 'officially_verified', 'queda verificado');
 select lives_ok($$ update public.permit_profiles set back_side_verified = true, work_authorized = true where id = '30000000-0000-4000-8000-0000000000e1' $$, 'reviewer marca permiso');
-select is((select back_side_verified and work_authorized from public.permit_profiles where id = '30000000-0000-4000-8000-0000000000e1'), true, 'queda marcado');
+select is((select (p ->> 'back_side_verified')::boolean and (p ->> 'work_authorized')::boolean
+  from public.review_permit('30000000-0000-4000-8000-0000000000e1') p), true, 'queda marcado');
 select throws_ok($$ update public.documents set employer_name = 'x' $$, '42501', null, 'reviewer no edita datos');
 select throws_ok($$ update public.permit_profiles set canton = 'ZH' $$, '42501', null, 'reviewer no edita el permiso');
 select throws_ok($$ delete from public.permit_profiles $$, '42501', null, 'reviewer no borra');
@@ -86,7 +94,7 @@ select throws_ok($$ select * from storage.objects $$, '42501', null, 'reviewer n
 select throws_ok($$ update public.documents set verification_status = 'officially_verified' where id = '10000000-0000-4000-8000-0000000000e3' $$,
   'P0001', null, 'sin archivo respaldado no hay verificación oficial');
 set local request.jwt.claims = '{"role":"reviewer"}';
-select is_empty($$ select * from public.documents $$, 'reviewer sin sub no ve nada');
+select is_empty($$ select id from public.documents $$, 'reviewer sin sub no ve nada');
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000000e1","role":"reviewer"}';
 select is_empty($$ update public.permit_profiles set work_authorized = false where id = '30000000-0000-4000-8000-0000000000e1' returning 1 $$,
   'nadie se revisa a sí mismo');
@@ -106,7 +114,7 @@ select ok(not has_table_privilege('anon', 'public.documents', 'select'), 'anon s
 select ok(not pg_has_role('authenticated', 'reviewer', 'member'), 'authenticated no es miembro de reviewer');
 
 select results_eq($$ select proname::text collate "default" from pg_proc where pronamespace = 'public'::regnamespace and prosecdef order by 1 $$,
-  array['write_audit'], 'ninguna otra función SECURITY DEFINER (escalaría los guards)');
+  array['erase_user_data', 'is_erased', 'redact_auth_trail', 'review_document', 'review_permit', 'write_audit'], 'lista cerrada de funciones SECURITY DEFINER');
 
 select * from finish();
 rollback;

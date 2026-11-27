@@ -101,7 +101,9 @@
       "assumption_permit_C": "Ausweis C laut Angabe.",
       "assumption_nationality_EU_EFTA": "Staatsangehörigkeit EU/EFTA.",
       "assumption_nationality_THIRD_COUNTRY": "Drittstaatsangehörigkeit.",
-      "assumption_weakest_evidence_level": "Es zählt der schwächste Nachweis der erforderlichen Dokumente."
+      "assumption_weakest_evidence_level": "Es zählt der schwächste Nachweis der erforderlichen Dokumente.",
+      "assumption_direct_employment": "Annahme: Direktanstellung beim Arbeitgeber.",
+      "assumption_employment_type_unknown": "Anstellungsart nicht belegt: Es werden die Nachweise für Personalverleih verlangt."
     },
     "items": {
       "rahmenvertrag": "Rahmenvertrag",
@@ -124,7 +126,9 @@
       "proof_rahmenvertrag": "Datei fehlt: Rahmenvertrag",
       "proof_einsatzvertrag": "Datei fehlt: Einsatzvertrag",
       "proof_arbeitgeberbescheinigung": "Datei fehlt: Arbeitgeberbescheinigung",
-      "proof_lohnabrechnung": "Datei fehlt: Lohnabrechnung"
+      "proof_lohnabrechnung": "Datei fehlt: Lohnabrechnung",
+      "arbeitsvertrag": "Arbeitsvertrag",
+      "proof_arbeitsvertrag": "Anhang fehlt: Arbeitsvertrag"
     }
   },
   "export": {

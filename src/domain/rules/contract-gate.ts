@@ -1,9 +1,28 @@
 import type { DocumentRecord, LedgerEntry, RuleConclusion } from "../schemas";
 import { conclude } from "./registry";
 
-const REQUIRED = ["rahmenvertrag", "einsatzvertrag", "arbeitgeberbescheinigung"] as const;
+/** Orden estable de los requisitos en la salida. */
+const ORDER = ["rahmenvertrag", "einsatzvertrag", "arbeitsvertrag", "arbeitgeberbescheinigung"] as const;
+type Requirement = (typeof ORDER)[number];
 /** `lohnabrechnung` representa el documento de origen de los apuntes. */
-export type RequiredDocument = (typeof REQUIRED)[number] | "lohnabrechnung";
+export type RequiredDocument = Requirement | "lohnabrechnung";
+
+type Modality = "temporary" | "direct" | "mixed" | "unknown";
+
+/** Sin prueba positiva de contrato directo se exige siempre el juego de empleo temporal. */
+const REQUIRED: Record<Modality, readonly Requirement[]> = {
+  temporary: ["rahmenvertrag", "einsatzvertrag", "arbeitgeberbescheinigung"],
+  unknown: ["rahmenvertrag", "einsatzvertrag", "arbeitgeberbescheinigung"],
+  direct: ["arbeitsvertrag", "arbeitgeberbescheinigung"],
+  mixed: ORDER,
+};
+
+const ASSUMPTIONS: Record<Modality, string[]> = {
+  temporary: ["assumption.temporary_work_personalverleih"],
+  direct: ["assumption.direct_employment"],
+  mixed: ["assumption.temporary_work_personalverleih", "assumption.direct_employment"],
+  unknown: ["assumption.employment_type_unknown"],
+};
 
 /** 0 = no hay documento; 1 = autodeclarado; 2 = respaldado por archivo; 3 = verificado oficialmente. */
 const LEVEL: Record<DocumentRecord["verification_status"], number> = {
@@ -13,6 +32,23 @@ const LEVEL: Record<DocumentRecord["verification_status"], number> = {
   document_backed: 2,
   officially_verified: 3,
 };
+
+const isTemporaryType = (t: string | null) => t === "rahmenvertrag" || t === "einsatzvertrag";
+/** Un contrato indefinido es un contrato de trabajo; uno de plazo fijo se registra como `arbeitsvertrag`. */
+const isDirectContract = (d: DocumentRecord) => d.doc_type === "arbeitsvertrag" || d.doc_type === "unbefristet";
+const proves = (d: DocumentRecord, type: Requirement) =>
+  type === "arbeitsvertrag" ? isDirectContract(d) : d.doc_type === type;
+
+/**
+ * Modalidad de un empleador. Cualquier indicio de misión (aunque el documento esté pendiente) cuenta;
+ * el empleo directo, en cambio, solo con un contrato que conste.
+ */
+function modalityOf(docs: readonly DocumentRecord[]): Modality {
+  const temporary = docs.some((d) => isTemporaryType(d.doc_type) || isTemporaryType(d.contract_type) || !!d.target_company);
+  const direct = docs.some((d) => isDirectContract(d) && LEVEL[d.verification_status] > 0);
+  if (temporary && direct) return "mixed";
+  return temporary ? "temporary" : direct ? "direct" : "unknown";
+}
 
 export interface AlvEvidenceResult {
   /** Documentos que no constan (o están pendientes o rechazados). */
@@ -34,26 +70,27 @@ export function evaluateAlvEvidence(input: {
   const confirmed = input.entries.filter((e) => e.status === "confirmed");
   const best = (levels: number[]) => Math.max(0, ...levels);
 
-  const levels: [RequiredDocument, number][] = REQUIRED.map((type) => {
-    const proofs = input.documents.filter((d) => d.doc_type === type);
-    if (confirmed.length === 0) return [type, best(proofs.map((d) => LEVEL[d.verification_status]))];
-    return [
-      type,
-      Math.min(
-        ...confirmed.map((e) =>
-          best(
-            proofs
-              .filter(
-                (d) =>
-                  d.employer_name === byId.get(e.document_id)?.employer_name &&
-                  d.period_start <= e.accrual_start &&
-                  d.period_end >= e.accrual_end,
-              )
-              .map((d) => LEVEL[d.verification_status]),
-          ),
-        ),
-      ),
-    ];
+  const ofEmployer = (name: string | undefined) => input.documents.filter((d) => d.employer_name === name);
+  const employers = confirmed.length
+    ? confirmed.map((e) => byId.get(e.document_id)?.employer_name)
+    : input.documents.map((d) => d.employer_name);
+  const modalities = new Map([...new Set(employers)].map((name) => [name, modalityOf(ofEmployer(name))]));
+  if (modalities.size === 0) modalities.set(undefined, "unknown");
+  const required = ORDER.filter((type) => [...modalities.values()].some((m) => REQUIRED[m].includes(type)));
+
+  const levels: [RequiredDocument, number][] = required.map((type) => {
+    if (confirmed.length === 0) {
+      return [type, best(input.documents.filter((d) => proves(d, type)).map((d) => LEVEL[d.verification_status]))];
+    }
+    const perEntry = confirmed.flatMap((e) => {
+      const employer = byId.get(e.document_id)?.employer_name;
+      if (!REQUIRED[modalities.get(employer)!].includes(type)) return [];
+      const covering = ofEmployer(employer).filter(
+        (d) => proves(d, type) && d.period_start <= e.accrual_start && d.period_end >= e.accrual_end,
+      );
+      return [best(covering.map((d) => LEVEL[d.verification_status]))];
+    });
+    return [type, Math.min(...perEntry)];
   });
   if (confirmed.length > 0) {
     const sources = confirmed.map((e) => byId.get(e.document_id));
@@ -76,13 +113,16 @@ export function evaluateAlvEvidence(input: {
         : ({
             status: "PENDIENTE_VERIFICACION",
             message_key: "alv.evidence_missing",
-            evidence_status: missing.length >= REQUIRED.length ? "FALTANTE" : "PARCIAL",
+            evidence_status: missing.length >= required.length ? "FALTANTE" : "PARCIAL",
           } as const);
 
   const { conclusion } = conclude(
     "alv.evidence",
     confirmed.flatMap((e) => [e.accrual_start, e.accrual_end]),
-    { ...outcome, assumptions: ["assumption.temporary_work_personalverleih", "assumption.weakest_evidence_level"] },
+    {
+      ...outcome,
+      assumptions: [...new Set([...modalities.values()].flatMap((m) => ASSUMPTIONS[m])), "assumption.weakest_evidence_level"],
+    },
   );
   return { missing_documents: missing, needs_proof: needsProof, conclusion };
 }

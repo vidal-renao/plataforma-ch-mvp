@@ -101,7 +101,9 @@
       "assumption_permit_C": "Permit C as recorded.",
       "assumption_nationality_EU_EFTA": "EU/EFTA national.",
       "assumption_nationality_THIRD_COUNTRY": "Third-country national.",
-      "assumption_weakest_evidence_level": "The weakest evidence among the required documents applies."
+      "assumption_weakest_evidence_level": "The weakest evidence among the required documents applies.",
+      "assumption_direct_employment": "Assumes direct employment.",
+      "assumption_employment_type_unknown": "Employment type not evidenced: temporary-work proofs are required."
     },
     "items": {
       "rahmenvertrag": "Framework contract",
@@ -124,7 +126,9 @@
       "proof_rahmenvertrag": "File missing: Framework contract",
       "proof_einsatzvertrag": "File missing: Assignment contract (Einsatzvertrag)",
       "proof_arbeitgeberbescheinigung": "File missing: Employer certificate (Arbeitgeberbescheinigung)",
-      "proof_lohnabrechnung": "File missing: Payslip"
+      "proof_lohnabrechnung": "File missing: Payslip",
+      "arbeitsvertrag": "Employment contract (Arbeitsvertrag)",
+      "proof_arbeitsvertrag": "Attachment missing: Employment contract (Arbeitsvertrag)"
     }
   },
   "export": {

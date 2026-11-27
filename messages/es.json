@@ -101,7 +101,9 @@
       "assumption_permit_C": "Permiso C según lo registrado.",
       "assumption_nationality_EU_EFTA": "Nacionalidad UE/AELC.",
       "assumption_nationality_THIRD_COUNTRY": "Nacionalidad de tercer país.",
-      "assumption_weakest_evidence_level": "Cuenta la evidencia más débil entre los documentos requeridos."
+      "assumption_weakest_evidence_level": "Cuenta la evidencia más débil entre los documentos requeridos.",
+      "assumption_direct_employment": "Se asume empleo directo.",
+      "assumption_employment_type_unknown": "Modalidad de empleo sin acreditar: se exigen las pruebas de trabajo temporal."
     },
     "items": {
       "rahmenvertrag": "Contrato marco (Rahmenvertrag)",
@@ -124,7 +126,9 @@
       "proof_rahmenvertrag": "Falta adjuntar: Contrato marco (Rahmenvertrag)",
       "proof_einsatzvertrag": "Falta adjuntar: Contrato de misión (Einsatzvertrag)",
       "proof_arbeitgeberbescheinigung": "Falta adjuntar: Certificado del empleador (Arbeitgeberbescheinigung)",
-      "proof_lohnabrechnung": "Falta adjuntar: Nómina"
+      "proof_lohnabrechnung": "Falta adjuntar: Nómina",
+      "arbeitsvertrag": "Contrato de trabajo (Arbeitsvertrag)",
+      "proof_arbeitsvertrag": "Falta adjuntar: Contrato de trabajo (Arbeitsvertrag)"
     }
   },
   "export": {

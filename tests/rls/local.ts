@@ -10,6 +10,7 @@ const env = Object.fromEntries(
 export const api = env.API_URL!;
 export const anon = env.ANON_KEY!;
 export const serviceKey = env.SERVICE_ROLE_KEY!;
+export const jwtSecret = env.JWT_SECRET!;
 if (!/^http:\/\/(127\.0\.0\.1|localhost):/.test(api)) throw new Error("solo contra Supabase local");
 
 export interface Session {

@@ -25,6 +25,7 @@ export const DocumentSchema = z
       "rahmenvertrag",
       "einsatzvertrag",
       "unbefristet",
+      "arbeitsvertrag",
       "lohnabrechnung",
       "arbeitgeberbescheinigung",
       "arztzeugnis",
