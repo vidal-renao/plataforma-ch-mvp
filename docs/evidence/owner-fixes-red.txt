@@ -1,0 +1,123 @@
+
+ RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+
+ ❯ tests/unit/employer-modality-breakdown.test.ts (4 tests | 3 failed) 31ms
+   ❯ EARS-LEG-002/005 — modalidad por empleador (4)
+     × con dos empleadores indica cuál es cuál y no mezcla supuestos genéricos 20ms
+     × incluye el empleador de modalidad sin acreditar 4ms
+     × textos en los tres idiomas 1ms
+ ❯ tests/unit/extraction-eu.test.ts (18 tests | 3 failed) 28ms
+   ❯ EARS-SEC-002 — proveedor europeo (12)
+     × fija el endpoint de Frankfurt aunque el entorno apunte fuera de la UE 17ms
+     × en Bedrock no se envían betas ni modelos de respaldo, y un rechazo es un error 1ms
+   ❯ consentimiento explícito antes de enviar (6)
+     × el texto nombra destino y región en los tres idiomas 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/employer-modality-breakdown.test.ts > EARS-LEG-002/005 — modalidad por empleador > con dos empleadores indica cuál es cuál y no mezcla supuestos genéricos
+AssertionError: expected undefined to deeply equal [ { …(2) }, { …(2) } ]
+
+- Expected:
+[
+  {
+    "employer_name": "Direkt Handels GmbH",
+    "modality": "direct",
+  },
+  {
+    "employer_name": "Temporär AG Basel",
+    "modality": "temporary",
+  },
+]
+
++ Received:
+undefined
+
+ ❯ tests/unit/employer-modality-breakdown.test.ts:14:44
+     12|   it("con dos empleadores indica cuál es cuál y no mezcla supuestos ge…
+     13|     const { conclusion } = evaluateAlvEvidence(demo);
+     14|     expect(conclusion.employer_modalities).toEqual([
+       |                                            ^
+     15|       { employer_name: "Direkt Handels GmbH", modality: "direct" },
+     16|       { employer_name: "Temporär AG Basel", modality: "temporary" },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  tests/unit/employer-modality-breakdown.test.ts > EARS-LEG-002/005 — modalidad por empleador > incluye el empleador de modalidad sin acreditar
+TypeError: undefined is not iterable (cannot read property Symbol(Symbol.iterator))
+ ❯ tests/unit/employer-modality-breakdown.test.ts:26:44
+     24|     const entry: LedgerEntry = { ...demo.entries[0]!, id: "ex", docume…
+     25|     const { conclusion } = evaluateAlvEvidence({ documents: [...demo.d…
+     26|     expect(conclusion.employer_modalities).toContainEqual({ employer_n…
+       |                                            ^
+     27|   });
+     28|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  tests/unit/employer-modality-breakdown.test.ts > EARS-LEG-002/005 — modalidad por empleador > textos en los tres idiomas
+TypeError: Cannot convert undefined or null to object
+ ❯ tests/unit/employer-modality-breakdown.test.ts:38:21
+     36|   it("textos en los tres idiomas", () => {
+     37|     for (const m of [de, en, es]) {
+     38|       expect(Object.keys(m.guidance.modality).sort()).toEqual(["direct…
+       |                     ^
+     39|       expect(m.guidance.modalityTitle).toBeTruthy();
+     40|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  tests/unit/extraction-eu.test.ts > EARS-SEC-002 — proveedor europeo > fija el endpoint de Frankfurt aunque el entorno apunte fuera de la UE
+AssertionError: expected { provider: 'claude', …(1) } to match object { provider: 'bedrock-eu', …(1) }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "external": true,
+-   "provider": "bedrock-eu",
++   "provider": "claude",
+  }
+
+ ❯ tests/unit/extraction-eu.test.ts:24:23
+     22|     const extractor = getExtractor(env, create);
+     23|     expect(create).toHaveBeenCalledWith({ awsRegion: "eu-central-1", b…
+     24|     expect(extractor).toMatchObject({ provider: "bedrock-eu", external…
+       |                       ^
+     25|   });
+     26|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  tests/unit/extraction-eu.test.ts > EARS-SEC-002 — proveedor europeo > en Bedrock no se envían betas ni modelos de respaldo, y un rechazo es un error
+TypeError: Cannot read properties of undefined (reading 'messages')
+ ❯ Object.extract src/services/extraction/claude.ts:49:42
+     47|       if (!source) throw new Error("unsupported file type for extracti…
+     48|
+     49|       const response = await client.beta.messages.create({
+       |                                          ^
+     50|         model,
+     51|         max_tokens: 16000,
+ ❯ tests/unit/extraction-eu.test.ts:46:78
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  tests/unit/extraction-eu.test.ts > consentimiento explícito antes de enviar > el texto nombra destino y región en los tres idiomas
+TypeError: .toMatch() expects to receive a string, but got undefined
+ ❯ tests/unit/extraction-eu.test.ts:104:32
+    102|   it("el texto nombra destino y región en los tres idiomas", () => {
+    103|     for (const m of [de, en, es]) {
+    104|       expect(m.review.consent).toMatch(/Amazon Bedrock/);
+       |                                ^
+    105|       expect(m.review.consent).toMatch(/Frankfurt|Fráncfort/);
+    106|       expect(m.review.consent).toMatch(/eu-central-1/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  6 failed | 16 passed (22)
+   Start at  14:51:12
+   Duration  2.26s (import 86%, transform 11%, tests 2%, worker 1%)
+

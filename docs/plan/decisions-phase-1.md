@@ -53,6 +53,6 @@
 
 ## Decisiones del propietario pendientes
 1. **Acceso a archivos del `reviewer`.** Hoy no puede abrir los archivos de Storage; se decidirá junto con la asignación por caso.
-2. **Supresión nDSG/RGPD frente a append-only.** Los apuntes confirmados, la auditoría (que contiene copias de datos) y los originales no pueden borrarse. Falta un procedimiento de supresión.
+2. **Supresión nDSG/RGPD frente a append-only.** (Resuelto en la Fase 2: ver `decisions-phase-2.md`.) Los apuntes confirmados, la auditoría (que contiene copias de datos) y los originales no pueden borrarse. Falta un procedimiento de supresión.
 3. **Región `eu-central-1`.** No verificable en local; comprobar al crear el proyecto remoto.
 4. **Cifrado en reposo.** Depende del proveedor; no hay cifrado a nivel de columna.

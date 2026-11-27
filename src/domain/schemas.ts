@@ -98,6 +98,11 @@ export const RuleConclusionSchema = z.strictObject({
   assumptions: z.array(text).min(1),
   evidence_status: EvidenceStatusSchema,
   legal_review_pending: z.boolean(),
+  /** Solo cuando hay más de un empleador: qué modalidad se ha aplicado a cada uno. */
+  employer_modalities: z
+    .array(z.strictObject({ employer_name: text, modality: z.enum(["temporary", "direct", "mixed", "unknown"]) }))
+    .min(2)
+    .optional(),
 });
 
 export type DocumentRecord = z.infer<typeof DocumentSchema>;

@@ -10,6 +10,7 @@ import {
   type ActionResult,
 } from "@/app/[locale]/documents/[id]/actions";
 import type { DocumentRecord, LedgerEntry } from "@/domain/schemas";
+import { CONSENT_TEXT_VERSION } from "@/services/extraction/consent";
 import { FIELD_NAMES, type ExtractedField } from "@/services/extraction/types";
 import { DocumentViewer } from "./document-viewer";
 import { useHydrated } from "./use-hydrated";
@@ -22,7 +23,16 @@ const OPTIONS: Record<string, string[]> = {
 const METADATA = new Set(["employer_name", "target_company", "period_start", "period_end"]);
 const control = "mt-1 block w-full rounded border border-slate-300 p-1 disabled:bg-slate-100";
 
-export function ReviewScreen({ document, entries }: { document: DocumentRecord; entries: LedgerEntry[] }) {
+export function ReviewScreen({
+  document,
+  entries,
+  externalExtraction,
+}: {
+  document: DocumentRecord;
+  entries: LedgerEntry[];
+  externalExtraction: boolean;
+}) {
+  const [consent, setConsent] = useState(false);
   const t = useTranslations("review");
   const values = useTranslations("history.values");
   const [fields, setFields] = useState<ExtractedField[]>([]);
@@ -41,7 +51,13 @@ export function ReviewScreen({ document, entries }: { document: DocumentRecord; 
 
   async function extract() {
     setExtractError(false);
-    const res = await fetch(`/api/documents/${document.id}/extract`, { method: "POST" });
+    const res = await fetch(`/api/documents/${document.id}/extract`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(externalExtraction && consent ? { consent: CONSENT_TEXT_VERSION } : {}),
+    });
+    // cada envío requiere marcar de nuevo
+    setConsent(false);
     if (!res.ok) return setExtractError(true);
     const { fields: found } = (await res.json()) as { fields: ExtractedField[] };
     setFields(found);
@@ -77,7 +93,13 @@ export function ReviewScreen({ document, entries }: { document: DocumentRecord; 
           labels={{ previous: t("previous"), next: t("next"), noPreview: t("no_preview"), failed: t("viewer_failed"), download: t("download") }}
         />
         <div>
-          <button type="button" data-testid="extract" disabled={!ready} onClick={extract} className="rounded border border-slate-900 px-3 py-1">
+          {externalExtraction && (
+            <label className="mb-2 flex items-start gap-2 text-sm">
+              <input type="checkbox" data-testid="extraction-consent" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+              <span>{t("consent")}</span>
+            </label>
+          )}
+          <button type="button" data-testid="extract" disabled={!ready || (externalExtraction && !consent)} onClick={extract} className="rounded border border-slate-900 px-3 py-1">
             {t("extract")}
           </button>
           <p className="mt-1 text-xs text-slate-600">{t("proposal_notice")}</p>

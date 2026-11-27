@@ -20,6 +20,8 @@ test("extraer, resaltar, corregir, proponer y confirmar", async ({ page }) => {
   await expect(page.getByTestId("viewer-canvas")).toHaveAttribute("data-rendered", "true");
   await expect(page.getByTestId("highlight")).toHaveCount(0);
 
+  // proveedor simulado: nada sale del sistema, no se pide consentimiento
+  await expect(page.getByTestId("extraction-consent")).toHaveCount(0);
   await page.getByTestId("extract").click();
   await expect(page.locator('input[name="quantity"]')).toHaveValue("120");
   await expect(page.getByTestId("confidence-quantity")).toContainText("76");

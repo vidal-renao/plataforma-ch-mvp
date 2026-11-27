@@ -42,6 +42,18 @@ export function GuidanceLayers({ guidance, eventDate }: { guidance: Guidance; ev
             <p>{t("effective", { date: c.effective_date })} · {t("consulted", { date: c.last_consulted })}</p>
             <p>{t("evidence")}: {t(`evidenceStatus.${c.evidence_status}`)}</p>
             {c.legal_review_pending && <p className="font-medium">{t("review_pending")}</p>}
+            {c.employer_modalities && (
+              <>
+                <p>{t("modalityTitle")}:</p>
+                <ul data-testid="employer-modalities" className="list-disc pl-5">
+                  {c.employer_modalities.map((e) => (
+                    <li key={e.employer_name}>
+                      {e.employer_name}: {t(`modality.${e.modality}`)}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
             <p>{t("assumptions")}:</p>
             <ul className="list-disc pl-5">
               {c.assumptions.map((a) => (

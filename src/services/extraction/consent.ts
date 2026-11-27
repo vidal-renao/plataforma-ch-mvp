@@ -1,0 +1,30 @@
+/**
+ * Consentimiento antes de que un documento salga del sistema. Sin SDK: también lo importa la interfaz.
+ * Cambiar el texto de `review.consent` obliga a subir la versión.
+ */
+import type { DocumentExtractor, ExtractionInput, ExtractionResult } from "./types";
+
+export const CONSENT_TEXT_VERSION = "bedrock-eu-frankfurt-v1";
+export const EXTERNAL_PROVIDER = "bedrock-eu";
+export const EXTERNAL_REGION = "eu-central-1";
+
+export class ConsentRequiredError extends Error {
+  constructor() {
+    super("explicit consent required");
+    this.name = "ConsentRequiredError";
+  }
+}
+
+/** Comprueba, registra y solo entonces envía. Si el registro falla, no sale nada. */
+export async function runExtraction(args: {
+  extractor: DocumentExtractor;
+  consentVersion: string | undefined;
+  recordConsent: () => Promise<void>;
+  input: ExtractionInput;
+}): Promise<ExtractionResult> {
+  if (args.extractor.external) {
+    if (args.consentVersion !== CONSENT_TEXT_VERSION) throw new ConsentRequiredError();
+    await args.recordConsent();
+  }
+  return args.extractor.extract(args.input);
+}

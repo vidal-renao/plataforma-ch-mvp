@@ -26,5 +26,6 @@ const PAYSLIP = [
 
 export const mockExtractor: DocumentExtractor = {
   provider: "mock",
+  external: false,
   extract: async ({ docType }) => ({ fields: docType === "lohnabrechnung" ? [...HEADER, ...PAYSLIP] : HEADER }),
 };

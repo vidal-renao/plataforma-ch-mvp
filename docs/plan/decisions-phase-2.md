@@ -10,7 +10,6 @@
 - La subida deja el documento `pending`; pasa a `document_backed` en `/confirm`, tras la revisión del usuario, porque entonces se congelan los metadatos.
 
 ## Limitaciones conocidas
-- Con dos empleadores de distinta modalidad, la conclusión ALV lista "trabajo temporal" y "empleo directo" sin decir a cuál corresponde cada una (también en el PDF).
 - El original se sirve por una ruta con sesión, no por URL firmada temporal (criterio QA de EARS-DOC-001).
 - La supresión depende de un trigger en `storage.objects`: comprobar que puede crearse en un proyecto alojado.
 - La referencia de misión se recoge al subir; la pantalla de revisión no la edita.
@@ -26,7 +25,7 @@
 ## T2.3 Supresión (ADR)
 Orden: (1) `erase_user_data` (una transacción; bloquea nuevas escrituras), (2) purga de la carpeta del usuario por la API de Storage, (3) borrado lógico en Auth, (4) vaciado de email e IP en `auth.audit_log_entries` y segunda purga. Cada paso es repetible.
 
-**Método:** sobrescritura y borrado irreversibles (anonimización de campos), **no** crypto-shredding con claves por usuario. La tarea nombra "crypto-shredding": esta es una desviación que requiere aprobación.
+**Método:** sobrescritura y borrado irreversibles (anonimización de campos), sin crypto-shredding por ahora (aprobado por el propietario, ver abajo).
 
 **Se elimina:** nombres de empleador y empresa, misión, ruta y hash del archivo, tipo de documento, perfiles de permiso, apuntes propuestos, notas y copias de datos en `audit_log`, archivos, email de Auth.
 
@@ -52,7 +51,7 @@ La excepción a la inmutabilidad exige a la vez `current_user = 'postgres'` (con
 - Fechas y UUID se validan en la frontera de consulta (`src/domain/query.ts`), no en los esquemas de registro: el fixture canónico usa ids de texto.
 
 ## T2.9 Expediente PDF
-- `pdf-lib` con fuentes estándar: solo WinAnsi; otros caracteres se transliteran o se sustituyen por "?" y se avisa en el documento.
+- `pdf-lib`; las fuentes estándar iniciales se han sustituido: DejaVu Sans embebida (ver abajo).
 - Incluye solo apuntes confirmados, sin prorrateo. El CSV se mantiene.
 - La carta es un borrador en alemán, sin citar obligaciones legales, con huecos para los datos personales. Falta revisión lingüística y jurídica.
 
@@ -61,3 +60,19 @@ La excepción a la inmutabilidad exige a la vez `current_user = 'postgres'` (con
 - Auth: `supabase/config.toml` es de desarrollo (`sign_in_sign_ups = 600`, sin confirmación de correo). El servidor Next llama a Auth con una sola IP: falta limitación por cliente. El alta revela si un correo ya existe.
 - Sin límite de frecuencia en subida ni extracción; cada subida ocupa hasta 20 MB en memoria.
 - CSP parcial (`frame-ancestors`, `object-src`, `base-uri`): falta una política de scripts.
+
+## Decisiones del propietario (2026-11-27)
+1. **Supresión:** aprobada la anonimización y borrado irreversibles, sin crypto-shredding por ahora. **Antes de Gate 1: validar jurídicamente los apuntes residuales bajo UUID** (incluidos enfermedad y accidente).
+2. **Original (EARS-DOC-001):** aprobado servirlo por ruta protegida que comprueba la sesión activa.
+3. **Extractor:** la salida fuera de la UE sigue bloqueada; proveedor europeo con consentimiento explícito.
+
+## Extractor europeo (`bedrock-eu`)
+- Amazon Bedrock con endpoint fijado en el código a `eu-central-1`; la variable `ANTHROPIC_BEDROCK_MANTLE_BASE_URL` no puede desviarlo. Solo ids `anthropic.*` (sin perfiles `us.`/`global.`/`apac.`).
+- Sin modelos de respaldo (Bedrock no los admite). Certificados médicos: nunca se envían.
+- Consentimiento por documento y envío: se comprueba en el servidor y se guarda en `extraction_consents` antes de enviar.
+- **No verificado:** nunca se ha llamado a Bedrock. La cuenta AWS debe confirmar que el modelo está disponible en `eu-central-1` y que la inferencia no sale de la región.
+- Credenciales AWS reales = credenciales productivas: requieren Gate 1 (CLAUDE.md §4).
+- El tipo de documento lo declara el usuario: un certificado médico mal clasificado se enviaría si el usuario consiente.
+
+## PDF
+- DejaVu Sans y Bold embebidas con subconjunto (paquete `dejavu-fonts-ttf`, con su licencia). Cubre latín extendido, griego y cirílico; no chino, japonés ni emoji (salen "?" con aviso). Sin composición de derecha a izquierda.

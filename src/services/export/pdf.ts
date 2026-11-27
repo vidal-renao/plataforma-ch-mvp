@@ -1,23 +1,27 @@
 /**
- * PDF generado en el servidor con las fuentes estándar de PDF (sin recursos externos).
- * Esas fuentes solo cubren WinAnsi: el resto de caracteres se translitera o se sustituye por "?".
+ * PDF generado en el servidor con DejaVu Sans embebida (latín extendido, griego, cirílico), sin recursos
+ * externos. Los caracteres que la fuente no tiene (p. ej. chino o emoji) se sustituyen por "?" y se avisa.
  */
-import { PDFDocument, StandardFonts, type PDFFont, type PDFPage } from "pdf-lib";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import fontkit from "@pdf-lib/fontkit";
+import { PDFDocument, type PDFFont, type PDFPage } from "pdf-lib";
 import type { DossierModel } from "@/domain/export/model";
 import type messages from "../../../messages/de.json";
 
-const EXTRA = "€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ";
-const encodable = (c: string) => {
-  const code = c.codePointAt(0)!;
-  return (code >= 0x20 && code <= 0x7e) || (code >= 0xa0 && code <= 0xff) || EXTRA.includes(c);
-};
+const FONT_DIR = ["node_modules", "dejavu-fonts-ttf", "ttf"];
+let fonts: Promise<[Buffer, Buffer]> | undefined;
+const loadFonts = () =>
+  (fonts ??= Promise.all([
+    readFile(path.join(process.cwd(), ...FONT_DIR, "DejaVuSans.ttf")),
+    readFile(path.join(process.cwd(), ...FONT_DIR, "DejaVuSans-Bold.ttf")),
+  ]));
 
-export function toWinAnsi(text: string): string {
+/** Sin esta comprobación, un carácter ausente sería un recuadro vacío y sin aviso. */
+export function toRenderable(text: string, has: (codePoint: number) => boolean): string {
   return Array.from(text.normalize("NFC"), (c) => {
-    if (/[\s\u0000-\u001f]/.test(c)) return " ";
-    if (encodable(c)) return c;
-    const base = c.normalize("NFD").replace(/\p{M}/gu, "");
-    return base !== c && Array.from(base).every(encodable) ? base : "?";
+    if (/[\s\u0000-\u001f\u007f]/.test(c)) return " ";
+    return has(c.codePointAt(0)!) ? c : "?";
   }).join("");
 }
 
@@ -27,12 +31,16 @@ class Writer {
   private page!: PDFPage;
   private y = 0;
   replaced = false;
+  private glyphs: Set<number>;
 
   constructor(
     private pdf: PDFDocument,
     private font: PDFFont,
     private bold: PDFFont,
   ) {
+    // solo lo que cubren las dos fuentes
+    const regular = new Set(font.getCharacterSet());
+    this.glyphs = new Set(bold.getCharacterSet().filter((c) => regular.has(c)));
     this.newPage();
   }
 
@@ -48,7 +56,7 @@ class Writer {
   text(raw: string, options: { size?: number; bold?: boolean } = {}) {
     const size = options.size ?? 10;
     const font = options.bold ? this.bold : this.font;
-    const clean = toWinAnsi(raw);
+    const clean = toRenderable(raw, (c) => this.glyphs.has(c));
     if (clean.includes("?") && !raw.includes("?")) this.replaced = true;
     const fits = (s: string) => font.widthOfTextAtSize(s, size) <= WIDTH - 2 * MARGIN;
     const lines: string[] = [];
@@ -86,7 +94,9 @@ const fill = (template: string, values: Record<string, string>) =>
 
 export async function renderDossierPdf(model: DossierModel, m: Messages): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
-  const doc = new Writer(pdf, await pdf.embedFont(StandardFonts.Helvetica), await pdf.embedFont(StandardFonts.HelveticaBold));
+  pdf.registerFontkit(fontkit);
+  const [regular, bold] = await loadFonts();
+  const doc = new Writer(pdf, await pdf.embedFont(regular, { subset: true }), await pdf.embedFont(bold, { subset: true }));
   const t = m.dossier;
   const heading = (title: string) => {
     doc.gap();
@@ -124,6 +134,10 @@ export async function renderDossierPdf(model: DossierModel, m: Messages): Promis
     doc.text(fill(m.guidance.effective, { date: c.effective_date }));
     for (const a of c.assumptions) {
       doc.text("- " + (a.startsWith("source:") ? a.slice("source:".length) : lookup(m.guidance.assumptionText, a)), { size: 9 });
+    }
+    if (c.employer_modalities) {
+      doc.text(m.guidance.modalityTitle + ":");
+      for (const e of c.employer_modalities) doc.text("- " + e.employer_name + ": " + lookup(m.guidance.modality, e.modality), { size: 9 });
     }
     if (c.legal_review_pending) doc.text(m.guidance.review_pending);
   }

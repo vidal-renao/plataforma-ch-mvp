@@ -116,13 +116,26 @@ export function evaluateAlvEvidence(input: {
             evidence_status: missing.length >= required.length ? "FALTANTE" : "PARCIAL",
           } as const);
 
+  const perEmployer = [...modalities]
+    .flatMap(([employer_name, modality]) => (employer_name ? [{ employer_name, modality }] : []))
+    .sort((a, b) => a.employer_name.localeCompare(b.employer_name, "de"));
+  // con varios empleadores, una lista común de supuestos parecería contradictoria
+  const several = perEmployer.length > 1;
+
   const { conclusion } = conclude(
     "alv.evidence",
     confirmed.flatMap((e) => [e.accrual_start, e.accrual_end]),
     {
       ...outcome,
-      assumptions: [...new Set([...modalities.values()].flatMap((m) => ASSUMPTIONS[m])), "assumption.weakest_evidence_level"],
+      assumptions: [
+        ...(several ? [] : [...new Set([...modalities.values()].flatMap((m) => ASSUMPTIONS[m]))]),
+        "assumption.weakest_evidence_level",
+      ],
     },
   );
-  return { missing_documents: missing, needs_proof: needsProof, conclusion };
+  return {
+    missing_documents: missing,
+    needs_proof: needsProof,
+    conclusion: several ? { ...conclusion, employer_modalities: perEmployer } : conclusion,
+  };
 }

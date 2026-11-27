@@ -41,6 +41,12 @@ test("EARS-FLT-001: 3+ filtros combinados y totales iguales a lo visible", async
   await expect(page.getByTestId("total-worked")).toHaveText("0");
 });
 
+test("EARS-LEG-005: modalidad desglosada por empleador", async ({ page }) => {
+  await page.goto("/es");
+  const items = page.getByTestId("employer-modalities").getByRole("listitem");
+  await expect(items).toHaveText(["Direkt Handels GmbH: Empleo directo", "Temporär AG Basel: Trabajo temporal (Personalverleih)"]);
+});
+
 test("EARS-DOC-003: cuatro capas como secciones separadas", async ({ page }) => {
   await page.goto("/es");
   for (const id of ["layer-facts", "layer-interpretation", "layer-pending", "layer-official"]) {

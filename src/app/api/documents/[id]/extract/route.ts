@@ -1,8 +1,15 @@
 import { apiSession, fail, ownDocument, sameOrigin } from "@/lib/api";
 import { getExtractor } from "@/services/extraction";
+import {
+  CONSENT_TEXT_VERSION,
+  ConsentRequiredError,
+  EXTERNAL_PROVIDER,
+  EXTERNAL_REGION,
+  runExtraction,
+} from "@/services/extraction/consent";
 import { detectFileType } from "@/services/verification/file-signature";
 
-/** EARS-DOC-002: devuelve una propuesta; no escribe nada. */
+/** EARS-DOC-002: devuelve una propuesta; solo escribe el consentimiento si el proveedor es externo. */
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const session = await apiSession();
   if (!session) return fail(401, "unauthorized");
@@ -14,15 +21,27 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const bytes = new Uint8Array(await data.arrayBuffer());
   const type = detectFileType(bytes);
   if (!type || type.source_type === "email") return fail(415, "unsupported");
+  const body = (await request.json().catch(() => null)) as { consent?: unknown } | null;
   try {
     const extractor = getExtractor(process.env as Parameters<typeof getExtractor>[0]);
-    const result = await extractor.extract({
-      bytes,
-      mime: type.mime,
-      docType: document.doc_type as Parameters<typeof extractor.extract>[0]["docType"],
+    const result = await runExtraction({
+      extractor,
+      consentVersion: typeof body?.consent === "string" ? body.consent : undefined,
+      recordConsent: async () => {
+        const { error: failed } = await session.supabase.from("extraction_consents").insert({
+          user_id: session.user.id,
+          document_id: document.id,
+          provider: EXTERNAL_PROVIDER,
+          region: EXTERNAL_REGION,
+          consent_text_version: CONSENT_TEXT_VERSION,
+        });
+        if (failed) throw new Error("consent not recorded");
+      },
+      input: { bytes, mime: type.mime, docType: document.doc_type as Parameters<typeof extractor.extract>[0]["docType"] },
     });
     return Response.json({ provider: extractor.provider, ...result });
-  } catch {
+  } catch (cause) {
+    if (cause instanceof ConsentRequiredError) return fail(400, "consent_required");
     return fail(502, "extraction_failed");
   }
 }

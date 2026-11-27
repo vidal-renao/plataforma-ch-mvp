@@ -136,6 +136,13 @@
       "arbeitsvertrag": "Employment contract (Arbeitsvertrag)",
       "proof_arbeitsvertrag": "Attachment missing: Employment contract (Arbeitsvertrag)",
       "permit_profile_missing": "No permit on record"
+    },
+    "modalityTitle": "Employment type per employer",
+    "modality": {
+      "temporary": "Temporary agency work (Personalverleih)",
+      "direct": "Direct employment",
+      "mixed": "Mixed: both sets of proof",
+      "unknown": "Not evidenced: temporary-work proofs"
     }
   },
   "export": {
@@ -208,7 +215,8 @@
       "invalid": "Check the fields.",
       "duplicate": "This entry already exists.",
       "failed": "The action failed."
-    }
+    },
+    "consent": "I explicitly consent to this document being sent to Amazon Bedrock (Anthropic model) in the EU Frankfurt region (eu-central-1) to suggest values."
   },
   "dossier": {
     "as_of": "As of {date}",

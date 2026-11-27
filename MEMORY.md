@@ -20,7 +20,7 @@
 - [x] Verificación en 3 niveles: cierra el hallazgo alto de autoverificación. Segunda revisión Opus aplicada (sus correcciones no se han reauditado).
 
 ## Última verificación
-Fase 2: 185 unitarios, 174 pgTAP, 17 de API local, 15 E2E, typecheck y lint sin errores (`docs/evidence/phase2-final-verification.txt`). `tests/rls/erasure.test.ts`: el proceso de Vitest se cerró solo una vez (código 3221226505, Windows); pasó 4 veces seguidas después. Causa sin investigar.
+Fase 2: 208 unitarios, 184 pgTAP, 17 de API local, 16 E2E, typecheck y lint sin errores (`docs/evidence/owner-fixes-green.txt`). `tests/rls/erasure.test.ts`: el proceso de Vitest se cerró solo una vez (código 3221226505, Windows); pasó 4 veces seguidas después. Causa sin investigar.
 
 ## Fase 2 (decidido por el propietario)
 - `reviewer` por caso y con consentimiento expreso; nunca acceso global a expedientes médicos. Implementado en T2.2 (solo local); sigue sin emitirse ningún JWT `reviewer`.
@@ -29,6 +29,8 @@ Fase 2: 185 unitarios, 174 pgTAP, 17 de API local, 15 E2E, typecheck y lint sin 
 - [x] Revisión de enlaces ELI (2026-11-27): AVIG, AVIV, AIG y UVG en `registry.ts`; `alv.evidence` y `permit.third_country` con `legal_review_pending: false` por instrucción del propietario.
 - [x] FZA (SR 0.142.112.681) confirmado por el propietario: `permit.eu_efta` con `legal_review_pending: false`.
 - [ ] Revisión jurídica de la interpretación de las reglas y de la ventana de cobertura 2026: la comprobación de enlaces no la cubre.
+- [ ] Validación jurídica de los apuntes residuales bajo UUID tras la supresión.
+- [ ] Bedrock UE: confirmar modelo y residencia en `eu-central-1` antes de configurar credenciales.
 - Decisiones del propietario y limitaciones: `docs/plan/decisions-phase-1.md`.
 - [x] `npm run verify` incluye `test:rls` (requiere `npx supabase start`).
 
@@ -36,4 +38,4 @@ Fase 2: 185 unitarios, 174 pgTAP, 17 de API local, 15 E2E, typecheck y lint sin 
 - [x] Bloque A (T2.1–T2.3), rama `feat/phase-2`: empleo temporal/directo, reviewer por caso, supresión nDSG/RGPD. Auditoría Opus de T2.2/T2.3 aplicada y reauditada en la revisión final. T2.1 solo autoverificada.
 - [x] Bloque B (T2.4–T2.7): Auth y rutas protegidas, subida con SHA-256, extractor (simulado por defecto; Claude bloqueado hasta Gate 1, nunca llamado) y revisión en pantalla dividida.
 - [x] Bloque C (T2.8–T2.10): prorrateo opcional y validación de consultas, expediente PDF y carta, flujo E2E y revisión final Opus (sin hallazgos altos; sus correcciones no se han reauditado).
-- Decisiones: `docs/plan/decisions-phase-2.md` (la supresión NO es crypto-shredding: requiere aprobación; lista de pendientes antes de Gate 1).
+- Decisiones: `docs/plan/decisions-phase-2.md` (supresión por anonimización aprobada por el propietario; pendientes antes de Gate 1).

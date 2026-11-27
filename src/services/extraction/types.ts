@@ -43,6 +43,8 @@ export interface ExtractionInput {
 }
 
 export interface DocumentExtractor {
-  readonly provider: "mock" | "claude";
+  readonly provider: "mock" | "claude" | "bedrock-eu";
+  /** true = el documento sale del sistema y exige consentimiento. */
+  readonly external: boolean;
   extract(input: ExtractionInput): Promise<ExtractionResult>;
 }

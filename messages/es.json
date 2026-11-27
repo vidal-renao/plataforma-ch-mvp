@@ -136,6 +136,13 @@
       "arbeitsvertrag": "Contrato de trabajo (Arbeitsvertrag)",
       "proof_arbeitsvertrag": "Falta adjuntar: Contrato de trabajo (Arbeitsvertrag)",
       "permit_profile_missing": "Sin permiso de residencia registrado"
+    },
+    "modalityTitle": "Modalidad por empleador",
+    "modality": {
+      "temporary": "Trabajo temporal (Personalverleih)",
+      "direct": "Empleo directo",
+      "mixed": "Mixta: se exigen ambos juegos de pruebas",
+      "unknown": "Sin acreditar: pruebas de trabajo temporal"
     }
   },
   "export": {
@@ -208,7 +215,8 @@
       "invalid": "Revisa los campos.",
       "duplicate": "Ese apunte ya existe.",
       "failed": "La acción ha fallado."
-    }
+    },
+    "consent": "Consiento expresamente que este documento se envíe a Amazon Bedrock (modelo de Anthropic) en la región UE de Fráncfort (eu-central-1) para proponer valores."
   },
   "dossier": {
     "as_of": "Situación a {date}",

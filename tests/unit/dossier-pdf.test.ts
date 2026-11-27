@@ -2,7 +2,7 @@ import { PDFDocument } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import { buildDossierModel } from "@/domain/export/model";
 import { demo } from "@/lib/demo-data";
-import { renderDossierPdf, toWinAnsi } from "@/services/export/pdf";
+import { renderDossierPdf, toRenderable } from "@/services/export/pdf";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import es from "../../messages/es.json";
@@ -54,11 +54,19 @@ describe("EARS-SEC-001 — PDF real", () => {
     expect((await PDFDocument.load(bytes)).getPageCount()).toBeGreaterThanOrEqual(3);
   });
 
-  it("nombres fuera de WinAnsi y muy largos no rompen la generación", async () => {
+  it("embebe una fuente Unicode", async () => {
+    const pdf = await PDFDocument.load(await renderDossierPdf(model(), de));
+    const names = pdf.context.enumerateIndirectObjects().map(([, o]) => String(o)).join(" ");
+    expect(names).toContain("DejaVuSans");
+    expect(names).not.toContain("Helvetica");
+  });
+
+  it("nombres sin glifo y muy largos no rompen la generación", async () => {
     const documents = demo.documents.map((d) => ({ ...d, employer_name: `Łódź 中文 ${"x".repeat(180)}` }));
     await expect(renderDossierPdf(model({ documents }), de)).resolves.toBeInstanceOf(Uint8Array);
-    expect(toWinAnsi("Zürich – “ok” Łódź 中")).toBe("Zürich – “ok” ?ódz ?");
-    expect(toWinAnsi("a\nb\tc\u0000")).toBe("a b c ");
+    const latin = (c: number) => c < 0x250 || (c >= 0x2010 && c <= 0x2030);
+    expect(toRenderable("Zürich Straße Señor – “ok” Łódź 中", latin)).toBe("Zürich Straße Señor – “ok” Łódź ?");
+    expect(toRenderable("a\nb\tc\u0000", latin)).toBe("a b c ");
   });
 
   it("sin datos también genera el borrador", async () => {

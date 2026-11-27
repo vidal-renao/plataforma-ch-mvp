@@ -136,6 +136,13 @@
       "arbeitsvertrag": "Arbeitsvertrag",
       "proof_arbeitsvertrag": "Anhang fehlt: Arbeitsvertrag",
       "permit_profile_missing": "Kein Ausweis erfasst"
+    },
+    "modalityTitle": "Beschäftigungsart je Arbeitgeber",
+    "modality": {
+      "temporary": "Personalverleih (temporär)",
+      "direct": "Direktanstellung",
+      "mixed": "Gemischt: beide Nachweissätze",
+      "unknown": "Nicht belegt: Nachweise für Personalverleih"
     }
   },
   "export": {
@@ -208,7 +215,8 @@
       "invalid": "Bitte Angaben prüfen.",
       "duplicate": "Diese Buchung existiert bereits.",
       "failed": "Aktion fehlgeschlagen."
-    }
+    },
+    "consent": "Ich willige ausdrücklich ein, dass dieses Dokument für Wertevorschläge an Amazon Bedrock (Modell von Anthropic) in der EU-Region Frankfurt (eu-central-1) gesendet wird."
   },
   "dossier": {
     "as_of": "Stand: {date}",
