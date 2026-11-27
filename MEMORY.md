@@ -54,3 +54,7 @@ Fase 3: 274 unitarios, 196 pgTAP, 20 de API/RLS local, 31 E2E (26 principales, 2
 ## Gate 0 y Mejoras Fase 3.1 (docs/tasks/phase-3-gate0-fixes.md)
 - [x] Gate 0 ejecutado en local con contratos, nóminas y Kündigung reales (Carejob AG y Servo Personal & Treuhand GmbH).
 - [ ] T3.7 a T3.10 pendientes de ejecución (mejoras reales detectadas en Gate 0: contratos indefinidos, Kündigung, parser GAV/Carejob/Servo, confirmación masiva y rediseño editorial del PDF).
+
+## Gate 0 y Mejoras Fase 3.1 (docs/tasks/phase-3-gate0-fixes.md)
+- [x] Gate 0 ejecutado en local con contratos, nóminas y Kündigung reales (Carejob AG y Servo Personal & Treuhand GmbH).
+- [ ] T3.7 a T3.10 pendientes de ejecución (mejoras reales detectadas en Gate 0: contratos indefinidos, Kündigung, parser GAV/Carejob/Servo, confirmación masiva y rediseño editorial del PDF).
