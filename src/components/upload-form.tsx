@@ -56,6 +56,10 @@ export function UploadForm({ contracts }: { contracts: { id: string; label: stri
         <input name="target_company" maxLength={200} className={control} />
       </label>
       <label>
+        {t("mission")}
+        <input name="mission_reference" maxLength={100} className={control} />
+      </label>
+      <label>
         {t("canton")}
         <input name="canton" required pattern="[A-Z]{2}" defaultValue="BS" className={control} />
       </label>

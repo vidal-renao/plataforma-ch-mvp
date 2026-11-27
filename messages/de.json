@@ -173,7 +173,8 @@
       "too_large": "Datei zu gross.",
       "invalid": "Angaben prüfen.",
       "generic": "Hochladen fehlgeschlagen."
-    }
+    },
+    "mission": "Einsatzreferenz"
   },
   "review": {
     "title": "Dokument prüfen",

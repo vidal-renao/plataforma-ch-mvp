@@ -173,7 +173,8 @@
       "too_large": "Archivo demasiado grande.",
       "invalid": "Revisa los campos.",
       "generic": "No se pudo subir."
-    }
+    },
+    "mission": "Referencia de misión"
   },
   "review": {
     "title": "Revisar documento",

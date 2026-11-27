@@ -32,6 +32,11 @@ describe("EARS-DOC-001 — metadatos de subida", () => {
     expect(DocumentMetadataSchema.parse({ ...ok, doc_type: "einsatzvertrag" }).contract_type).toBe("einsatzvertrag");
   });
 
+  it("conserva la referencia de misión", () => {
+    expect(DocumentMetadataSchema.parse({ ...ok, mission_reference: " M-17 " }).mission_reference).toBe("M-17");
+    expect(DocumentMetadataSchema.parse({ ...ok, mission_reference: "" }).mission_reference).toBeNull();
+  });
+
   it.each([
     { period_end: "2026-02-01" },
     { period_start: "01.03.2026" },

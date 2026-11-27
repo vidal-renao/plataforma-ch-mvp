@@ -173,7 +173,8 @@
       "too_large": "File too large.",
       "invalid": "Check the fields.",
       "generic": "Upload failed."
-    }
+    },
+    "mission": "Assignment reference"
   },
   "review": {
     "title": "Review document",

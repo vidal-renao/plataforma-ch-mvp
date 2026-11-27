@@ -9,6 +9,12 @@
 - La ruta es `<uid>/<sha256>.<ext>`: el nombre del cliente no se guarda.
 - La subida deja el documento `pending`; pasa a `document_backed` en `/confirm`, tras la revisión del usuario, porque entonces se congelan los metadatos.
 
+## Limitaciones conocidas
+- Con dos empleadores de distinta modalidad, la conclusión ALV lista "trabajo temporal" y "empleo directo" sin decir a cuál corresponde cada una (también en el PDF).
+- El original se sirve por una ruta con sesión, no por URL firmada temporal (criterio QA de EARS-DOC-001).
+- La supresión depende de un trigger en `storage.objects`: comprobar que puede crearse en un proyecto alojado.
+- La referencia de misión se recoge al subir; la pantalla de revisión no la edita.
+
 ## T2.2 Reviewer por caso
 - Una concesión (`case_review_grants`) cubre un documento o un permiso, máximo 30 días, revocable una sola vez.
 - El reviewer solo tiene `SELECT (id, user_id)`. El contenido se lee con `review_document` / `review_permit`, que auditan antes de devolver. Postgres no puede auditar un `SELECT`.

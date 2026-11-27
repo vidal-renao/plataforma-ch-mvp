@@ -20,7 +20,7 @@
 - [x] Verificación en 3 niveles: cierra el hallazgo alto de autoverificación. Segunda revisión Opus aplicada (sus correcciones no se han reauditado).
 
 ## Última verificación
-Fase 2: 184 unitarios, 174 pgTAP, 17 de API local, 15 E2E, typecheck y lint sin errores (`docs/evidence/audit-final-green.txt`). `tests/rls/erasure.test.ts`: el proceso de Vitest se cerró solo una vez (código 3221226505, Windows); pasó 4 veces seguidas después. Causa sin investigar.
+Fase 2: 185 unitarios, 174 pgTAP, 17 de API local, 15 E2E, typecheck y lint sin errores (`docs/evidence/phase2-final-verification.txt`). `tests/rls/erasure.test.ts`: el proceso de Vitest se cerró solo una vez (código 3221226505, Windows); pasó 4 veces seguidas después. Causa sin investigar.
 
 ## Fase 2 (decidido por el propietario)
 - `reviewer` por caso y con consentimiento expreso; nunca acceso global a expedientes médicos. Implementado en T2.2 (solo local); sigue sin emitirse ningún JWT `reviewer`.

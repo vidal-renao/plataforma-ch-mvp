@@ -11,6 +11,7 @@ export const DocumentMetadataSchema = z
     doc_type: DocumentSchema.shape.doc_type,
     employer_name: z.string().trim().min(1).max(200),
     target_company: optional(z.string().trim().min(1).max(200)),
+    mission_reference: optional(z.string().trim().min(1).max(100)),
     contract_document_id: optional(z.uuid()),
     canton: z.string().regex(/^[A-Z]{2}$/),
     period_start: z.iso.date(),
