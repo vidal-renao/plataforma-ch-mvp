@@ -11,7 +11,9 @@
     "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test:rls": "vitest run -c vitest.rls.config.ts"
+    "test:rls": "vitest run -c vitest.rls.config.ts",
+    "test:db": "supabase test db",
+    "verify": "npm run typecheck && npm run lint && npm run test && npm run test:db && npm run test:rls && npm run test:e2e"
   },
   "dependencies": {
     "next": "^15.5.29",

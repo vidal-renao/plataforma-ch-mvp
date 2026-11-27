@@ -64,7 +64,10 @@ export function GuidanceLayers({ guidance, eventDate }: { guidance: Guidance; ev
         {guidance.official.resolutions.length === 0 && <p>{t("no_resolution")}</p>}
         <ul>
           {guidance.official.references.map((r) => (
-            <li key={r.source_ref}>{r.source_ref} · {t("consulted", { date: r.consulted_on })}</li>
+            <li key={r.source_url}>
+              <a className="underline" href={r.source_url} rel="noreferrer" target="_blank">{r.source_ref}</a> ·{" "}
+              {t("consulted", { date: r.consulted_on })}
+            </li>
           ))}
         </ul>
       </Layer>

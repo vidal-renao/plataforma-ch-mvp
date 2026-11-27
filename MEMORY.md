@@ -20,12 +20,14 @@
 - [x] Verificación en 3 niveles: cierra el hallazgo alto de autoverificación. Segunda revisión Opus aplicada (sus correcciones no se han reauditado).
 
 ## Última verificación
-84 unitarios, 97 pgTAP, 11 de API local, 6 E2E, typecheck y lint sin errores, `npm audit` 0. Salida en `docs/evidence/`. Todo ejecutado sobre el árbol final.
+88 unitarios, 97 pgTAP, 11 de API local, 6 E2E, typecheck y lint sin errores, `npm audit` 0. Salida en `docs/evidence/`. Todo ejecutado sobre el árbol final.
 
 ## Fase 2 (decidido por el propietario)
 - `reviewer` por caso y con consentimiento expreso; nunca acceso global a expedientes médicos. Las políticas actuales aún son globales: no emitir JWT `reviewer`.
 
 ## Antes de Gate 1
-- Revisión jurídica del registro normativo (`src/domain/rules/registry.ts`, `legal_review_pending: true`).
+- [x] Revisión de enlaces ELI (2026-11-27): AVIG, AVIV, AIG y UVG en `registry.ts`; `alv.evidence` y `permit.third_country` con `legal_review_pending: false` por instrucción del propietario.
+- [ ] `permit.eu_efta` sigue `legal_review_pending: true` (FZA SR 0.142.112.681 enlazado, sin revisar).
+- [ ] Revisión jurídica de la interpretación de las reglas y de la ventana de cobertura 2026: la comprobación de enlaces no la cubre.
 - Decisiones del propietario y limitaciones: `docs/plan/decisions-phase-1.md`.
-- Incluir `npm run test:rls` en la batería de verificación.
+- [x] `npm run verify` incluye `test:rls` (requiere `npx supabase start`).

@@ -43,7 +43,8 @@ describe("EARS-LEG-005 — toda conclusión lleva fuente, vigencia, consulta, su
     ];
     for (const c of conclusions) {
       RuleConclusionSchema.parse(c);
-      expect(c.legal_review_pending).toBe(true);
+      // alv.evidence tiene fuentes revisadas; permit.eu_efta (FZA) sigue pendiente.
+      expect(c.legal_review_pending).toBe(c.rule_id === "permit.eu_efta");
     }
   });
 });

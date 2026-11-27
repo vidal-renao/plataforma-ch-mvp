@@ -15,6 +15,11 @@
 | T9 | FLT-001, DOC-003 | `filters.ts`, `guidance.ts`, `src/app/` | `history-ui.test.ts`, `history.spec.ts` |
 | T10 | SEC-001 | `src/domain/export/dossier.ts`, `export-form.tsx` | `history-ui.test.ts`, `export.spec.ts` |
 
+### Fuentes oficiales y verificación unificada (EARS-LEG-005)
+- [x] Revisión de enlaces ELI completada: sustituyen a la portada de Fedlex. En el endpoint oficial de datos de Fedlex, cada ELI corresponde a su número SR y no consta fecha de derogación; no se revisó el texto legal.
+- `alv.evidence` y `permit.third_country`: `legal_review_pending: false`. `permit.eu_efta` sigue pendiente (FZA).
+- La capa 4 enlaza cada norma citada. Nuevo script `npm run verify`. Test: `registry-sources.test.ts`.
+
 ### Verificación híbrida en 3 niveles (EARS-DOC-001/002, LEG-002/003, SEC-002)
 - Estados `self_declared`, `document_backed`, `officially_verified` (sustituyen a `verified`, que se degrada a `self_declared`).
 - Rol `reviewer`; el usuario ya no puede marcar `officially_verified`, `back_side_verified` ni `work_authorized`.

@@ -12,4 +12,5 @@ npx supabase start     # requiere Docker; puertos 553xx
 npx supabase db reset && npx supabase test db
 npm run test:rls       # aislamiento con JWT reales (requiere supabase start)
 npm run test:e2e       # compila y ejecuta Playwright en el puerto 3217
+npm run verify         # batería completa (requiere supabase start)
 ```

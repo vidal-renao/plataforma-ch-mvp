@@ -2,12 +2,26 @@ import type { EvidenceStatus, RuleConclusion, RuleStatus } from "../schemas";
 
 /**
  * Registro normativo versionado (datos, no lógica).
+ * Enlaces ELI de Fedlex consultados el 2026-11-27. `legal_review_pending: false` lo fija el propietario
+ * para las reglas cuyas fuentes revisó; no certifica la interpretación que hace el motor.
  * ATENCIÓN: `effective_from/to` es la ventana que cubre el MVP, NO una certificación de vigencia.
- * Ningún texto oficial se ha revisado jurídicamente: `legal_review_pending` es true (Gate 0).
  */
+export const SOURCES = {
+  AVIG: { ref: "AVIG (SR 837.0)", url: "https://www.fedlex.admin.ch/eli/cc/1982/2184_2184_2184/de" },
+  AVIV: { ref: "AVIV (SR 837.02)", url: "https://www.fedlex.admin.ch/eli/cc/1983/1205_1205_1205/de" },
+  AIG: { ref: "AIG (SR 142.20)", url: "https://www.fedlex.admin.ch/eli/cc/2007/758/de" },
+  /** Catalogada para KTG/UVG; ninguna regla la usa todavía. */
+  UVG: { ref: "UVG (SR 832.20)", url: "https://www.fedlex.admin.ch/eli/cc/1982/1676_1676_1676/de" },
+  FZA: { ref: "FZA (SR 0.142.112.681)", url: "https://www.fedlex.admin.ch/eli/cc/2002/243/de" },
+} as const;
+
+export type Source = (typeof SOURCES)[keyof typeof SOURCES];
+
 export interface RuleVersion {
   rule_id: string;
+  sources: readonly [Source, ...Source[]];
   source_ref: string;
+  /** Fuente principal (la primera de `sources`). */
   source_url: string;
   effective_from: string;
   effective_to: string;
@@ -15,20 +29,22 @@ export interface RuleVersion {
   legal_review_pending: boolean;
 }
 
-const version = (rule_id: string, source_ref: string): RuleVersion => ({
+const version = (rule_id: string, legal_review_pending: boolean, ...sources: [Source, ...Source[]]): RuleVersion => ({
   rule_id,
-  source_ref,
-  source_url: "https://www.fedlex.admin.ch/",
+  sources,
+  source_ref: sources.map((s) => s.ref).join(", "),
+  source_url: sources[0].url,
   effective_from: "2026-01-01",
   effective_to: "2026-12-31",
   last_consulted: "2026-11-27",
-  legal_review_pending: true,
+  legal_review_pending,
 });
 
 export const RULE_VERSIONS: readonly RuleVersion[] = [
-  version("alv.evidence", "AVIG (SR 837.0), AVIV (SR 837.02)"),
-  version("permit.eu_efta", "FZA (SR 0.142.112.681), AIG (SR 142.20)"),
-  version("permit.third_country", "AIG (SR 142.20)"),
+  version("alv.evidence", false, SOURCES.AVIG, SOURCES.AVIV),
+  // El FZA no entró en la revisión del propietario.
+  version("permit.eu_efta", true, SOURCES.FZA, SOURCES.AIG),
+  version("permit.third_country", false, SOURCES.AIG),
 ];
 
 export function findRuleVersion(ruleId: string, date: string): RuleVersion | undefined {

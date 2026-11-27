@@ -28,6 +28,10 @@ export const GuidanceSchema = z.strictObject({
 });
 export type Guidance = z.infer<typeof GuidanceSchema>;
 
+const uniqueByUrl = <T extends { source_url: string }>(items: T[]): T[] => [
+  ...new Map(items.map((item) => [item.source_url, item])).values(),
+];
+
 export function buildGuidance(
   data: { documents: readonly DocumentRecord[]; entries: readonly LedgerEntry[]; permit: PermitProfile },
   onDate: string,
@@ -59,10 +63,10 @@ export function buildGuidance(
     official: {
       // El MVP no ingiere resoluciones de autoridades: nunca se fabrican.
       resolutions: [],
-      references: conclusions.map((c) => {
+      references: uniqueByUrl(conclusions.flatMap((c) => {
         const version = findRuleVersion(c.rule_id, c.effective_date) ?? RULE_VERSIONS.find((v) => v.rule_id === c.rule_id)!;
-        return { source_ref: version.source_ref, source_url: c.source_url, consulted_on: c.last_consulted };
-      }),
+        return version.sources.map((s) => ({ source_ref: s.ref, source_url: s.url, consulted_on: c.last_consulted }));
+      })),
     },
   });
 }
