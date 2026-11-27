@@ -45,8 +45,14 @@
 - Los ids de Zod no se validan como UUID.
 - EARS-DOC-002 (adaptador de IA, confianza y bounding boxes) no tiene tarea en la Fase 1.
 
+## Decisiones del propietario tomadas
+### Alcance del rol `reviewer` (2026-11-27, a implementar en Fase 2)
+- El `reviewer` se asigna **por caso y con consentimiento expreso del usuario**.
+- **Nunca** tendrá acceso global a expedientes médicos.
+- **Estado actual (incumple esta decisión):** las políticas de `20261127020000_verification_tiers.sql` permiten a `reviewer` leer documentos y perfiles de permiso de todos los usuarios, incluidos certificados médicos. No emitir ningún JWT `reviewer` ni desplegar hasta sustituirlas por la asignación por caso con auditoría de accesos.
+
 ## Decisiones del propietario pendientes
-1. **Alcance del `reviewer`.** Lee documentos y perfiles de permiso de **todos** los usuarios (incluidos certificados médicos), lo que amplía EARS-SEC-002. Falta asignación por caso. Tampoco puede abrir los archivos: hay que decidir si se le da acceso a Storage.
+1. **Acceso a archivos del `reviewer`.** Hoy no puede abrir los archivos de Storage; se decidirá junto con la asignación por caso.
 2. **Supresión nDSG/RGPD frente a append-only.** Los apuntes confirmados, la auditoría (que contiene copias de datos) y los originales no pueden borrarse. Falta un procedimiento de supresión.
 3. **Región `eu-central-1`.** No verificable en local; comprobar al crear el proyecto remoto.
 4. **Cifrado en reposo.** Depende del proveedor; no hay cifrado a nivel de columna.

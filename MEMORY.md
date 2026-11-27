@@ -2,7 +2,7 @@
 
 - **Proyecto:** Plataforma de Orientación Administrativa CH (MVP v1.0 - Basel-Stadt)
 - **Propietario:** VIDAL ECOSYSTEM
-- **Estado Global:** Fase 1 (T1–T10) implementada y verificada en local (2026-11-27). Commit local en rama `feat/phase-1-verification` (sin push), sin despliegue, sin proyecto Supabase remoto.
+- **Estado Global:** Fase 1 (T1–T10) implementada y verificada en local (2026-11-27). Fusionado en `main` y subido a GitHub (repo privado), sin despliegue, sin proyecto Supabase remoto.
 - **Region Cloud Objetivo:** UE Frankfurt (`eu-central-1`) - Cumplimiento nDSG / RGPD
 
 ## Gates de Aprobación
@@ -21,6 +21,9 @@
 
 ## Última verificación
 84 unitarios, 97 pgTAP, 11 de API local, 6 E2E, typecheck y lint sin errores, `npm audit` 0. Salida en `docs/evidence/`. Todo ejecutado sobre el árbol final.
+
+## Fase 2 (decidido por el propietario)
+- `reviewer` por caso y con consentimiento expreso; nunca acceso global a expedientes médicos. Las políticas actuales aún son globales: no emitir JWT `reviewer`.
 
 ## Antes de Gate 1
 - Revisión jurídica del registro normativo (`src/domain/rules/registry.ts`, `legal_review_pending: true`).
