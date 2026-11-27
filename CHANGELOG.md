@@ -3,7 +3,8 @@
 ## Fase 2 — Ajustes del propietario (2026-11-27, sin publicar)
 - EARS-LEG-005: la conclusión ALV y el PDF desglosan la modalidad por empleador cuando hay varios.
 - EARS-SEC-001: PDF con DejaVu Sans embebida.
-- EARS-DOC-002 / SEC-002: proveedor `bedrock-eu` (Frankfurt) con consentimiento explícito registrado; desactivado por defecto.
+- EARS-DOC-002 / SEC-002: proveedor `bedrock-eu` (Frankfurt) con consentimiento explícito registrado; preparado pero bloqueado hasta confirmar el enrutado.
+- Revisión focalizada: sin registro ni redirecciones en el cliente del proveedor; certificados médicos rechazados antes del consentimiento; E2E del consentimiento.
 
 ## Fase 2 — Bloque C (2026-11-27, sin publicar)
 - EARS-FLT-002: validación estricta de fechas y UUID; prorrateo opcional por días naturales.

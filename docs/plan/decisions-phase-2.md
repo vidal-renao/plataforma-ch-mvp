@@ -76,3 +76,16 @@ La excepción a la inmutabilidad exige a la vez `current_user = 'postgres'` (con
 
 ## PDF
 - DejaVu Sans y Bold embebidas con subconjunto (paquete `dejavu-fonts-ttf`, con su licencia). Cubre latín extendido, griego y cirílico; no chino, japonés ni emoji (salen "?" con aviso). Sin composición de derecha a izquierda.
+
+## Revisión focalizada (Opus, 2026-11-27)
+Dos hallazgos altos:
+- **H1 (corregido):** `ANTHROPIC_LOG=debug` escribía el documento en los registros. El cliente fija registro y trazas apagados, redirecciones como error, y no se construye si hay `ANTHROPIC_CUSTOM_HEADERS`.
+- **H2 (bloqueado, decisión abierta):** según la documentación, `eu-central-1` solo ofrece enrutado Global y EU, no "solo región". `bedrock-eu` no envía nada (`EU_ROUTING_CONFIRMED = false`) y no registra consentimiento. **El propietario debe elegir antes de Gate 1:** Fráncfort con perfil EU y enrutado confirmado por AWS, o una región UE "solo región" (p. ej. `eu-west-1`, `eu-north-1`) con texto y versión de consentimiento nuevos.
+
+Limitaciones anotadas:
+- Los consentimientos sobreviven a la supresión como prueba (art. 7.1 RGPD): solo contienen identificadores. Pendiente de validación jurídica.
+- Un usuario puede insertar filas de consentimiento por la API sin que haya envío.
+- El bloqueo médico depende del tipo que declara el usuario.
+- La región de ejecución de la función no está fijada; fijarla al desplegar.
+- Empleadores se agrupan por nombre exacto (mayúsculas o normalización Unicode distintas cuentan aparte).
+- Un apunte sin documento identificable no aparece en el desglose, aunque influye en las pruebas exigidas.

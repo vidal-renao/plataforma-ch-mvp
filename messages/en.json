@@ -137,7 +137,7 @@
       "proof_arbeitsvertrag": "Attachment missing: Employment contract (Arbeitsvertrag)",
       "permit_profile_missing": "No permit on record"
     },
-    "modalityTitle": "Employment type per employer",
+    "modalityTitle": "Assumed employment type per employer (decides which proofs are requested)",
     "modality": {
       "temporary": "Temporary agency work (Personalverleih)",
       "direct": "Direct employment",

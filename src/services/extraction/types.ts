@@ -46,5 +46,7 @@ export interface DocumentExtractor {
   readonly provider: "mock" | "claude" | "bedrock-eu";
   /** true = el documento sale del sistema y exige consentimiento. */
   readonly external: boolean;
+  /** Preparado pero sin permiso para enviar. */
+  readonly blocked?: boolean;
   extract(input: ExtractionInput): Promise<ExtractionResult>;
 }

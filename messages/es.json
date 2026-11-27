@@ -137,7 +137,7 @@
       "proof_arbeitsvertrag": "Falta adjuntar: Contrato de trabajo (Arbeitsvertrag)",
       "permit_profile_missing": "Sin permiso de residencia registrado"
     },
-    "modalityTitle": "Modalidad por empleador",
+    "modalityTitle": "Modalidad asumida por empleador (determina las pruebas exigidas)",
     "modality": {
       "temporary": "Trabajo temporal (Personalverleih)",
       "direct": "Empleo directo",

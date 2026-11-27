@@ -65,6 +65,9 @@ test("casilla de consentimiento: obligatoria, por envío y comprobada en el serv
     expect(res.status()).toBe(400);
     expect(await res.json()).toEqual({ error: "consent_required" });
   }
+  // ni con consentimiento válido: el enrutado desde Frankfurt no está confirmado
+  const valid = await page.request.post(`/api/documents/${id}/extract`, { headers: { origin }, data: { consent: "bedrock-eu-frankfurt-v1" } });
+  expect(valid.status()).toBe(502);
   expect(await consentRows(account.token)).toEqual([]);
 });
 

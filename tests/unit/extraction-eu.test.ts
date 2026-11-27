@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getExtractor } from "@/services/extraction";
+import { bedrockEuExtractor, getExtractor } from "@/services/extraction";
 import { claudeExtractor } from "@/services/extraction/claude";
 import { CONSENT_TEXT_VERSION, ConsentRequiredError, runExtraction } from "@/services/extraction/consent";
 import { mockExtractor } from "@/services/extraction/mock";
@@ -20,8 +20,9 @@ describe("EARS-SEC-002 — proveedor europeo", () => {
     vi.stubEnv("AWS_REGION", "us-east-1");
     const create = vi.fn(() => ({}) as never);
     const extractor = getExtractor(env, create);
-    expect(create).toHaveBeenCalledWith({ awsRegion: "eu-central-1", baseURL: FRANKFURT });
-    expect(extractor).toMatchObject({ provider: "bedrock-eu", external: true });
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ awsRegion: "eu-central-1", baseURL: FRANKFURT }));
+    expect(extractor).toMatchObject({ provider: "bedrock-eu", external: true, blocked: true });
+    expect(bedrockEuExtractor(env, create).blocked).toBeUndefined();
   });
 
   it.each([undefined, "us-east-1", "eu-central-2", "eu-central-1.evil.test", "global"])("región %s rechazada", (region) => {
