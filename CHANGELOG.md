@@ -1,5 +1,8 @@
 # Changelog
 
+## Fase 2 — Irlanda (2026-11-27)
+- EARS-SEC-002: `bedrock-eu` pasa a `eu-west-1` en región única, con lista cerrada de modelos y nuevo texto y versión de consentimiento.
+
 ## Fase 2 — Ajustes del propietario (2026-11-27, sin publicar)
 - EARS-LEG-005: la conclusión ALV y el PDF desglosan la modalidad por empleador cuando hay varios.
 - EARS-SEC-001: PDF con DejaVu Sans embebida.

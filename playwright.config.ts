@@ -11,6 +11,7 @@ const env = {
   NEXT_PUBLIC_SUPABASE_URL: local.API_URL!,
   NEXT_PUBLIC_SUPABASE_ANON_KEY: local.ANON_KEY!,
   SUPABASE_SERVICE_ROLE_KEY: local.SERVICE_ROLE_KEY!,
+  EXTRACTION_PROVIDER: "mock",
 };
 Object.assign(process.env, env);
 

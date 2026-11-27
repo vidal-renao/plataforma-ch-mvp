@@ -33,7 +33,7 @@ test("casilla de consentimiento: obligatoria, por envío y comprobada en el serv
   const button = page.getByTestId("extract");
   await expect(box).not.toBeChecked();
   await expect(button).toBeDisabled();
-  await expect(page.locator("body")).toContainText("eu-central-1");
+  await expect(page.locator("body")).toContainText("eu-west-1");
 
   // mock de red: la petición no llega al servidor, así que nada puede salir hacia AWS
   const sent: unknown[] = [];
@@ -55,19 +55,16 @@ test("casilla de consentimiento: obligatoria, por envío y comprobada en el serv
   await box.check();
   await button.click();
   await expect(page.locator('input[name="quantity"]')).toHaveValue("77");
-  expect(sent).toEqual([{ consent: "bedrock-eu-frankfurt-v1" }]);
+  expect(sent).toEqual([{ consent: "bedrock-eu-ireland-v1" }]);
   await expect(box).not.toBeChecked();
   await expect(button).toBeDisabled();
 
   // servidor real (page.request no pasa por page.route): sin consentimiento vigente se rechaza antes de enviar
-  for (const data of [{}, { consent: true }, { consent: "bedrock-eu-frankfurt-v0" }]) {
+  for (const data of [{}, { consent: true }, { consent: "bedrock-eu-frankfurt-v1" }]) {
     const res = await page.request.post(`/api/documents/${id}/extract`, { headers: { origin }, data });
     expect(res.status()).toBe(400);
     expect(await res.json()).toEqual({ error: "consent_required" });
   }
-  // ni con consentimiento válido: el enrutado desde Frankfurt no está confirmado
-  const valid = await page.request.post(`/api/documents/${id}/extract`, { headers: { origin }, data: { consent: "bedrock-eu-frankfurt-v1" } });
-  expect(valid.status()).toBe(502);
   expect(await consentRows(account.token)).toEqual([]);
 });
 
@@ -78,7 +75,7 @@ test("certificado médico: sin casilla, y ni con consentimiento se registra o en
   await expect(page.getByTestId("extraction-consent")).toHaveCount(0);
   await expect(page.getByTestId("extract")).toBeDisabled();
 
-  const res = await page.request.post(`/api/documents/${id}/extract`, { headers: { origin }, data: { consent: "bedrock-eu-frankfurt-v1" } });
+  const res = await page.request.post(`/api/documents/${id}/extract`, { headers: { origin }, data: { consent: "bedrock-eu-ireland-v1" } });
   expect(res.status()).toBe(422);
   expect(await consentRows(account.token)).toEqual([]);
 });

@@ -1,7 +1,7 @@
 import { AnthropicBedrockMantle } from "@anthropic-ai/bedrock-sdk";
 import Anthropic from "@anthropic-ai/sdk";
 import { claudeExtractor } from "./claude";
-import { EXTERNAL_PROVIDER, EXTERNAL_REGION, RoutingUnconfirmedError } from "./consent";
+import { EXTERNAL_PROVIDER, EXTERNAL_REGION } from "./consent";
 import { mockExtractor } from "./mock";
 import type { DocumentExtractor } from "./types";
 
@@ -12,10 +12,19 @@ import type { DocumentExtractor } from "./types";
 const GATE1_EXTERNAL_EXTRACTION: boolean = false;
 
 /**
- * Según la documentación (2026-11-27), eu-central-1 solo ofrece enrutado Global y EU, no "solo región", y no
- * dice a cuál resuelve un id `anthropic.*`. No se envía nada hasta que el propietario lo confirme con AWS.
+ * Modelos cuya ficha de AWS (consultada el 2026-11-27) marca "In-Region" en bedrock-mantle para eu-west-1.
+ * En mantle no hay perfiles geo ni globales. Opus 5.5 y Haiku 5.5 NO figuran.
+ * https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-opus-5.html (y las
+ * fichas equivalentes de cada modelo).
  */
-const EU_ROUTING_CONFIRMED: boolean = false;
+const IN_REGION_MODELS: readonly string[] = [
+  "anthropic.claude-opus-5",
+  "anthropic.claude-sonnet-5-5",
+  "anthropic.claude-sonnet-5",
+  "anthropic.claude-opus-4-8",
+  "anthropic.claude-opus-4-7",
+  "anthropic.claude-haiku-4-5",
+];
 
 /** El SDK lee el entorno: sin esto, `ANTHROPIC_LOG=debug` escribiría el documento entero en los registros. */
 const NO_LEAK_OPTIONS = { logLevel: "off", openTelemetry: false, fetchOptions: { redirect: "error" } } as const;
@@ -27,7 +36,7 @@ type BedrockFactory = (options: BedrockOptions) => AnthropicBedrockMantle;
 const defaultBedrock: BedrockFactory = (options) => new AnthropicBedrockMantle(options);
 
 /**
- * `EXTRACTION_PROVIDER`: `mock` (predeterminado), `bedrock-eu` (Frankfurt, con consentimiento) o `llm`
+ * `EXTRACTION_PROVIDER`: `mock` (predeterminado), `bedrock-eu` (Irlanda en región única, con consentimiento) o `llm`
  * (bloqueado). Nunca hay respaldo silencioso. Las credenciales AWS salen de la cadena estándar de AWS.
  */
 export function getExtractor(
@@ -37,11 +46,7 @@ export function getExtractor(
   const provider = env.EXTRACTION_PROVIDER || "mock";
   if (provider === "mock") return mockExtractor;
 
-  if (provider === EXTERNAL_PROVIDER) {
-    const extractor = bedrockEuExtractor(env, createBedrock);
-    if (EU_ROUTING_CONFIRMED) return extractor;
-    return { ...extractor, blocked: true, extract: () => Promise.reject(new RoutingUnconfirmedError()) };
-  }
+  if (provider === EXTERNAL_PROVIDER) return bedrockEuExtractor(env, createBedrock);
 
   if (provider !== "llm") throw new Error(`unknown extraction provider: ${provider}`);
   if (!GATE1_EXTERNAL_EXTRACTION) throw new Error("external extraction is blocked until Gate 1 approval");
@@ -49,12 +54,11 @@ export function getExtractor(
   return claudeExtractor(new Anthropic({ apiKey: env.ANTHROPIC_API_KEY }), env.EXTRACTION_MODEL || "claude-opus-5-5");
 }
 
-/** Proveedor europeo ya preparado. Solo `getExtractor` decide si puede enviar; exportado para probarlo. */
-export function bedrockEuExtractor(env: Env, createBedrock: BedrockFactory = defaultBedrock): DocumentExtractor {
+/** Endpoint y modelo fijados a Irlanda: cualquier otra combinación falla antes de construir el cliente. */
+function bedrockEuExtractor(env: Env, createBedrock: BedrockFactory): DocumentExtractor {
   if (env.EXTRACTION_REGION !== EXTERNAL_REGION) throw new Error(`extraction region must be ${EXTERNAL_REGION}`);
-  const model = env.EXTRACTION_MODEL || "anthropic.claude-opus-5-5";
-  // sin prefijos de perfil de otras geografías
-  if (!/^anthropic\.[a-z0-9-]+$/.test(model)) throw new Error("extraction model must be an anthropic.* id");
+  const model = env.EXTRACTION_MODEL || "anthropic.claude-opus-5";
+  if (!IN_REGION_MODELS.includes(model)) throw new Error("extraction model has no documented in-region support");
   if (process.env.ANTHROPIC_CUSTOM_HEADERS) throw new Error("ANTHROPIC_CUSTOM_HEADERS must not be set");
   // baseURL explícita: si no, ANTHROPIC_BEDROCK_MANTLE_BASE_URL tendría prioridad sobre la región
   const client = createBedrock({

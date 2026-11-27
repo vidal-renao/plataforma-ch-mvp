@@ -89,3 +89,12 @@ Limitaciones anotadas:
 - La región de ejecución de la función no está fijada; fijarla al desplegar.
 - Empleadores se agrupan por nombre exacto (mayúsculas o normalización Unicode distintas cuentan aparte).
 - Un apunte sin documento identificable no aparece en el desglose, aunque influye en las pruebas exigidas.
+
+## Irlanda (decisión del propietario, 2026-11-27) — resuelve H2
+- `bedrock-eu` usa solo `eu-west-1` en bedrock-mantle, región única. Sustituye a Fráncfort en todo lo anterior.
+- **Cambio de modelo:** la ficha de AWS de Claude Opus 5.5 no marca "In-Region" en mantle para `eu-west-1`. Predeterminado: `anthropic.claude-opus-5`. Lista cerrada de modelos en el código; cualquier otro falla antes de enviar.
+- Fuentes: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-opus-5.html y .../model-card-anthropic-claude-opus-5-5.html. La página de platform.claude.com marca `eu-west-1` como "In-region only" sin desglosar por modelo; prevalece la ficha de AWS.
+- Las fichas no dicen si mantle admite PDF como entrada. La cuenta AWS debe habilitar el modelo.
+- **No verificado:** nunca se ha llamado a Bedrock; la región única se apoya en documentación, no en una cuenta.
+- El bloqueo por código se ha retirado: con credenciales AWS, `bedrock-eu` y consentimiento, el documento se envía. No configurar credenciales antes de Gate 1.
+- AGENTS.md fija el alojamiento de datos en `eu-central-1`; este es procesamiento en `eu-west-1`, aceptado por el propietario.

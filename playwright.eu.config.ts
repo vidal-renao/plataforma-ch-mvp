@@ -23,7 +23,7 @@ export default defineConfig({
       NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
       SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY!,
       EXTRACTION_PROVIDER: "bedrock-eu",
-      EXTRACTION_REGION: "eu-central-1",
+      EXTRACTION_REGION: "eu-west-1",
       EXTRACTION_MODEL: "",
       AWS_ACCESS_KEY_ID: "",
       AWS_SECRET_ACCESS_KEY: "",

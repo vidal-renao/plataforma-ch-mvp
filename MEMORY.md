@@ -20,7 +20,7 @@
 - [x] Verificación en 3 niveles: cierra el hallazgo alto de autoverificación. Segunda revisión Opus aplicada (sus correcciones no se han reauditado).
 
 ## Última verificación
-Fase 2: 213 unitarios, 184 pgTAP, 17 de API local, 18 E2E (16 + 2 con el proveedor europeo), typecheck y lint sin errores (`docs/evidence/eu-review-green.txt`). `tests/rls/erasure.test.ts`: el proceso de Vitest se cerró solo una vez (código 3221226505, Windows); pasó 4 veces seguidas después. Causa sin investigar.
+Fase 2: 217 unitarios, 185 pgTAP, 17 de API local, 18 E2E (16 + 2 con el proveedor europeo), typecheck y lint sin errores (`docs/evidence/ireland-green.txt`). `tests/rls/erasure.test.ts`: el proceso de Vitest se cerró solo una vez (código 3221226505, Windows); pasó 4 veces seguidas después. Causa sin investigar.
 
 ## Fase 2 (decidido por el propietario)
 - `reviewer` por caso y con consentimiento expreso; nunca acceso global a expedientes médicos. Implementado en T2.2 (solo local); sigue sin emitirse ningún JWT `reviewer`.
@@ -30,7 +30,8 @@ Fase 2: 213 unitarios, 184 pgTAP, 17 de API local, 18 E2E (16 + 2 con el proveed
 - [x] FZA (SR 0.142.112.681) confirmado por el propietario: `permit.eu_efta` con `legal_review_pending: false`.
 - [ ] Revisión jurídica de la interpretación de las reglas y de la ventana de cobertura 2026: la comprobación de enlaces no la cubre.
 - [ ] Validación jurídica de los apuntes residuales bajo UUID tras la supresión.
-- [ ] Bedrock UE (bloqueado en código): elegir región. `eu-central-1` no ofrece enrutado solo-región según la documentación.
+- [x] Bedrock UE: Irlanda `eu-west-1` en región única (decisión del propietario), modelo `anthropic.claude-opus-5`.
+- [ ] Antes de configurar credenciales AWS: verificar en la cuenta el modelo, la región única y la entrada PDF.
 - Decisiones del propietario y limitaciones: `docs/plan/decisions-phase-1.md`.
 - [x] `npm run verify` incluye `test:rls` (requiere `npx supabase start`).
 

@@ -216,7 +216,7 @@
       "duplicate": "Ese apunte ya existe.",
       "failed": "La acción ha fallado."
     },
-    "consent": "Consiento expresamente que este documento se envíe a Amazon Bedrock (modelo de Anthropic) en la región UE de Fráncfort (eu-central-1) para proponer valores.",
+    "consent": "Consiento expresamente que los datos de este documento se procesen en Irlanda (eu-west-1, Unión Europea) mediante Amazon Bedrock (modelo de Anthropic) para proponer valores.",
     "medical_blocked": "Los certificados médicos nunca se envían a servicios externos. Introduce los valores a mano."
   },
   "dossier": {
