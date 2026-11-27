@@ -1,0 +1,79 @@
+﻿{
+  "fixture_id": "rav-temporal-basel-2026-q1",
+  "description": "Caso anonimizado: trabajador temporal (Personalverleih) en Basel-Stadt con permiso B (UE), baja por enfermedad KTG, liquidacion retroactiva en abril y correccion Storno.",
+  "user_profile": {
+    "canton": "BS",
+    "permit_type": "B",
+    "nationality_group": "EU_EFTA",
+    "valid_until": "2028-06-30",
+    "work_authorized": true,
+    "back_side_verified": true
+  },
+  "documents": [
+    {
+      "id": "doc-001",
+      "doc_type": "rahmenvertrag",
+      "employer_name": "Temporär AG Basel",
+      "period_start": "2026-01-01",
+      "period_end": "2026-12-31",
+      "verification_status": "verified"
+    },
+    {
+      "id": "doc-002",
+      "doc_type": "lohnabrechnung",
+      "employer_name": "Temporär AG Basel",
+      "target_company": "Pharma Logistik BS",
+      "period_start": "2026-03-01",
+      "period_end": "2026-03-31",
+      "verification_status": "verified"
+    }
+  ],
+  "ledger_entries": [
+    {
+      "id": "ent-001",
+      "document_id": "doc-002",
+      "parent_entry_id": null,
+      "entry_type": "normalstunden",
+      "accrual_start": "2026-03-01",
+      "accrual_end": "2026-03-20",
+      "settlement_date": "2026-04-05",
+      "quantity": 120,
+      "unit": "hours",
+      "amount_chf": 4200.00,
+      "status": "confirmed"
+    },
+    {
+      "id": "ent-002",
+      "document_id": "doc-002",
+      "parent_entry_id": null,
+      "entry_type": "krankentaggeld",
+      "accrual_start": "2026-03-21",
+      "accrual_end": "2026-03-31",
+      "settlement_date": "2026-04-05",
+      "quantity": 40,
+      "unit": "hours",
+      "amount_chf": 1120.00,
+      "status": "confirmed"
+    },
+    {
+      "id": "ent-003",
+      "document_id": "doc-002",
+      "parent_entry_id": "ent-001",
+      "entry_type": "normalstunden",
+      "accrual_start": "2026-03-18",
+      "accrual_end": "2026-03-18",
+      "settlement_date": "2026-05-05",
+      "quantity": -8,
+      "unit": "hours",
+      "amount_chf": -280.00,
+      "note": "Storno duplicado dia festivo",
+      "status": "confirmed"
+    }
+  ],
+  "expected_assertions": {
+    "march_net_normalstunden": 112,
+    "march_krankentaggeld_hours": 40,
+"missing_critical_docs": ["einsatzvertrag", "arbeitgeberbescheinigung"],
+"expected_alv_status": "PENDIENTE_VERIFICACION"
+}
+}
