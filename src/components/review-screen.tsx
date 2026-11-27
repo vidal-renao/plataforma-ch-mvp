@@ -12,6 +12,7 @@ import {
 import type { DocumentRecord, LedgerEntry } from "@/domain/schemas";
 import { FIELD_NAMES, type ExtractedField } from "@/services/extraction/types";
 import { DocumentViewer } from "./document-viewer";
+import { useHydrated } from "./use-hydrated";
 
 const DATES = new Set(["period_start", "period_end", "accrual_start", "accrual_end", "settlement_date"]);
 const OPTIONS: Record<string, string[]> = {
@@ -35,6 +36,7 @@ export function ReviewScreen({ document, entries }: { document: DocumentRecord; 
   const [extractError, setExtractError] = useState(false);
   const [actionError, setActionError] = useState<ActionResult["error"]>("");
   const [busy, startTransition] = useTransition();
+  const ready = useHydrated();
   const frozen = document.verification_status !== "pending";
 
   async function extract() {
@@ -75,13 +77,13 @@ export function ReviewScreen({ document, entries }: { document: DocumentRecord; 
           labels={{ previous: t("previous"), next: t("next"), noPreview: t("no_preview"), failed: t("viewer_failed"), download: t("download") }}
         />
         <div>
-          <button type="button" data-testid="extract" onClick={extract} className="rounded border border-slate-900 px-3 py-1">
+          <button type="button" data-testid="extract" disabled={!ready} onClick={extract} className="rounded border border-slate-900 px-3 py-1">
             {t("extract")}
           </button>
           <p className="mt-1 text-xs text-slate-600">{t("proposal_notice")}</p>
           {extractError && <p role="alert" className="text-red-700">{t("errors.extract")}</p>}
 
-          <form onSubmit={save} className="mt-2 grid grid-cols-2 gap-2 text-sm">
+          <form method="post" onSubmit={save} className="mt-2 grid grid-cols-2 gap-2 text-sm">
             {FIELD_NAMES.map((name) => {
               const found = fields.find((f) => f.field_name === name) ?? null;
               const props = {
@@ -114,7 +116,7 @@ export function ReviewScreen({ document, entries }: { document: DocumentRecord; 
                 </label>
               );
             })}
-            <button data-testid="save-proposal" disabled={busy} className="self-end rounded bg-slate-900 px-3 py-2 text-white disabled:opacity-40">
+            <button data-testid="save-proposal" disabled={busy || !ready} className="self-end rounded bg-slate-900 px-3 py-2 text-white disabled:opacity-40">
               {t("save")}
             </button>
           </form>

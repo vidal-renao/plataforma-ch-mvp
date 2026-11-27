@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { DocumentSchema } from "@/domain/schemas";
+import { useHydrated } from "./use-hydrated";
 
 const control = "mt-1 block w-full rounded border border-slate-300 p-1";
 
@@ -13,6 +14,7 @@ export function UploadForm({ contracts }: { contracts: { id: string; label: stri
   const router = useRouter();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const ready = useHydrated();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -32,7 +34,7 @@ export function UploadForm({ contracts }: { contracts: { id: string; label: stri
   }
 
   return (
-    <form onSubmit={submit} className="mt-3 grid grid-cols-2 gap-2 text-sm md:grid-cols-3">
+    <form method="post" encType="multipart/form-data" onSubmit={submit} className="mt-3 grid grid-cols-2 gap-2 text-sm md:grid-cols-3">
       <label>
         {t("file")}
         <input name="file" type="file" required accept=".pdf,.png,.jpg,.jpeg,.eml" className={control} />
@@ -74,7 +76,7 @@ export function UploadForm({ contracts }: { contracts: { id: string; label: stri
         {t("period_end")}
         <input name="period_end" type="date" required className={control} />
       </label>
-      <button disabled={busy} className="self-end rounded bg-slate-900 px-4 py-2 text-white disabled:opacity-40">
+      <button disabled={busy || !ready} className="self-end rounded bg-slate-900 px-4 py-2 text-white disabled:opacity-40">
         {t("upload")}
       </button>
       {error && <p role="alert" className="col-span-full text-red-700">{error}</p>}
