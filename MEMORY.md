@@ -34,6 +34,6 @@
 
 ## Progreso Fase 2 (docs/tasks/phase-2.md)
 - [x] Bloque A (T2.1–T2.3), rama `feat/phase-2`: empleo temporal/directo, reviewer por caso, supresión nDSG/RGPD. Auditoría Opus de T2.2/T2.3 aplicada (sus correcciones no se han reauditado). T2.1 solo autoverificada.
-- [ ] Bloque B (T2.4–T2.7)
+- [x] Bloque B (T2.4–T2.7): Auth y rutas protegidas, subida con SHA-256, extractor (simulado por defecto; Claude bloqueado hasta Gate 1, nunca llamado) y revisión en pantalla dividida.
 - [ ] Bloque C (T2.8–T2.10)
 - Decisiones: `docs/plan/decisions-phase-2.md` (la supresión NO es crypto-shredding: requiere aprobación).

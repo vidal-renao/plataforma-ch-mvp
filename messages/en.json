@@ -168,5 +168,39 @@
       "invalid": "Check the fields.",
       "generic": "Upload failed."
     }
+  },
+  "review": {
+    "title": "Review document",
+    "extract": "Suggest values",
+    "proposal_notice": "Suggestions are unverified. Compare them with the original.",
+    "confidence": "Confidence {percent}%",
+    "save": "Save as proposal",
+    "confirm_document": "Confirm document",
+    "confirm_entry": "Confirm entry",
+    "discard": "Discard",
+    "previous": "Previous",
+    "next": "Next",
+    "no_preview": "No preview.",
+    "viewer_failed": "The document cannot be displayed.",
+    "download": "Download original",
+    "fields": {
+      "employer_name": "Employer",
+      "target_company": "Host company",
+      "period_start": "Period from",
+      "period_end": "Period to",
+      "entry_type": "Type",
+      "accrual_start": "Accrual from",
+      "accrual_end": "Accrual to",
+      "settlement_date": "Settlement date",
+      "quantity": "Quantity",
+      "unit": "Unit",
+      "amount_chf": "Amount CHF"
+    },
+    "errors": {
+      "extract": "Could not suggest values.",
+      "invalid": "Check the fields.",
+      "duplicate": "This entry already exists.",
+      "failed": "The action failed."
+    }
   }
 }

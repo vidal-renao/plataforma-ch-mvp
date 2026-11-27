@@ -1,5 +1,10 @@
 # Changelog
 
+## Fase 2 — Bloque B (2026-11-27, sin publicar)
+- EARS-SEC-002: Supabase Auth con rutas protegidas en de/en/es; solo se admite Supabase local.
+- EARS-DOC-001: subida real a Storage privado, tipo por cabecera, SHA-256 en servidor, sin nombre de archivo.
+- EARS-DOC-002: `DocumentExtractor` (simulado y Claude) y revisión humana con resaltado; los apuntes nacen `proposed`.
+
 ## Fase 2 — Bloque A (2026-11-27, sin publicar)
 - EARS-LEG-002: la puerta ALV distingue empleo temporal y directo; nuevo tipo `arbeitsvertrag`.
 - EARS-SEC-002: acceso del reviewer por recurso (`case_review_grants`), con expiración, revocación y lectura auditada.

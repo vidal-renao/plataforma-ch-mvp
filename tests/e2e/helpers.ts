@@ -1,6 +1,7 @@
 /** Siembra por la API local (mismas reglas que producción) los datos de demostración para un usuario nuevo. */
 import { randomUUID } from "node:crypto";
 import { expect, type Page } from "@playwright/test";
+import { PDFDocument, StandardFonts } from "pdf-lib";
 import { demo } from "../../src/lib/demo-data";
 
 const api = () => process.env.NEXT_PUBLIC_SUPABASE_URL!;
@@ -80,4 +81,12 @@ export async function signIn(page: Page, account: Account, locale = "es") {
   await page.locator('input[name="password"]').fill(account.password);
   await page.locator('button[value="signin"]').click();
   await expect(page.getByTestId("sign-out")).toBeVisible();
+}
+
+/** PDF anónimo real, distinto en cada llamada. */
+export async function makePdf(): Promise<Buffer> {
+  const pdf = await PDFDocument.create();
+  const font = await pdf.embedFont(StandardFonts.Helvetica);
+  pdf.addPage([595, 842]).drawText(`Lohnabrechnung (test) ${randomUUID()}`, { x: 50, y: 780, size: 12, font });
+  return Buffer.from(await pdf.save());
 }

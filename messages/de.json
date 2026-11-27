@@ -168,5 +168,39 @@
       "invalid": "Angaben prüfen.",
       "generic": "Hochladen fehlgeschlagen."
     }
+  },
+  "review": {
+    "title": "Dokument prüfen",
+    "extract": "Werte vorschlagen",
+    "proposal_notice": "Vorschläge sind ungeprüft. Bitte mit dem Original vergleichen.",
+    "confidence": "Konfidenz {percent} %",
+    "save": "Als Vorschlag speichern",
+    "confirm_document": "Dokument bestätigen",
+    "confirm_entry": "Buchung bestätigen",
+    "discard": "Verwerfen",
+    "previous": "Zurück",
+    "next": "Weiter",
+    "no_preview": "Keine Vorschau.",
+    "viewer_failed": "Das Dokument kann nicht angezeigt werden.",
+    "download": "Original herunterladen",
+    "fields": {
+      "employer_name": "Arbeitgeber",
+      "target_company": "Einsatzbetrieb",
+      "period_start": "Zeitraum von",
+      "period_end": "Zeitraum bis",
+      "entry_type": "Art",
+      "accrual_start": "Anspruchszeitraum von",
+      "accrual_end": "Anspruchszeitraum bis",
+      "settlement_date": "Abrechnungsdatum",
+      "quantity": "Menge",
+      "unit": "Einheit",
+      "amount_chf": "Betrag CHF"
+    },
+    "errors": {
+      "extract": "Vorschlag nicht möglich.",
+      "invalid": "Bitte Angaben prüfen.",
+      "duplicate": "Diese Buchung existiert bereits.",
+      "failed": "Aktion fehlgeschlagen."
+    }
   }
 }

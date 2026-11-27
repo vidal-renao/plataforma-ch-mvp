@@ -32,6 +32,7 @@ test("registro, cierre y reinicio de sesión; otra cuenta no ve datos ajenos", a
 
   await signIn(page, { email, password, id: "" });
   await page.getByTestId("sign-out").click();
+  await expect(page).toHaveURL("/es/login");
   await signIn(page, other);
   await expect(page.getByTestId("ledger-row")).toHaveCount(5);
 });

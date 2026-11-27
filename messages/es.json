@@ -168,5 +168,39 @@
       "invalid": "Revisa los campos.",
       "generic": "No se pudo subir."
     }
+  },
+  "review": {
+    "title": "Revisar documento",
+    "extract": "Proponer valores",
+    "proposal_notice": "Las propuestas no están verificadas. Compáralas con el original.",
+    "confidence": "Confianza {percent} %",
+    "save": "Guardar como propuesta",
+    "confirm_document": "Confirmar documento",
+    "confirm_entry": "Confirmar apunte",
+    "discard": "Descartar",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "no_preview": "Sin vista previa.",
+    "viewer_failed": "No se puede mostrar el documento.",
+    "download": "Descargar original",
+    "fields": {
+      "employer_name": "Empleador",
+      "target_company": "Empresa de destino",
+      "period_start": "Periodo desde",
+      "period_end": "Periodo hasta",
+      "entry_type": "Concepto",
+      "accrual_start": "Devengo desde",
+      "accrual_end": "Devengo hasta",
+      "settlement_date": "Fecha de nómina",
+      "quantity": "Cantidad",
+      "unit": "Unidad",
+      "amount_chf": "Importe CHF"
+    },
+    "errors": {
+      "extract": "No se pudo proponer.",
+      "invalid": "Revisa los campos.",
+      "duplicate": "Ese apunte ya existe.",
+      "failed": "La acción ha fallado."
+    }
   }
 }
