@@ -2,7 +2,7 @@
 
 - **Proyecto:** Plataforma de Orientación Administrativa CH (MVP v1.0 - Basel-Stadt)
 - **Propietario:** VIDAL ECOSYSTEM
-- **Estado Global:** Fase 1 (T1–T10) implementada y verificada en local (2026-11-27). Fusionado en `main` y subido a GitHub (repo privado), sin despliegue, sin proyecto Supabase remoto. Fase 2 (T2.1–T2.10) implementada verificada en local y fusionada en `main` (2026-11-27), sin despliegue.
+- **Estado Global:** Fase 1 (T1–T10) implementada y verificada en local (2026-11-27). Fusionado en `main` y subido a GitHub (repo privado), sin despliegue, sin proyecto Supabase remoto. Fase 2 (T2.1–T2.10) implementada, verificada en local y fusionada en `main` (2026-11-27), sin despliegue.
 - **Region Cloud Objetivo:** UE Frankfurt (`eu-central-1`) - Cumplimiento nDSG / RGPD
 
 ## Gates de Aprobación
