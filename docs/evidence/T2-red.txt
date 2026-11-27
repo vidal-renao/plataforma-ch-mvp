@@ -1,0 +1,48 @@
+Connecting to local database...
+psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/rls_isolation.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/rls_isolation.test.sql:33: ERROR:  relation "public.ledger_entries" does not exist
+LINE 1: select is((select status from public.ledger_entries where id...
+                                      ^
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/rls_isolation.test.sql .. 
+# Failed test 1: "RLS activo en las 4 tablas"
+#         have: 0
+#         want: 4
+# Failed test 2: "bucket privado"
+#         have: NULL
+#         want: false
+# Failed test 3: "A crea documento"
+#     died: 42P01: relation "public.documents" does not exist
+#         CONTEXT:
+#             PL/pgSQL function lives_ok(text,text) line 14 at EXECUTE
+# Failed test 4: "A crea apunte propuesto"
+#     died: 42P01: relation "public.ledger_entries" does not exist
+#         CONTEXT:
+#             PL/pgSQL function lives_ok(text,text) line 14 at EXECUTE
+# Failed test 5: "no se puede insertar ya confirmado"
+#       caught: 42P01: relation "public.ledger_entries" does not exist
+#       wanted: 42501
+# Failed test 6: "A crea permiso"
+#     died: 42P01: relation "public.permit_profiles" does not exist
+#         CONTEXT:
+#             PL/pgSQL function lives_ok(text,text) line 14 at EXECUTE
+# Failed test 7: "A sube a su carpeta"
+#     died: 42501: new row violates row-level security policy for table "objects"
+#         CONTEXT:
+#             SQL statement " insert into storage.objects (bucket_id, name) values ('documents', '00000000-0000-4000-8000-00000000000a/doc.pdf') "
+#             PL/pgSQL function lives_ok(text,text) line 14 at EXECUTE
+# Failed test 8: "A confirma"
+#     died: 42P01: relation "public.ledger_entries" does not exist
+#         CONTEXT:
+#             PL/pgSQL function lives_ok(text,text) line 14 at EXECUTE
+Dubious, test returned 3 (wstat 768, 0x300)
+Failed 31/31 subtests 
+
+Test Summary Report
+-------------------
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/rls_isolation.test.sql (Wstat: 768 (exited 3) Tests: 8 Failed: 8)
+  Failed tests:  1-8
+  Non-zero exit status: 3
+  Parse errors: Bad plan.  You planned 31 tests but ran 8.
+Files=1, Tests=8,  0 wallclock secs ( 0.03 usr  0.03 sys +  0.02 cusr  0.00 csys =  0.08 CPU)
+Result: FAIL
+error running container: exit 1

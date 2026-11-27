@@ -1,0 +1,68 @@
+import { z } from "zod";
+import { evaluateAlvEvidence } from "./rules/contract-gate";
+import { evaluatePermit } from "./rules/permits";
+import { findRuleVersion, RULE_VERSIONS } from "./rules/registry";
+import { RuleConclusionSchema, type DocumentRecord, type LedgerEntry, type PermitProfile } from "./schemas";
+
+/** EARS-DOC-003: cuatro entidades separadas; ningún campo libre que las mezcle. */
+export const GuidanceSchema = z.strictObject({
+  verified_facts: z.array(
+    z.strictObject({
+      document_id: z.string(),
+      doc_type: z.string(),
+      employer_name: z.string(),
+      period_start: z.iso.date(),
+      period_end: z.iso.date(),
+    }),
+  ),
+  interpretation: z.array(RuleConclusionSchema),
+  pending_requirements: z.array(z.string()),
+  official: z.strictObject({
+    resolutions: z.array(
+      z.strictObject({ authority: z.string(), reference: z.string(), date: z.iso.date(), document_id: z.string() }),
+    ),
+    references: z.array(
+      z.strictObject({ source_ref: z.string(), source_url: z.url(), consulted_on: z.iso.date() }),
+    ),
+  }),
+});
+export type Guidance = z.infer<typeof GuidanceSchema>;
+
+export function buildGuidance(
+  data: { documents: readonly DocumentRecord[]; entries: readonly LedgerEntry[]; permit: PermitProfile },
+  onDate: string,
+): Guidance {
+  const alv = evaluateAlvEvidence(data);
+  const permit = evaluatePermit(data.permit, onDate);
+  const conclusions = [alv.conclusion, permit.conclusion];
+
+  return GuidanceSchema.parse({
+    verified_facts: data.documents
+      .filter((d) => d.verification_status === "officially_verified")
+      .map((d) => ({
+        document_id: d.id,
+        doc_type: d.doc_type,
+        employer_name: d.employer_name,
+        period_start: d.period_start,
+        period_end: d.period_end,
+      })),
+    interpretation: conclusions,
+    pending_requirements: [
+      ...new Set([
+        ...alv.missing_documents,
+        ...alv.needs_proof.map((type) => `proof.${type}`),
+        ...(data.documents.some((d) => d.verification_status === "document_backed") ? ["official_verification"] : []),
+        ...permit.required_documents,
+        ...permit.findings,
+      ]),
+    ],
+    official: {
+      // El MVP no ingiere resoluciones de autoridades: nunca se fabrican.
+      resolutions: [],
+      references: conclusions.map((c) => {
+        const version = findRuleVersion(c.rule_id, c.effective_date) ?? RULE_VERSIONS.find((v) => v.rule_id === c.rule_id)!;
+        return { source_ref: version.source_ref, source_url: c.source_url, consulted_on: c.last_consulted };
+      }),
+    },
+  });
+}

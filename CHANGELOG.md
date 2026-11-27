@@ -1,0 +1,31 @@
+# Changelog
+
+## [Sin publicar] — Fase 1 (2026-11-27)
+
+| Tarea | EARS | Implementación | Tests |
+|---|---|---|---|
+| T1 | DOC-001, LEG-005 | `src/domain/schemas.ts` | `tests/unit/schemas.test.ts` |
+| T2 | SEC-002 | `supabase/migrations/` | `supabase/tests/`, `tests/rls/` |
+| T3 | FLT-002 | `src/domain/ledger/period.ts` | `period-filter.test.ts` |
+| T4 | FLT-003 | `src/domain/ledger/net.ts` | `storno.test.ts` |
+| T5 | LEG-001 | `src/domain/rules/concepts.ts` | `concepts.test.ts` |
+| T6 | LEG-002 | `src/domain/rules/contract-gate.ts` | `contract-gate.test.ts` |
+| T7 | LEG-003 | `src/domain/rules/permits.ts` | `permits.test.ts` |
+| T8 | LEG-004, LEG-005 | `src/domain/rules/registry.ts` | `normative-guard.test.ts` |
+| T9 | FLT-001, DOC-003 | `filters.ts`, `guidance.ts`, `src/app/` | `history-ui.test.ts`, `history.spec.ts` |
+| T10 | SEC-001 | `src/domain/export/dossier.ts`, `export-form.tsx` | `history-ui.test.ts`, `export.spec.ts` |
+
+### Verificación híbrida en 3 niveles (EARS-DOC-001/002, LEG-002/003, SEC-002)
+- Estados `self_declared`, `document_backed`, `officially_verified` (sustituyen a `verified`, que se degrada a `self_declared`).
+- Rol `reviewer`; el usuario ya no puede marcar `officially_verified`, `back_side_verified` ni `work_authorized`.
+- SHA-256 calculado en backend (`confirmDocument`) con bloqueo de duplicados.
+- ALV: nuevo estado `ORIENTACION_CONDICIONADA` ("Respaldado por documento adjunto, pendiente de verificación oficial").
+- Tras la segunda revisión Opus: sin autodeclaración con archivo, firma de archivo comprobada, verificación oficial solo desde documento respaldado, apuntes solo sobre documentos confirmados, `reviewer` exige identidad.
+- Migración `20261127020000_verification_tiers.sql`. Tests: `verification.test.sql`, `verification-tiers.test.ts`, `verification-flow.test.ts`. Salida: `docs/evidence/tiers-*.txt`.
+
+### Endurecimiento tras la auditoría (subagente Opus)
+Documentos y apuntes nacen pendientes; evidencia congelada; correcciones restringidas; auditoría con actor y append-only; unidades y duplicados controlados. Tests: `hardening.test.sql`, `audit-findings.test.ts`.
+
+La salida de los tests (rojo y verde) está en `docs/evidence/`. El aislamiento con JWT reales (`tests/rls/`) se escribió después de la migración: es verificación, no TDD. Igual los casos de aislamiento añadidos al final (B/anon sobre el libro mayor y Storage; A sobre su original).
+
+Desviaciones de proceso: `MEMORY.md` se actualizó una vez al final y no por bloque; T3–T8 fueron un solo ciclo rojo/verde; la migración de T2 llegó después de T3–T8 (descarga de imágenes); typecheck y lint se ejecutaron por primera vez tras T10.

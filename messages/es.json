@@ -1,0 +1,137 @@
+{
+  "app": {
+    "title": "Orientación administrativa CH – Basel-Stadt",
+    "notice": "Herramienta de orientación: no es asesoría jurídica ni resolución de ninguna autoridad.",
+    "nav_history": "Historial",
+    "nav_export": "Exportar"
+  },
+  "history": {
+    "title": "Historial laboral",
+    "demo": "Datos anónimos de demostración.",
+    "all": "Todos",
+    "empty": "Sin apuntes.",
+    "paid_outside": "Liquidado fuera del periodo",
+    "correction_of": "Corrección de {id}",
+    "filters": {
+      "employer": "Empleador",
+      "target": "Empresa de destino",
+      "from": "Desde",
+      "to": "Hasta",
+      "contract": "Contrato",
+      "modality": "Modalidad",
+      "verification": "Estado de verificación",
+      "canton": "Cantón",
+      "permit": "Permiso"
+    },
+    "totals": {
+      "worked": "Horas normales",
+      "ktg": "Horas de subsidio por enfermedad",
+      "uvg": "Horas de subsidio por accidente",
+      "note": "Solo suman los apuntes confirmados. Las categorías nunca se mezclan."
+    },
+    "columns": {
+      "employer": "Empleador",
+      "type": "Concepto",
+      "accrual": "Devengo",
+      "settlement": "Liquidación",
+      "quantity": "Cantidad",
+      "status": "Estado"
+    },
+    "values": {
+      "rahmenvertrag": "Contrato marco",
+      "einsatzvertrag": "Contrato de misión",
+      "unbefristet": "Indefinido",
+      "temporal": "Temporal",
+      "indefinite": "Indefinido",
+      "pending": "Pendiente",
+      "rejected": "Rechazado",
+      "normalstunden": "Horas normales",
+      "krankentaggeld": "Subsidio por enfermedad",
+      "unfall_taggeld": "Subsidio por accidente",
+      "ferien": "Vacaciones",
+      "lohn_basis": "Salario base",
+      "hours": "h",
+      "days": "días",
+      "chf": "CHF",
+      "proposed": "Propuesta",
+      "confirmed": "Confirmado",
+      "self_declared": "Autodeclarado",
+      "document_backed": "Respaldado por documento",
+      "officially_verified": "Verificado oficialmente (revisor)"
+    }
+  },
+  "guidance": {
+    "title": "Orientación a fecha {date}",
+    "facts": "1. Hechos verificados por documento",
+    "interpretation": "2. Interpretación orientativa",
+    "pending": "3. Requisitos pendientes",
+    "official": "4. Resolución administrativa oficial",
+    "no_resolution": "No hay ninguna resolución oficial incorporada. Solo decide la autoridad competente.",
+    "source": "Fuente",
+    "effective": "Cobertura desde {date}",
+    "consulted": "consultado el {date}",
+    "evidence": "Evidencia",
+    "assumptions": "Supuestos",
+    "review_pending": "Fuente pendiente de revisión jurídica.",
+    "status": {
+      "ORIENTACION": "Orientación",
+      "PENDIENTE_VERIFICACION": "Desconocido / Pendiente de verificación",
+      "INDETERMINADO": "Indeterminado",
+      "ORIENTACION_CONDICIONADA": "Orientación condicionada"
+    },
+    "evidenceStatus": {
+      "DOCUMENTADO": "Documentada",
+      "PARCIAL": "Parcial",
+      "FALTANTE": "Faltante",
+      "RESPALDADO_SIN_VERIFICAR": "Respaldada, sin verificar"
+    },
+    "messages": {
+      "alv_evidence_complete_authority_decides": "Constan los documentos esperados. Solo el organismo competente decide sobre cualquier prestación.",
+      "alv_evidence_missing": "Faltan pruebas para el cómputo ALV.",
+      "permit_data_consistent_authority_decides": "Los datos del permiso son coherentes. Prevalece lo que indique la autoridad de migración.",
+      "permit_needs_verification": "Los datos del permiso requieren verificación.",
+      "norm_no_coverage": "No hay cobertura normativa para esta fecha. No se emite conclusión.",
+      "alv_evidence_document_backed_pending_official": "Respaldado por documento adjunto, pendiente de verificación oficial."
+    },
+    "assumptionText": {
+      "assumption_coverage_window_unreviewed": "Ventana de cobertura del MVP, no confirmada como vigencia legal.",
+      "assumption_temporary_work_personalverleih": "Se asume trabajo temporal (Personalverleih).",
+      "assumption_permit_L": "Permiso L según lo registrado.",
+      "assumption_permit_B": "Permiso B según lo registrado.",
+      "assumption_permit_C": "Permiso C según lo registrado.",
+      "assumption_nationality_EU_EFTA": "Nacionalidad UE/AELC.",
+      "assumption_nationality_THIRD_COUNTRY": "Nacionalidad de tercer país.",
+      "assumption_weakest_evidence_level": "Cuenta la evidencia más débil entre los documentos requeridos."
+    },
+    "items": {
+      "rahmenvertrag": "Contrato marco (Rahmenvertrag)",
+      "einsatzvertrag": "Contrato de misión (Einsatzvertrag)",
+      "arbeitgeberbescheinigung": "Certificado del empleador (Arbeitgeberbescheinigung)",
+      "unbefristet": "Contrato indefinido",
+      "lohnabrechnung": "Nómina",
+      "arztzeugnis": "Certificado médico",
+      "otro": "Otro documento",
+      "permit_back_side": "Copia del reverso del permiso",
+      "permit_validity_unknown": "Vigencia del permiso desconocida",
+      "permit_expired": "El permiso consta como caducado",
+      "permit_work_authorization_unknown": "Autorización de trabajo desconocida",
+      "permit_work_not_authorized_on_record": "No consta actividad laboral autorizada",
+      "permit_canton_out_of_scope": "Cantón fuera de alcance (solo BS)",
+      "permit_employer_restriction": "Verificar restricción de empleador",
+      "permit_third_country_conditions_unknown": "Condiciones de tercer país desconocidas",
+      "permit_back_side_unverified": "Reverso del permiso sin verificar",
+      "official_verification": "Verificación oficial pendiente",
+      "proof_rahmenvertrag": "Falta adjuntar: Contrato marco (Rahmenvertrag)",
+      "proof_einsatzvertrag": "Falta adjuntar: Contrato de misión (Einsatzvertrag)",
+      "proof_arbeitgeberbescheinigung": "Falta adjuntar: Certificado del empleador (Arbeitgeberbescheinigung)",
+      "proof_lohnabrechnung": "Falta adjuntar: Nómina"
+    }
+  },
+  "export": {
+    "title": "Exportar borrador de expediente",
+    "disclaimer": "Exención de responsabilidad: este borrador es solo orientativo. No es asesoría jurídica ni resolución de RAV, ALK, SUVA u otra autoridad. Revisa cada dato antes de usarlo.",
+    "accept": "He leído y acepto el aviso legal.",
+    "download": "Descargar borrador (CSV)",
+    "draft_label": "BORRADOR – no presentado"
+  }
+}

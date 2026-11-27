@@ -1,0 +1,137 @@
+{
+  "app": {
+    "title": "Administrative Orientierung CH – Basel-Stadt",
+    "notice": "Orientierungshilfe, keine Rechtsberatung und kein Entscheid einer Behörde.",
+    "nav_history": "Verlauf",
+    "nav_export": "Export"
+  },
+  "history": {
+    "title": "Arbeitsverlauf",
+    "demo": "Anonyme Demodaten.",
+    "all": "Alle",
+    "empty": "Keine Einträge.",
+    "paid_outside": "Ausserhalb des Zeitraums abgerechnet",
+    "correction_of": "Korrektur zu {id}",
+    "filters": {
+      "employer": "Arbeitgeber",
+      "target": "Einsatzbetrieb",
+      "from": "Von",
+      "to": "Bis",
+      "contract": "Vertrag",
+      "modality": "Anstellungsart",
+      "verification": "Prüfstatus",
+      "canton": "Kanton",
+      "permit": "Ausweis"
+    },
+    "totals": {
+      "worked": "Normalstunden",
+      "ktg": "Stunden Krankentaggeld",
+      "uvg": "Stunden Unfalltaggeld",
+      "note": "Nur bestätigte Einträge zählen. Die Kategorien werden nie addiert."
+    },
+    "columns": {
+      "employer": "Arbeitgeber",
+      "type": "Art",
+      "accrual": "Leistungszeitraum",
+      "settlement": "Abrechnung",
+      "quantity": "Menge",
+      "status": "Status"
+    },
+    "values": {
+      "rahmenvertrag": "Rahmenvertrag",
+      "einsatzvertrag": "Einsatzvertrag",
+      "unbefristet": "Unbefristet",
+      "temporal": "Temporär",
+      "indefinite": "Unbefristet",
+      "pending": "Ausstehend",
+      "rejected": "Abgelehnt",
+      "normalstunden": "Normalstunden",
+      "krankentaggeld": "Krankentaggeld",
+      "unfall_taggeld": "Unfalltaggeld",
+      "ferien": "Ferien",
+      "lohn_basis": "Grundlohn",
+      "hours": "Std.",
+      "days": "Tage",
+      "chf": "CHF",
+      "proposed": "Vorschlag",
+      "confirmed": "Bestätigt",
+      "self_declared": "Selbst deklariert",
+      "document_backed": "Mit Dokument belegt",
+      "officially_verified": "Amtlich verifiziert (Prüfstelle)"
+    }
+  },
+  "guidance": {
+    "title": "Orientierung zum {date}",
+    "facts": "1. Durch Dokumente belegte Tatsachen",
+    "interpretation": "2. Unverbindliche Einordnung",
+    "pending": "3. Offene Anforderungen",
+    "official": "4. Amtliche Entscheide",
+    "no_resolution": "Es ist kein amtlicher Entscheid erfasst. Nur die zuständige Behörde entscheidet.",
+    "source": "Quelle",
+    "effective": "Abgedeckt ab {date}",
+    "consulted": "abgefragt am {date}",
+    "evidence": "Belege",
+    "assumptions": "Annahmen",
+    "review_pending": "Quelle noch nicht juristisch geprüft.",
+    "status": {
+      "ORIENTACION": "Orientierung",
+      "PENDIENTE_VERIFICACION": "Unbekannt / Prüfung ausstehend",
+      "INDETERMINADO": "Unbestimmt",
+      "ORIENTACION_CONDICIONADA": "Bedingte Orientierung"
+    },
+    "evidenceStatus": {
+      "DOCUMENTADO": "Dokumentiert",
+      "PARCIAL": "Teilweise",
+      "FALTANTE": "Fehlt",
+      "RESPALDADO_SIN_VERIFICAR": "Belegt, nicht verifiziert"
+    },
+    "messages": {
+      "alv_evidence_complete_authority_decides": "Die erwarteten Unterlagen liegen vor. Ob eine Leistung besteht, entscheidet allein die zuständige Stelle.",
+      "alv_evidence_missing": "Für die ALV-Berechnung fehlen Belege.",
+      "permit_data_consistent_authority_decides": "Die erfassten Ausweisdaten sind widerspruchsfrei. Massgebend bleibt die Migrationsbehörde.",
+      "permit_needs_verification": "Die Ausweisdaten müssen geprüft werden.",
+      "norm_no_coverage": "Für dieses Datum ist keine Rechtsgrundlage hinterlegt. Es wird keine Aussage gemacht.",
+      "alv_evidence_document_backed_pending_official": "Durch beigefügtes Dokument belegt, amtliche Prüfung ausstehend."
+    },
+    "assumptionText": {
+      "assumption_coverage_window_unreviewed": "Abdeckungszeitraum des MVP, nicht als Geltungsdauer bestätigt.",
+      "assumption_temporary_work_personalverleih": "Annahme: Personalverleih.",
+      "assumption_permit_L": "Ausweis L laut Angabe.",
+      "assumption_permit_B": "Ausweis B laut Angabe.",
+      "assumption_permit_C": "Ausweis C laut Angabe.",
+      "assumption_nationality_EU_EFTA": "Staatsangehörigkeit EU/EFTA.",
+      "assumption_nationality_THIRD_COUNTRY": "Drittstaatsangehörigkeit.",
+      "assumption_weakest_evidence_level": "Es zählt der schwächste Nachweis der erforderlichen Dokumente."
+    },
+    "items": {
+      "rahmenvertrag": "Rahmenvertrag",
+      "einsatzvertrag": "Einsatzvertrag",
+      "arbeitgeberbescheinigung": "Arbeitgeberbescheinigung",
+      "unbefristet": "Unbefristeter Vertrag",
+      "lohnabrechnung": "Lohnabrechnung",
+      "arztzeugnis": "Arztzeugnis",
+      "otro": "Anderes Dokument",
+      "permit_back_side": "Kopie der Ausweisrückseite",
+      "permit_validity_unknown": "Gültigkeit des Ausweises unbekannt",
+      "permit_expired": "Ausweis laut Angabe abgelaufen",
+      "permit_work_authorization_unknown": "Arbeitsbewilligung unbekannt",
+      "permit_work_not_authorized_on_record": "Keine Erwerbstätigkeit vermerkt",
+      "permit_canton_out_of_scope": "Kanton ausserhalb des Umfangs (nur BS)",
+      "permit_employer_restriction": "Arbeitgeberbindung prüfen",
+      "permit_third_country_conditions_unknown": "Auflagen für Drittstaaten unbekannt",
+      "permit_back_side_unverified": "Ausweisrückseite nicht geprüft",
+      "official_verification": "Amtliche Prüfung ausstehend",
+      "proof_rahmenvertrag": "Datei fehlt: Rahmenvertrag",
+      "proof_einsatzvertrag": "Datei fehlt: Einsatzvertrag",
+      "proof_arbeitgeberbescheinigung": "Datei fehlt: Arbeitgeberbescheinigung",
+      "proof_lohnabrechnung": "Datei fehlt: Lohnabrechnung"
+    }
+  },
+  "export": {
+    "title": "Dossier-Entwurf exportieren",
+    "disclaimer": "Haftungsausschluss: Dieser Entwurf dient nur der Orientierung. Er ist keine Rechtsberatung und kein Entscheid von RAV, ALK, SUVA oder einer anderen Behörde. Prüfen Sie alle Angaben, bevor Sie sie verwenden.",
+    "accept": "Ich habe den Haftungsausschluss gelesen und akzeptiere ihn.",
+    "download": "Entwurf herunterladen (CSV)",
+    "draft_label": "ENTWURF – nicht eingereicht"
+  }
+}

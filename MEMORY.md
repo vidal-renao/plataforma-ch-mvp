@@ -2,7 +2,7 @@
 
 - **Proyecto:** Plataforma de Orientación Administrativa CH (MVP v1.0 - Basel-Stadt)
 - **Propietario:** VIDAL ECOSYSTEM
-- **Estado Global:** Inicializado (Harness preparado, pendiente de Gate 0 y Fase 1 TDD)
+- **Estado Global:** Fase 1 (T1–T10) implementada y verificada en local (2026-11-27). Commit local en rama `feat/phase-1-verification` (sin push), sin despliegue, sin proyecto Supabase remoto.
 - **Region Cloud Objetivo:** UE Frankfurt (`eu-central-1`) - Cumplimiento nDSG / RGPD
 
 ## Gates de Aprobación
@@ -10,4 +10,19 @@
 - [ ] **Gate 1:** Aprobación expresa de alcance MVP v1.0, UI y matriz EARS antes de despliegue.
 
 ## Progreso Fase 1 (`docs/tasks/phase-1.md`)
-- [ ] Tarea 1 a 10 pendientes de ejecución por Claude Code.
+- [x] Setup (Next.js 15, TS strict, Tailwind, next-intl DE/EN/ES, Vitest, Playwright, Zod)
+- [x] Bloque A: T1 Zod, T2 migraciones y RLS
+- [x] Bloque B: T3–T5 libro mayor y separación de conceptos
+- [x] Bloque C: T6–T8 puertas ALV, permisos y cobertura normativa
+- [x] Bloque D: T9–T10 historial, cuatro capas y exportación con aviso
+- [x] Auditoría por subagente Opus y correcciones. El agente no revisó `filters.ts`, `guidance.ts`, `dossier.ts` ni la UI, ni reauditó las correcciones.
+
+- [x] Verificación en 3 niveles: cierra el hallazgo alto de autoverificación. Segunda revisión Opus aplicada (sus correcciones no se han reauditado).
+
+## Última verificación
+84 unitarios, 97 pgTAP, 11 de API local, 6 E2E, typecheck y lint sin errores, `npm audit` 0. Salida en `docs/evidence/`. Todo ejecutado sobre el árbol final.
+
+## Antes de Gate 1
+- Revisión jurídica del registro normativo (`src/domain/rules/registry.ts`, `legal_review_pending: true`).
+- Decisiones del propietario y limitaciones: `docs/plan/decisions-phase-1.md`.
+- Incluir `npm run test:rls` en la batería de verificación.

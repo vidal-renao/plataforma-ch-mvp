@@ -1,0 +1,137 @@
+{
+  "app": {
+    "title": "Administrative guidance CH – Basel-Stadt",
+    "notice": "Guidance tool, not legal advice and not a decision of any authority.",
+    "nav_history": "History",
+    "nav_export": "Export"
+  },
+  "history": {
+    "title": "Work history",
+    "demo": "Anonymous demo data.",
+    "all": "All",
+    "empty": "No entries.",
+    "paid_outside": "Settled outside the period",
+    "correction_of": "Correction of {id}",
+    "filters": {
+      "employer": "Employer",
+      "target": "Host company",
+      "from": "From",
+      "to": "To",
+      "contract": "Contract",
+      "modality": "Employment mode",
+      "verification": "Verification status",
+      "canton": "Canton",
+      "permit": "Permit"
+    },
+    "totals": {
+      "worked": "Regular hours",
+      "ktg": "Sickness allowance hours",
+      "uvg": "Accident allowance hours",
+      "note": "Only confirmed entries count. Categories are never added together."
+    },
+    "columns": {
+      "employer": "Employer",
+      "type": "Type",
+      "accrual": "Accrual period",
+      "settlement": "Settlement",
+      "quantity": "Quantity",
+      "status": "Status"
+    },
+    "values": {
+      "rahmenvertrag": "Framework contract",
+      "einsatzvertrag": "Assignment contract",
+      "unbefristet": "Permanent",
+      "temporal": "Temporary",
+      "indefinite": "Permanent",
+      "pending": "Pending",
+      "rejected": "Rejected",
+      "normalstunden": "Regular hours",
+      "krankentaggeld": "Sickness daily allowance",
+      "unfall_taggeld": "Accident daily allowance",
+      "ferien": "Holidays",
+      "lohn_basis": "Base salary",
+      "hours": "h",
+      "days": "days",
+      "chf": "CHF",
+      "proposed": "Proposed",
+      "confirmed": "Confirmed",
+      "self_declared": "Self-declared",
+      "document_backed": "Document-backed",
+      "officially_verified": "Officially verified (reviewer)"
+    }
+  },
+  "guidance": {
+    "title": "Guidance as of {date}",
+    "facts": "1. Facts verified by document",
+    "interpretation": "2. Non-binding interpretation",
+    "pending": "3. Pending requirements",
+    "official": "4. Official administrative decisions",
+    "no_resolution": "No official decision is on file. Only the competent authority decides.",
+    "source": "Source",
+    "effective": "Covered from {date}",
+    "consulted": "consulted on {date}",
+    "evidence": "Evidence",
+    "assumptions": "Assumptions",
+    "review_pending": "Source not yet legally reviewed.",
+    "status": {
+      "ORIENTACION": "Guidance only",
+      "PENDIENTE_VERIFICACION": "Unknown / pending verification",
+      "INDETERMINADO": "Undetermined",
+      "ORIENTACION_CONDICIONADA": "Conditional guidance"
+    },
+    "evidenceStatus": {
+      "DOCUMENTADO": "Documented",
+      "PARCIAL": "Partial",
+      "FALTANTE": "Missing",
+      "RESPALDADO_SIN_VERIFICAR": "Backed, not verified"
+    },
+    "messages": {
+      "alv_evidence_complete_authority_decides": "The expected documents are on file. Only the competent body decides on any benefit.",
+      "alv_evidence_missing": "Evidence is missing for the ALV assessment.",
+      "permit_data_consistent_authority_decides": "The recorded permit data is consistent. The migration authority remains authoritative.",
+      "permit_needs_verification": "The permit data needs verification.",
+      "norm_no_coverage": "No legal basis is loaded for this date. No conclusion is given.",
+      "alv_evidence_document_backed_pending_official": "Backed by an attached document, pending official verification."
+    },
+    "assumptionText": {
+      "assumption_coverage_window_unreviewed": "MVP coverage window, not confirmed as legal validity.",
+      "assumption_temporary_work_personalverleih": "Assumes temporary agency work.",
+      "assumption_permit_L": "Permit L as recorded.",
+      "assumption_permit_B": "Permit B as recorded.",
+      "assumption_permit_C": "Permit C as recorded.",
+      "assumption_nationality_EU_EFTA": "EU/EFTA national.",
+      "assumption_nationality_THIRD_COUNTRY": "Third-country national.",
+      "assumption_weakest_evidence_level": "The weakest evidence among the required documents applies."
+    },
+    "items": {
+      "rahmenvertrag": "Framework contract",
+      "einsatzvertrag": "Assignment contract (Einsatzvertrag)",
+      "arbeitgeberbescheinigung": "Employer certificate (Arbeitgeberbescheinigung)",
+      "unbefristet": "Permanent contract",
+      "lohnabrechnung": "Payslip",
+      "arztzeugnis": "Medical certificate",
+      "otro": "Other document",
+      "permit_back_side": "Copy of the back of the permit",
+      "permit_validity_unknown": "Permit validity unknown",
+      "permit_expired": "Permit recorded as expired",
+      "permit_work_authorization_unknown": "Work authorisation unknown",
+      "permit_work_not_authorized_on_record": "No work authorisation on record",
+      "permit_canton_out_of_scope": "Canton out of scope (BS only)",
+      "permit_employer_restriction": "Check employer restriction",
+      "permit_third_country_conditions_unknown": "Third-country conditions unknown",
+      "permit_back_side_unverified": "Back of permit not verified",
+      "official_verification": "Official verification pending",
+      "proof_rahmenvertrag": "File missing: Framework contract",
+      "proof_einsatzvertrag": "File missing: Assignment contract (Einsatzvertrag)",
+      "proof_arbeitgeberbescheinigung": "File missing: Employer certificate (Arbeitgeberbescheinigung)",
+      "proof_lohnabrechnung": "File missing: Payslip"
+    }
+  },
+  "export": {
+    "title": "Export dossier draft",
+    "disclaimer": "Disclaimer: this draft is for guidance only. It is not legal advice nor a decision of RAV, ALK, SUVA or any other authority. Check every item before using it.",
+    "accept": "I have read and accept the disclaimer.",
+    "download": "Download draft (CSV)",
+    "draft_label": "DRAFT – not submitted"
+  }
+}

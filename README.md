@@ -1,0 +1,15 @@
+# Plataforma de Orientación Administrativa CH (MVP, Basel-Stadt)
+
+Herramienta de orientación; no es asesoría jurídica ni resolución oficial. **No desplegar sin Gate 1.**
+
+```
+npm install
+npm run dev            # http://localhost:3000/de
+npm run test           # Vitest
+npm run typecheck
+npm run lint
+npx supabase start     # requiere Docker; puertos 553xx
+npx supabase db reset && npx supabase test db
+npm run test:rls       # aislamiento con JWT reales (requiere supabase start)
+npm run test:e2e       # compila y ejecuta Playwright en el puerto 3217
+```
