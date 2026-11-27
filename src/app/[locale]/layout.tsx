@@ -29,6 +29,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
             <p className="text-sm text-slate-600">{t("notice")}</p>
             <nav className="mt-2 flex gap-4 text-sm underline">
               <a href={`/${locale}`}>{t("nav_history")}</a>
+              <a href={`/${locale}/documents`}>{t("nav_documents")}</a>
               <a href={`/${locale}/export`}>{t("nav_export")}</a>
               {routing.locales.map((l) => (
                 <a key={l} href={`/${l}`} hrefLang={l}>

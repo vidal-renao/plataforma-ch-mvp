@@ -4,7 +4,8 @@
     "notice": "Herramienta de orientación: no es asesoría jurídica ni resolución de ninguna autoridad.",
     "nav_history": "Historial",
     "nav_export": "Exportar",
-    "sign_out": "Cerrar sesión"
+    "sign_out": "Cerrar sesión",
+    "nav_documents": "Documentos"
   },
   "history": {
     "title": "Historial laboral",
@@ -147,5 +148,25 @@
     "signin": "Iniciar sesión",
     "signup": "Crear cuenta",
     "error": "No se pudo acceder. Revisa los datos."
+  },
+  "documents": {
+    "title": "Documentos",
+    "file": "Archivo (PDF, imagen, correo; máx. 20 MB)",
+    "doc_type": "Tipo de documento",
+    "employer": "Empleador",
+    "target": "Empresa de destino",
+    "canton": "Cantón",
+    "contract": "Contrato relacionado",
+    "period_start": "Periodo desde",
+    "period_end": "Periodo hasta",
+    "upload": "Subir",
+    "empty": "Aún no hay documentos.",
+    "errors": {
+      "duplicate": "Ese archivo ya está registrado.",
+      "unsupported": "Tipo de archivo no admitido.",
+      "too_large": "Archivo demasiado grande.",
+      "invalid": "Revisa los campos.",
+      "generic": "No se pudo subir."
+    }
   }
 }

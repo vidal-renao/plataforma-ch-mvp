@@ -4,7 +4,8 @@
     "notice": "Guidance tool, not legal advice and not a decision of any authority.",
     "nav_history": "History",
     "nav_export": "Export",
-    "sign_out": "Sign out"
+    "sign_out": "Sign out",
+    "nav_documents": "Documents"
   },
   "history": {
     "title": "Work history",
@@ -147,5 +148,25 @@
     "signin": "Sign in",
     "signup": "Create account",
     "error": "Could not sign in. Check your details."
+  },
+  "documents": {
+    "title": "Documents",
+    "file": "File (PDF, image, email; max. 20 MB)",
+    "doc_type": "Document type",
+    "employer": "Employer",
+    "target": "Host company",
+    "canton": "Canton",
+    "contract": "Related contract",
+    "period_start": "Period from",
+    "period_end": "Period to",
+    "upload": "Upload",
+    "empty": "No documents yet.",
+    "errors": {
+      "duplicate": "This file is already registered.",
+      "unsupported": "Unsupported file type.",
+      "too_large": "File too large.",
+      "invalid": "Check the fields.",
+      "generic": "Upload failed."
+    }
   }
 }

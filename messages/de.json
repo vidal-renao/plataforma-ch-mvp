@@ -4,7 +4,8 @@
     "notice": "Orientierungshilfe, keine Rechtsberatung und kein Entscheid einer Behörde.",
     "nav_history": "Verlauf",
     "nav_export": "Export",
-    "sign_out": "Abmelden"
+    "sign_out": "Abmelden",
+    "nav_documents": "Dokumente"
   },
   "history": {
     "title": "Arbeitsverlauf",
@@ -147,5 +148,25 @@
     "signin": "Anmelden",
     "signup": "Konto erstellen",
     "error": "Anmeldung nicht möglich. Bitte Angaben prüfen."
+  },
+  "documents": {
+    "title": "Dokumente",
+    "file": "Datei (PDF, Bild, E-Mail; max. 20 MB)",
+    "doc_type": "Dokumentart",
+    "employer": "Arbeitgeber",
+    "target": "Einsatzbetrieb",
+    "canton": "Kanton",
+    "contract": "Zugehöriger Vertrag",
+    "period_start": "Zeitraum von",
+    "period_end": "Zeitraum bis",
+    "upload": "Hochladen",
+    "empty": "Noch keine Dokumente.",
+    "errors": {
+      "duplicate": "Diese Datei ist bereits erfasst.",
+      "unsupported": "Dateityp nicht unterstützt.",
+      "too_large": "Datei zu gross.",
+      "invalid": "Angaben prüfen.",
+      "generic": "Hochladen fehlgeschlagen."
+    }
   }
 }

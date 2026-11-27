@@ -5,6 +5,10 @@
 - Empleo directo solo con un contrato que conste: `arbeitsvertrag` o `unbefristet`. Mixto exige ambos juegos; desconocido exige el juego temporal.
 - Interpretación pendiente de revisión jurídica.
 
+## T2.5 Subida
+- La ruta es `<uid>/<sha256>.<ext>`: el nombre del cliente no se guarda.
+- La subida deja el documento `pending`; pasa a `document_backed` en `/confirm`, tras la revisión del usuario, porque entonces se congelan los metadatos.
+
 ## T2.2 Reviewer por caso
 - Una concesión (`case_review_grants`) cubre un documento o un permiso, máximo 30 días, revocable una sola vez.
 - El reviewer solo tiene `SELECT (id, user_id)`. El contenido se lee con `review_document` / `review_permit`, que auditan antes de devolver. Postgres no puede auditar un `SELECT`.
