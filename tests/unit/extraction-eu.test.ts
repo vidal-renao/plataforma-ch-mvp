@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { getExtractor } from "@/services/extraction";
 import { claudeExtractor } from "@/services/extraction/claude";
@@ -39,6 +40,16 @@ describe("EARS-SEC-002 — proveedor europeo", () => {
     const create = vi.fn();
     expect(() => getExtractor({ ...env, EXTRACTION_MODEL: model }, create)).toThrow(/model/);
     expect(create).not.toHaveBeenCalled();
+  });
+
+  it("sin EXTRACTION_MODEL usa Claude Sonnet 5.5 en región única", async () => {
+    const create = vi.fn().mockResolvedValue({ stop_reason: "end_turn", content: [{ type: "text", text: '{"fields":[]}' }] });
+    await getExtractor(env, () => ({ messages: { create } }) as never).extract(input);
+    expect(create.mock.calls[0]![0]).toMatchObject({ model: "anthropic.claude-sonnet-5-5" });
+  });
+
+  it("el ejemplo de entorno propone el mismo modelo", () => {
+    expect(readFileSync(".env.example", "utf8")).toContain("EXTRACTION_MODEL=anthropic.claude-sonnet-5-5");
   });
 
   it.each(["anthropic.claude-opus-5", "anthropic.claude-sonnet-5-5"])("modelo %s admitido", (model) => {

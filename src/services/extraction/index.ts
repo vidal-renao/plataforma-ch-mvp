@@ -14,7 +14,7 @@ const GATE1_EXTERNAL_EXTRACTION: boolean = false;
 /**
  * Modelos cuya ficha de AWS (consultada el 2026-11-27) marca "In-Region" en bedrock-mantle para eu-west-1.
  * En mantle no hay perfiles geo ni globales. Opus 5.5 y Haiku 5.5 NO figuran.
- * https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-opus-5.html (y las
+ * https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-sonnet-5-5.html (y las
  * fichas equivalentes de cada modelo).
  */
 const IN_REGION_MODELS: readonly string[] = [
@@ -57,7 +57,7 @@ export function getExtractor(
 /** Endpoint y modelo fijados a Irlanda: cualquier otra combinación falla antes de construir el cliente. */
 function bedrockEuExtractor(env: Env, createBedrock: BedrockFactory): DocumentExtractor {
   if (env.EXTRACTION_REGION !== EXTERNAL_REGION) throw new Error(`extraction region must be ${EXTERNAL_REGION}`);
-  const model = env.EXTRACTION_MODEL || "anthropic.claude-opus-5";
+  const model = env.EXTRACTION_MODEL || "anthropic.claude-sonnet-5-5";
   if (!IN_REGION_MODELS.includes(model)) throw new Error("extraction model has no documented in-region support");
   if (process.env.ANTHROPIC_CUSTOM_HEADERS) throw new Error("ANTHROPIC_CUSTOM_HEADERS must not be set");
   // baseURL explícita: si no, ANTHROPIC_BEDROCK_MANTLE_BASE_URL tendría prioridad sobre la región

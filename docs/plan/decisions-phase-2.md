@@ -96,5 +96,6 @@ Limitaciones anotadas:
 - Fuentes: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-opus-5.html y .../model-card-anthropic-claude-opus-5-5.html. La página de platform.claude.com marca `eu-west-1` como "In-region only" sin desglosar por modelo; prevalece la ficha de AWS.
 - Las fichas no dicen si mantle admite PDF como entrada. La cuenta AWS debe habilitar el modelo.
 - **No verificado:** nunca se ha llamado a Bedrock; la región única se apoya en documentación, no en una cuenta.
+- **Modelo (decisión del propietario, 2026-11-27):** predeterminado `anthropic.claude-sonnet-5-5`, que sustituye a Opus 5. Ficha: https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-sonnet-5-5.html
 - El bloqueo por código se ha retirado: con credenciales AWS, `bedrock-eu` y consentimiento, el documento se envía. No configurar credenciales antes de Gate 1.
 - AGENTS.md fija el alojamiento de datos en `eu-central-1`; este es procesamiento en `eu-west-1`, aceptado por el propietario.
