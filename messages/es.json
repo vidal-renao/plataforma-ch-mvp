@@ -143,7 +143,9 @@
     "disclaimer": "Exención de responsabilidad: este borrador es solo orientativo. No es asesoría jurídica ni resolución de RAV, ALK, SUVA u otra autoridad. Revisa cada dato antes de usarlo.",
     "accept": "He leído y acepto el aviso legal.",
     "download": "Descargar borrador (CSV)",
-    "draft_label": "BORRADOR – no presentado"
+    "draft_label": "BORRADOR – no presentado",
+    "download_pdf": "Descargar PDF",
+    "failed": "No se pudo generar el PDF."
   },
   "auth": {
     "title": "Acceso",
@@ -206,5 +208,16 @@
       "duplicate": "Ese apunte ya existe.",
       "failed": "La acción ha fallado."
     }
+  },
+  "dossier": {
+    "as_of": "Situación a {date}",
+    "chronology": "Cronología de apuntes confirmados",
+    "chronology_note": "Devengo = periodo real; liquidación = nómina; registrado = alta en este sistema.",
+    "dates": "Devengo {from} – {to} · liquidación {settlement} · registrado {recorded}",
+    "corrects": "Corrección del n.º {number}",
+    "excluded": "No incluidas: {count} propuestas sin confirmar.",
+    "references": "Fuentes oficiales (Fedlex)",
+    "letter_note": "Borrador de carta en alemán: revísalo, complétalo y envíalo tú.",
+    "replaced_characters": "Nota: algunos caracteres no pudieron representarse y se sustituyeron por ?. Comprueba los nombres con el original."
   }
 }

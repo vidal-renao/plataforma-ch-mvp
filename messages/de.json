@@ -143,7 +143,9 @@
     "disclaimer": "Haftungsausschluss: Dieser Entwurf dient nur der Orientierung. Er ist keine Rechtsberatung und kein Entscheid von RAV, ALK, SUVA oder einer anderen Behörde. Prüfen Sie alle Angaben, bevor Sie sie verwenden.",
     "accept": "Ich habe den Haftungsausschluss gelesen und akzeptiere ihn.",
     "download": "Entwurf herunterladen (CSV)",
-    "draft_label": "ENTWURF – nicht eingereicht"
+    "draft_label": "ENTWURF – nicht eingereicht",
+    "download_pdf": "Download PDF",
+    "failed": "Das PDF konnte nicht erstellt werden."
   },
   "auth": {
     "title": "Anmeldung",
@@ -206,5 +208,16 @@
       "duplicate": "Diese Buchung existiert bereits.",
       "failed": "Aktion fehlgeschlagen."
     }
+  },
+  "dossier": {
+    "as_of": "Stand: {date}",
+    "chronology": "Chronologie der bestätigten Buchungen",
+    "chronology_note": "Anspruchszeitraum = tatsächlicher Zeitraum; Abrechnung = Lohnabrechnung; erfasst = Eintrag im System.",
+    "dates": "Anspruchszeitraum {from} – {to} · Abrechnung {settlement} · erfasst {recorded}",
+    "corrects": "Korrektur zu Nr. {number}",
+    "excluded": "Nicht enthalten: {count} unbestätigte Vorschläge.",
+    "references": "Amtliche Quellen (Fedlex)",
+    "letter_note": "Briefentwurf: prüfen, ergänzen und selbst versenden.",
+    "replaced_characters": "Hinweis: Einige Zeichen konnten nicht dargestellt werden und wurden durch ? ersetzt. Namen am Original prüfen."
   }
 }

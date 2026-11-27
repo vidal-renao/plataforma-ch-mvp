@@ -1,0 +1,86 @@
+
+> plataforma-ch-mvp@0.1.0 verify
+> npm run typecheck && npm run lint && npm run test && npm run test:db && npm run test:rls && npm run test:e2e
+
+
+> plataforma-ch-mvp@0.1.0 typecheck
+> tsc --noEmit
+
+
+> plataforma-ch-mvp@0.1.0 lint
+> eslint .
+
+
+> plataforma-ch-mvp@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+
+
+ Test Files  18 passed (18)
+      Tests  180 passed (180)
+   Start at  14:02:58
+   Duration  5.79s (import 84%, transform 7%, tests 7%, worker 2%)
+
+    Isolate  18 workers spawned · ~692ms startup each (spawn + environment, per file)
+             at least ~1.09s faster with isolate: false — reuses workers across files instead of one per file
+
+
+> plataforma-ch-mvp@0.1.0 test:db
+> supabase test db
+
+Connecting to local database...
+psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/audit_phase2.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/audit_phase2.test.sql ... ok
+psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/case_grants.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/case_grants.test.sql .... ok
+psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/erasure.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/erasure.test.sql ........ ok
+psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/hardening.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/hardening.test.sql ...... ok
+psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/rls_isolation.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/rls_isolation.test.sql .. ok
+psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/verification.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/verification.test.sql ... ok
+All tests successful.
+Files=6, Tests=168,  1 wallclock secs ( 0.11 usr  0.04 sys +  0.14 cusr  0.10 csys =  0.39 CPU)
+Result: PASS
+A new version of Supabase CLI is available: v3.4.0 (currently installed v2.122.1)
+We recommend updating regularly for new features and bug fixes: https://supabase.com/docs/guides/cli/getting-started#updating-the-supabase-cli
+
+> plataforma-ch-mvp@0.1.0 test:rls
+> vitest run -c vitest.rls.config.ts
+
+
+ RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+
+
+ Test Files  4 passed (4)
+      Tests  17 passed (17)
+   Start at  14:03:12
+   Duration  9.90s (import 86%, tests 14%)
+
+
+> plataforma-ch-mvp@0.1.0 test:e2e
+> playwright test
+
+
+Running 14 tests using 4 workers
+
+  ok  2 [chromium] › tests\e2e\auth.spec.ts:6:3 › EARS-SEC-002: sin sesión, de redirige al login (2.6s)
+  ok  5 [chromium] › tests\e2e\auth.spec.ts:6:3 › EARS-SEC-002: sin sesión, en redirige al login (1.4s)
+  ok  6 [chromium] › tests\e2e\auth.spec.ts:6:3 › EARS-SEC-002: sin sesión, es redirige al login (1.4s)
+  ok  4 [chromium] › tests\e2e\history.spec.ts:23:1 › EARS-FLT-001: 3+ filtros combinados y totales iguales a lo visible (4.2s)
+  ok  8 [chromium] › tests\e2e\history.spec.ts:44:1 › EARS-DOC-003: cuatro capas como secciones separadas (2.3s)
+  ok  3 [chromium] › tests\e2e\export.spec.ts:5:1 › EARS-SEC-001: la descarga está bloqueada hasta aceptar el aviso legal (8.5s)
+  ok  9 [chromium] › tests\e2e\history.spec.ts:53:3 › locale de carga sin claves sin traducir (2.4s)
+  ok  1 [chromium] › tests\e2e\review.spec.ts:5:1 › extraer, resaltar, corregir, proponer y confirmar (11.6s)
+  ok  7 [chromium] › tests\e2e\auth.spec.ts:15:1 › registro, cierre y reinicio de sesión; otra cuenta no ve datos ajenos (6.6s)
+  ok 10 [chromium] › tests\e2e\upload.spec.ts:14:1 › subida, duplicado, cabecera falsa, origen ajeno y confirmación (3.6s)
+  ok 12 [chromium] › tests\e2e\auth.spec.ts:40:1 › credenciales erróneas: mensaje genérico (770ms)
+  ok 11 [chromium] › tests\e2e\history.spec.ts:53:3 › locale en carga sin claves sin traducir (2.3s)
+  ok 14 [chromium] › tests\e2e\history.spec.ts:53:3 › locale es carga sin claves sin traducir (1.2s)
+  ok 13 [chromium] › tests\e2e\upload.spec.ts:45:1 › sin sesión: 401; documento ajeno: 404 (2.5s)
+
+  14 passed (1.8m)

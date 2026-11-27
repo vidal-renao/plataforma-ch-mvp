@@ -44,3 +44,8 @@ La excepción a la inmutabilidad exige a la vez `current_user = 'postgres'` (con
 ## T2.8 Prorrateo y validación
 - Opcional y desactivado por defecto; por días naturales. No es una regla jurídica y así se avisa. El expediente exportado nunca prorratea.
 - Fechas y UUID se validan en la frontera de consulta (`src/domain/query.ts`), no en los esquemas de registro: el fixture canónico usa ids de texto.
+
+## T2.9 Expediente PDF
+- `pdf-lib` con fuentes estándar: solo WinAnsi; otros caracteres se transliteran o se sustituyen por "?" y se avisa en el documento.
+- Incluye solo apuntes confirmados, sin prorrateo. El CSV se mantiene.
+- La carta es un borrador en alemán, sin citar obligaciones legales, con huecos para los datos personales. Falta revisión lingüística y jurídica.

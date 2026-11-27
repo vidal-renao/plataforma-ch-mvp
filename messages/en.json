@@ -143,7 +143,9 @@
     "disclaimer": "Disclaimer: this draft is for guidance only. It is not legal advice nor a decision of RAV, ALK, SUVA or any other authority. Check every item before using it.",
     "accept": "I have read and accept the disclaimer.",
     "download": "Download draft (CSV)",
-    "draft_label": "DRAFT – not submitted"
+    "draft_label": "DRAFT – not submitted",
+    "download_pdf": "Download PDF",
+    "failed": "The PDF could not be created."
   },
   "auth": {
     "title": "Sign in",
@@ -206,5 +208,16 @@
       "duplicate": "This entry already exists.",
       "failed": "The action failed."
     }
+  },
+  "dossier": {
+    "as_of": "As of {date}",
+    "chronology": "Chronology of confirmed entries",
+    "chronology_note": "Accrual = actual period; settlement = payslip; recorded = entry in this system.",
+    "dates": "Accrual {from} – {to} · settlement {settlement} · recorded {recorded}",
+    "corrects": "Correction of no. {number}",
+    "excluded": "Not included: {count} unconfirmed proposals.",
+    "references": "Official sources (Fedlex)",
+    "letter_note": "Draft letter: check it, complete it and send it yourself.",
+    "replaced_characters": "Note: some characters could not be shown and were replaced by ?. Check names against the original."
   }
 }
