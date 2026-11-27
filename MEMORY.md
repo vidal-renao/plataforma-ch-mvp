@@ -40,3 +40,6 @@ Fase 2: 219 unitarios, 185 pgTAP, 17 de API local, 18 E2E (16 + 2 con el proveed
 - [x] Bloque B (T2.4–T2.7): Auth y rutas protegidas, subida con SHA-256, extractor (simulado por defecto; Claude bloqueado hasta Gate 1, nunca llamado) y revisión en pantalla dividida.
 - [x] Bloque C (T2.8–T2.10): prorrateo opcional y validación de consultas, expediente PDF y carta, flujo E2E y revisión final Opus (sin hallazgos altos; sus correcciones no se han reauditado).
 - Decisiones: `docs/plan/decisions-phase-2.md` (supresión por anonimización aprobada por el propietario; pendientes antes de Gate 1).
+
+## Progreso Fase 3 (docs/tasks/phase-3.md)
+- [ ] T3.1 a T3.6 pendientes de ejecución (plan aprobado, enfoque coste 0 con local-parser y mejoras UX de prueba en vivo).
