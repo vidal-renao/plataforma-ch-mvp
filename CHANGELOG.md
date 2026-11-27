@@ -17,7 +17,8 @@
 
 ### Fuentes oficiales y verificación unificada (EARS-LEG-005)
 - [x] Revisión de enlaces ELI completada: sustituyen a la portada de Fedlex. En el endpoint oficial de datos de Fedlex, cada ELI corresponde a su número SR y no consta fecha de derogación; no se revisó el texto legal.
-- `alv.evidence` y `permit.third_country`: `legal_review_pending: false`. `permit.eu_efta` sigue pendiente (FZA).
+- `alv.evidence` y `permit.third_country`: `legal_review_pending: false`. `permit.eu_efta` también (ELI del FZA confirmado por el propietario).
+- Aviso general en toda conclusión (DE/EN/ES): la interpretación y la cobertura 2026 son orientativas y sujetas a revisión jurídica.
 - La capa 4 enlaza cada norma citada. Nuevo script `npm run verify`. Test: `registry-sources.test.ts`.
 
 ### Verificación híbrida en 3 niveles (EARS-DOC-001/002, LEG-002/003, SEC-002)

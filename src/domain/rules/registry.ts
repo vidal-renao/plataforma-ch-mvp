@@ -3,7 +3,7 @@ import type { EvidenceStatus, RuleConclusion, RuleStatus } from "../schemas";
 /**
  * Registro normativo versionado (datos, no lógica).
  * Enlaces ELI de Fedlex consultados el 2026-11-27. `legal_review_pending: false` lo fija el propietario
- * para las reglas cuyas fuentes revisó; no certifica la interpretación que hace el motor.
+ * y se refiere a las fuentes: la interpretación y la cobertura 2026 siguen siendo orientativas.
  * ATENCIÓN: `effective_from/to` es la ventana que cubre el MVP, NO una certificación de vigencia.
  */
 export const SOURCES = {
@@ -42,8 +42,7 @@ const version = (rule_id: string, legal_review_pending: boolean, ...sources: [So
 
 export const RULE_VERSIONS: readonly RuleVersion[] = [
   version("alv.evidence", false, SOURCES.AVIG, SOURCES.AVIV),
-  // El FZA no entró en la revisión del propietario.
-  version("permit.eu_efta", true, SOURCES.FZA, SOURCES.AIG),
+  version("permit.eu_efta", false, SOURCES.FZA, SOURCES.AIG),
   version("permit.third_country", false, SOURCES.AIG),
 ];
 

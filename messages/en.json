@@ -94,7 +94,7 @@
       "alv_evidence_document_backed_pending_official": "Backed by an attached document, pending official verification."
     },
     "assumptionText": {
-      "assumption_coverage_window_unreviewed": "MVP coverage window, not confirmed as legal validity.",
+      "assumption_coverage_window_unreviewed": "The interpretation and the 2026 coverage are guidance only and subject to legal review.",
       "assumption_temporary_work_personalverleih": "Assumes temporary agency work.",
       "assumption_permit_L": "Permit L as recorded.",
       "assumption_permit_B": "Permit B as recorded.",

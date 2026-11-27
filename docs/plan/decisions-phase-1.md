@@ -23,7 +23,7 @@
 
 ## Supuestos del motor (pendientes de revisión jurídica)
 - La ventana normativa 2026-01-01 a 2026-12-31 es la cobertura del MVP, **no** una vigencia certificada.
-- `source_url` apunta al ELI oficial de Fedlex (2026-11-27). Se comprobó la correspondencia ELI–número SR, no el contenido del texto. `legal_review_pending: false` en `alv.evidence` y `permit.third_country` es una decisión del propietario.
+- `source_url` apunta al ELI oficial de Fedlex (2026-11-27). Se comprobó la correspondencia ELI–número SR, no el contenido del texto. `legal_review_pending: false` en las tres reglas es una decisión del propietario sobre las fuentes; la interpretación y la cobertura 2026 siguen pendientes de revisión jurídica y así se avisa en cada conclusión.
 - La puerta ALV exige Rahmenvertrag, Einsatzvertrag y Arbeitgeberbescheinigung por empleador, también en empleo directo (lectura literal y conservadora de EARS-LEG-002).
 - Cada contrato debe cubrir por sí solo el devengo de cada apunte (no se unen tramos).
 
