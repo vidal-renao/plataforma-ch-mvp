@@ -1,0 +1,151 @@
+
+ RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+
+ ❯ tests/unit/contract-matching.test.ts (11 tests | 9 failed) 110ms
+   ❯ matchContracts (7)
+     × encuentra contratos confirmados del mismo empleador, subidos antes o después 28ms
+     × basta el solape de periodos; sin solape no cruza 3ms
+     × un contrato pending no cruza solo 3ms
+     × un contrato rejected no cruza solo 3ms
+     × otro empleador no cruza; mayúsculas, espacios y Unicode no cuentan 4ms
+     × orden determinista: misión, marco, indefinido, trabajo; luego inicio más reciente e id 2ms
+     × un vínculo manual cuenta aunque no coincidan empleador ni periodo; rechazado o no contrato, no 2ms
+   ❯ historial con cruce automático (2)
+     × deriva contrato y modalidad sin vínculo previo, y filtra por cualquiera de los cruzados 38ms
+   ❯ EARS-LEG-002 — el cruce no relaja la prueba (2)
+     × variantes de escritura del empleador cubren la prueba 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 9 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/contract-matching.test.ts > matchContracts > encuentra contratos confirmados del mismo empleador, subidos antes o después
+TypeError: matchContracts is not a function
+ ❯ ids tests/unit/contract-matching.test.ts:24:3
+     22| const entry: LedgerEntry = { ...demo.entries[0]!, id: "e1", document_i…
+     23| const ids = (docs: DocumentRecord[], links: { document_id: string; con…
+     24|   matchContracts(slip, docs, links).map((d) => d.id);
+       |   ^
+     25|
+     26| describe("matchContracts", () => {
+ ❯ tests/unit/contract-matching.test.ts:29:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  tests/unit/contract-matching.test.ts > matchContracts > basta el solape de periodos; sin solape no cruza
+TypeError: matchContracts is not a function
+ ❯ ids tests/unit/contract-matching.test.ts:24:3
+     22| const entry: LedgerEntry = { ...demo.entries[0]!, id: "e1", document_i…
+     23| const ids = (docs: DocumentRecord[], links: { document_id: string; con…
+     24|   matchContracts(slip, docs, links).map((d) => d.id);
+       |   ^
+     25|
+     26| describe("matchContracts", () => {
+ ❯ tests/unit/contract-matching.test.ts:34:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  tests/unit/contract-matching.test.ts > matchContracts > un contrato pending no cruza solo
+ FAIL  tests/unit/contract-matching.test.ts > matchContracts > un contrato rejected no cruza solo
+TypeError: matchContracts is not a function
+ ❯ ids tests/unit/contract-matching.test.ts:24:3
+     22| const entry: LedgerEntry = { ...demo.entries[0]!, id: "e1", document_i…
+     23| const ids = (docs: DocumentRecord[], links: { document_id: string; con…
+     24|   matchContracts(slip, docs, links).map((d) => d.id);
+       |   ^
+     25|
+     26| describe("matchContracts", () => {
+ ❯ tests/unit/contract-matching.test.ts:39:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  tests/unit/contract-matching.test.ts > matchContracts > otro empleador no cruza; mayúsculas, espacios y Unicode no cuentan
+TypeError: matchContracts is not a function
+ ❯ ids tests/unit/contract-matching.test.ts:24:3
+     22| const entry: LedgerEntry = { ...demo.entries[0]!, id: "e1", document_i…
+     23| const ids = (docs: DocumentRecord[], links: { document_id: string; con…
+     24|   matchContracts(slip, docs, links).map((d) => d.id);
+       |   ^
+     25|
+     26| describe("matchContracts", () => {
+ ❯ tests/unit/contract-matching.test.ts:43:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  tests/unit/contract-matching.test.ts > matchContracts > orden determinista: misión, marco, indefinido, trabajo; luego inicio más reciente e id
+TypeError: matchContracts is not a function
+ ❯ ids tests/unit/contract-matching.test.ts:24:3
+     22| const entry: LedgerEntry = { ...demo.entries[0]!, id: "e1", document_i…
+     23| const ids = (docs: DocumentRecord[], links: { document_id: string; con…
+     24|   matchContracts(slip, docs, links).map((d) => d.id);
+       |   ^
+     25|
+     26| describe("matchContracts", () => {
+ ❯ tests/unit/contract-matching.test.ts:55:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  tests/unit/contract-matching.test.ts > matchContracts > un vínculo manual cuenta aunque no coincidan empleador ni periodo; rechazado o no contrato, no
+TypeError: matchContracts is not a function
+ ❯ ids tests/unit/contract-matching.test.ts:24:3
+     22| const entry: LedgerEntry = { ...demo.entries[0]!, id: "e1", document_i…
+     23| const ids = (docs: DocumentRecord[], links: { document_id: string; con…
+     24|   matchContracts(slip, docs, links).map((d) => d.id);
+       |   ^
+     25|
+     26| describe("matchContracts", () => {
+ ❯ tests/unit/contract-matching.test.ts:62:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  tests/unit/contract-matching.test.ts > historial con cruce automático > deriva contrato y modalidad sin vínculo previo, y filtra por cualquiera de los cruzados
+AssertionError: expected { id: 'e1', …(20) } to match object { …(2) }
+(19 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "contract_type": "einsatzvertrag",
+-   "modality": "temporal",
++   "contract_type": null,
++   "modality": null,
+  }
+
+ ❯ tests/unit/contract-matching.test.ts:74:27
+     72|   it("deriva contrato y modalidad sin vínculo previo, y filtra por cua…
+     73|     const docs = [slip, doc("r", "rahmenvertrag"), doc("e", "einsatzve…
+     74|     expect(rows(docs)[0]).toMatchObject({ contract_type: "einsatzvertr…
+       |                           ^
+     75|     expect(rows(docs, { contractType: "rahmenvertrag" })).toHaveLength…
+     76|     expect(rows(docs, { contractType: "unbefristet" })).toHaveLength(0…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  tests/unit/contract-matching.test.ts > EARS-LEG-002 — el cruce no relaja la prueba > variantes de escritura del empleador cubren la prueba
+AssertionError: expected [ 'rahmenvertrag', …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "rahmenvertrag",
++   "einsatzvertrag",
++   "arbeitgeberbescheinigung",
++ ]
+
+ ❯ tests/unit/contract-matching.test.ts:94:86
+     92|
+     93|   it("variantes de escritura del empleador cubren la prueba", () => {
+     94|     expect(evaluate(full({ employer_name: "TEMPORÄR AG BASEL" })).miss…
+       |                                                                                      ^
+     95|   });
+     96|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  9 failed | 2 passed (11)
+   Start at  20:51:43
+   Duration  7.00s (import 56%, transform 34%, worker 6%, tests 4%)
+

@@ -1,13 +1,14 @@
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import type { Guidance } from "@/domain/guidance";
+import { StatusBadge } from "./status-badge";
 
 /** Los message_key usan "."; en los mensajes se guardan con "_" porque next-intl anida por puntos. */
 const key = (value: string) => value.replaceAll(".", "_");
 
 function Layer({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
-    <section data-testid={`layer-${id}`} className="rounded border border-slate-300 p-3">
+    <section data-testid={`layer-${id}`} className="card min-w-0 break-words">
       <h3 className="font-semibold">{title}</h3>
       <div className="mt-2 text-sm">{children}</div>
     </section>
@@ -18,8 +19,8 @@ export function GuidanceLayers({ guidance, eventDate }: { guidance: Guidance; ev
   const t = useTranslations("guidance");
 
   return (
-    <div className="mt-8 grid gap-3">
-      <h2 className="text-lg font-semibold">{t("title", { date: eventDate })}</h2>
+    <div className="mt-8 grid grid-cols-1 gap-3">
+      <h2>{t("title", { date: eventDate })}</h2>
 
       <Layer id="facts" title={t("facts")}>
         <ul>
@@ -34,7 +35,7 @@ export function GuidanceLayers({ guidance, eventDate }: { guidance: Guidance; ev
       <Layer id="interpretation" title={t("interpretation")}>
         {guidance.interpretation.map((c) => (
           <article key={c.rule_id} className="mb-3">
-            <p className="font-medium">{t(`status.${c.status}`)}</p>
+            <p><StatusBadge status={c.status} label={t(`status.${c.status}`)} /></p>
             <p>{t(`messages.${key(c.message_key)}`)}</p>
             <p>
               {t("source")}: <a className="underline" href={c.source_url} rel="noreferrer" target="_blank">{c.source_url}</a>

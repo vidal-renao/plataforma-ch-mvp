@@ -42,7 +42,11 @@ Fase 2: 219 unitarios, 185 pgTAP, 17 de API local, 18 E2E (16 + 2 con el proveed
 - Decisiones: `docs/plan/decisions-phase-2.md` (supresión por anonimización aprobada por el propietario; pendientes antes de Gate 1).
 
 ## Progreso Fase 3 (docs/tasks/phase-3.md)
-- [ ] T3.1 a T3.6 pendientes de ejecución (plan aprobado, enfoque coste 0 con local-parser y mejoras UX de prueba en vivo).
+- [x] T3.1–T3.6 implementadas con TDD en `main` (2026-11-27), solo local, sin despliegue.
+- [x] Auditoría por subagente Opus de ledger, RLS y parser: un hallazgo alto y uno medio corregidos (**no reauditados**); el consumo por PDF comprimido queda mitigado, no resuelto.
+- Decisiones y límites: `docs/plan/decisions-phase-3.md`. Verificación: `docs/evidence/phase3-final-verification.txt`.
 
-## Progreso Fase 3 (docs/tasks/phase-3.md)
-- [ ] T3.1 a T3.6 pendientes de ejecución (plan aprobado, enfoque coste 0 con local-parser y mejoras UX de prueba en vivo).
+## Antes de Gate 1 (añadido en Fase 3)
+- [ ] Probar el parser local con documentos reales anonimizados.
+- [ ] Aislar el análisis de PDF en un `worker_thread` con límites y limitar la frecuencia.
+- [ ] Decidir si el vínculo manual de contrato debe contar como prueba.

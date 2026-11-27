@@ -1,0 +1,12 @@
+
+Running 7 tests using 2 workers
+
+  ok 1 [chromium] › tests\e2e\history.spec.ts:23:1 › EARS-FLT-001: 3+ filtros combinados y totales iguales a lo visible (2.5s)
+  ok 3 [chromium] › tests\e2e\history.spec.ts:44:1 › EARS-LEG-005: modalidad desglosada por empleador (1.6s)
+  ok 2 [chromium] › tests\e2e\row-actions.spec.ts:5:1 › editar, confirmar, descartar y Storno desde la tabla (5.1s)
+  ok 4 [chromium] › tests\e2e\history.spec.ts:50:1 › EARS-DOC-003: cuatro capas como secciones separadas (1.2s)
+  ok 5 [chromium] › tests\e2e\history.spec.ts:59:3 › locale de carga sin claves sin traducir (1.4s)
+  ok 6 [chromium] › tests\e2e\history.spec.ts:59:3 › locale en carga sin claves sin traducir (1.2s)
+  ok 7 [chromium] › tests\e2e\history.spec.ts:59:3 › locale es carga sin claves sin traducir (1.0s)
+
+  7 passed (1.5m)

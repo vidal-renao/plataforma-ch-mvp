@@ -1,3 +1,4 @@
+import { matchContracts, type DocumentLink } from "../rules/contract-gate";
 import type { DocumentRecord, LedgerEntry, PermitProfile } from "../schemas";
 import { filterByAccrualPeriod, type PeriodEntry } from "./period";
 
@@ -20,6 +21,8 @@ export type HistoryRow = PeriodEntry & {
   employer_name: string;
   target_company: string | null;
   contract_type: DocumentRecord["contract_type"];
+  /** Todos los tipos cruzados (misión y marco a la vez): el filtro acepta cualquiera. */
+  contract_types: NonNullable<DocumentRecord["contract_type"]>[];
   modality: "temporal" | "indefinite" | null;
   verification_status: DocumentRecord["verification_status"] | null;
   canton: string | null;
@@ -27,7 +30,12 @@ export type HistoryRow = PeriodEntry & {
 
 /** EARS-FLT-001: todos los filtros activos se aplican a la vez (AND). */
 export function filterHistory(
-  data: { documents: readonly DocumentRecord[]; entries: readonly LedgerEntry[]; permit: PermitProfile | null },
+  data: {
+    documents: readonly DocumentRecord[];
+    entries: readonly LedgerEntry[];
+    permit: PermitProfile | null;
+    links?: readonly DocumentLink[];
+  },
   filters: HistoryFilters,
 ): HistoryRow[] {
   // Limitación MVP: hay un único perfil de permiso sin historial, así que filtra todo o nada.
@@ -43,14 +51,17 @@ export function filterHistory(
   return dated
     .map((e): HistoryRow => {
       const source = documents.get(e.document_id);
-      const contract = source?.contract_document_id ? documents.get(source.contract_document_id) : source;
-      const contractType = contract?.contract_type ?? null;
+      // un contrato se describe a sí mismo; el resto, con los contratos cruzados
+      const contracts = !source ? [] : source.contract_type ? [source] : matchContracts(source, data.documents, data.links);
+      const contractTypes = [...new Set(contracts.flatMap((c) => (c.contract_type ? [c.contract_type] : [])))];
+      const contractType = contractTypes[0] ?? null;
       return {
         ...e,
         settled_outside_period: filters.from || filters.to ? e.settled_outside_period : false,
         employer_name: source?.employer_name ?? "",
         target_company: source?.target_company ?? null,
         contract_type: contractType,
+        contract_types: contractTypes,
         modality: contractType === null ? null : contractType === "unbefristet" ? "indefinite" : "temporal",
         verification_status: source?.verification_status ?? null,
         canton: source?.canton ?? null,
@@ -60,7 +71,7 @@ export function filterHistory(
       (row) =>
         (!filters.employer || row.employer_name === filters.employer) &&
         (!filters.targetCompany || row.target_company === filters.targetCompany) &&
-        (!filters.contractType || row.contract_type === filters.contractType) &&
+        (!filters.contractType || row.contract_types.some((c) => c === filters.contractType)) &&
         (!filters.modality || row.modality === filters.modality) &&
         (!filters.verification || row.verification_status === filters.verification) &&
         (!filters.canton || row.canton === filters.canton),

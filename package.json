@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "test": "vitest run",
-    "test:e2e": "playwright test && playwright test -c playwright.eu.config.ts",
+    "test:e2e": "playwright test && playwright test -c playwright.eu.config.ts && playwright test -c playwright.local.config.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test:rls": "vitest run -c vitest.rls.config.ts",

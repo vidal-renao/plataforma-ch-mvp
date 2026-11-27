@@ -1,6 +1,6 @@
 /** EARS-DOC-002: contrato desacoplado. Todo resultado es una PROPUESTA que un humano debe confirmar. */
 import { z } from "zod";
-import type { DocumentRecord } from "@/domain/schemas";
+import { DocumentSchema, type DocumentRecord } from "@/domain/schemas";
 
 export const FIELD_NAMES = [
   "employer_name",
@@ -31,7 +31,12 @@ export const ExtractedFieldSchema = z.strictObject({
   page: z.number().int().min(1),
   bounding_box: BoundingBoxSchema,
 });
-export const ExtractionResultSchema = z.strictObject({ fields: z.array(ExtractedFieldSchema).max(50) });
+export const ExtractionResultSchema = z.strictObject({
+  fields: z.array(ExtractedFieldSchema).max(50),
+  /** Una entrada por cada línea detectada (puede estar incompleta). */
+  lines: z.array(z.strictObject({ fields: z.array(ExtractedFieldSchema).max(FIELD_NAMES.length) })).max(200).optional(),
+  doc_type: DocumentSchema.shape.doc_type.optional(),
+});
 
 export type ExtractedField = z.infer<typeof ExtractedFieldSchema>;
 export type ExtractionResult = z.infer<typeof ExtractionResultSchema>;
@@ -43,7 +48,7 @@ export interface ExtractionInput {
 }
 
 export interface DocumentExtractor {
-  readonly provider: "mock" | "claude" | "bedrock-eu";
+  readonly provider: "mock" | "local-parser" | "claude" | "bedrock-eu";
   /** true = el documento sale del sistema y exige consentimiento. */
   readonly external: boolean;
   extract(input: ExtractionInput): Promise<ExtractionResult>;

@@ -46,9 +46,10 @@ describe("EARS-DOC-002 — proveedor simulado", () => {
 describe("selección de proveedor", () => {
   const llm = { EXTRACTION_PROVIDER: "llm", ANTHROPIC_API_KEY: "test-key" };
 
-  it("el simulado es el predeterminado", () => {
-    expect(getExtractor({}).provider).toBe("mock");
-    expect(getExtractor({ ANTHROPIC_API_KEY: "x" }).provider).toBe("mock");
+  it("el parser local es el predeterminado (T3.2); el simulado se pide expresamente", () => {
+    expect(getExtractor({}).provider).toBe("local-parser");
+    expect(getExtractor({ ANTHROPIC_API_KEY: "x" }).provider).toBe("local-parser");
+    expect(getExtractor({ EXTRACTION_PROVIDER: "mock" }).provider).toBe("mock");
   });
 
   it("el LLM está bloqueado hasta Gate 1 (los datos saldrían de la UE)", () => {

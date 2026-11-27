@@ -5,7 +5,8 @@
     "nav_history": "Historial",
     "nav_export": "Exportar",
     "sign_out": "Cerrar sesión",
-    "nav_documents": "Documentos"
+    "nav_documents": "Documentos",
+    "nav_profile": "Permiso"
   },
   "history": {
     "title": "Historial laboral",
@@ -37,7 +38,8 @@
       "accrual": "Devengo",
       "settlement": "Liquidación",
       "quantity": "Cantidad",
-      "status": "Estado"
+      "status": "Estado",
+      "actions": "Acciones"
     },
     "values": {
       "rahmenvertrag": "Contrato marco",
@@ -152,7 +154,8 @@
     "download": "Descargar borrador (CSV)",
     "draft_label": "BORRADOR – no presentado",
     "download_pdf": "Descargar PDF",
-    "failed": "No se pudo generar el PDF."
+    "failed": "No se pudo generar el PDF.",
+    "language": "Idioma del documento"
   },
   "auth": {
     "title": "Acceso",
@@ -181,7 +184,9 @@
       "invalid": "Revisa los campos.",
       "generic": "No se pudo subir."
     },
-    "mission": "Referencia de misión"
+    "mission": "Referencia de misión",
+    "prefilled": "Datos leídos del PDF en local (líneas detectadas: {lines}). Compruébelos antes de subir.",
+    "proposed": "Propuestas creadas: {count}. No suman hasta que las confirme."
   },
   "review": {
     "title": "Revisar documento",
@@ -217,7 +222,10 @@
       "failed": "La acción ha fallado."
     },
     "consent": "Consiento expresamente que los datos de este documento se procesen en Irlanda (eu-west-1, Unión Europea) mediante Amazon Bedrock (modelo de Anthropic) para proponer valores.",
-    "medical_blocked": "Los certificados médicos nunca se envían a servicios externos. Introduce los valores a mano."
+    "medical_blocked": "Los certificados médicos nunca se envían a servicios externos. Introduce los valores a mano.",
+    "detected": "Líneas detectadas ({count})",
+    "use_line": "Usar",
+    "incomplete": "Incompleta"
   },
   "dossier": {
     "as_of": "Situación a {date}",
@@ -229,5 +237,60 @@
     "references": "Fuentes oficiales (Fedlex)",
     "letter_note": "Borrador de carta en alemán: revísalo, complétalo y envíalo tú.",
     "replaced_characters": "Nota: algunos caracteres no pudieron representarse y se sustituyeron por ?. Comprueba los nombres con el original."
+  },
+  "links": {
+    "title": "Contratos cruzados",
+    "note": "Se cruzan solos los contratos confirmados del mismo empleador con periodo solapado. El vínculo manual ordena el historial; no sustituye la prueba contractual.",
+    "none": "Sin contrato cruzado.",
+    "select": "Vincular un documento existente",
+    "add": "Vincular",
+    "unlink": "Quitar vínculo",
+    "failed": "No se pudo guardar el vínculo.",
+    "origin": {
+      "manual": "Manual",
+      "upload": "Indicado al subir",
+      "auto": "Automático"
+    }
+  },
+  "actions": {
+    "confirm": "Confirmar",
+    "edit": "Editar",
+    "discard": "Descartar",
+    "storno": "Corregir (Storno)",
+    "edit_title": "Editar propuesta",
+    "storno_title": "Corregir un asiento confirmado",
+    "storno_note": "El asiento original no se modifica: se crea una propuesta vinculada que debe confirmar.",
+    "kind": "Tipo de corrección",
+    "storno_kind": "Storno (resta)",
+    "nachzahlung_kind": "Nachzahlung (suma)",
+    "note": "Nota",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "create": "Crear corrección",
+    "errors": {
+      "invalid": "Revise los campos: el devengo debe quedar dentro del original y un Storno no puede superarlo.",
+      "duplicate": "Esa corrección ya existe.",
+      "failed": "No se pudo completar la acción. Revise el documento de origen y que las correcciones no superen el original."
+    }
+  },
+  "profile": {
+    "title": "Perfil de permiso de residencia",
+    "note": "La letra del permiso no determina por sí sola ningún derecho. La autoridad de migración es la competente.",
+    "permit_type": "Tipo de permiso",
+    "nationality": "Grupo de nacionalidad",
+    "EU_EFTA": "UE / AELC",
+    "THIRD_COUNTRY": "Tercer país",
+    "canton": "Cantón (sigla)",
+    "valid_until": "Válido hasta",
+    "restriction": "Restricción de empleador (si consta)",
+    "verification": "Reverso del permiso: {state}. Si cambia sus datos, la revisión anterior deja de valer.",
+    "verified": "revisado",
+    "unverified": "sin revisar",
+    "save": "Guardar permiso",
+    "saved": "Guardado",
+    "errors": {
+      "invalid": "Revise los campos.",
+      "failed": "No se pudo guardar."
+    }
   }
 }

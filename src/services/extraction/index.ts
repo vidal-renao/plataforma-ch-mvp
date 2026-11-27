@@ -2,6 +2,7 @@ import { AnthropicBedrockMantle } from "@anthropic-ai/bedrock-sdk";
 import Anthropic from "@anthropic-ai/sdk";
 import { claudeExtractor } from "./claude";
 import { EXTERNAL_PROVIDER, EXTERNAL_REGION } from "./consent";
+import { localExtractor } from "./local-parser";
 import { mockExtractor } from "./mock";
 import type { DocumentExtractor } from "./types";
 
@@ -36,14 +37,15 @@ type BedrockFactory = (options: BedrockOptions) => AnthropicBedrockMantle;
 const defaultBedrock: BedrockFactory = (options) => new AnthropicBedrockMantle(options);
 
 /**
- * `EXTRACTION_PROVIDER`: `mock` (predeterminado), `bedrock-eu` (Irlanda en región única, con consentimiento) o `llm`
- * (bloqueado). Nunca hay respaldo silencioso. Las credenciales AWS salen de la cadena estándar de AWS.
+ * `EXTRACTION_PROVIDER`: `local-parser` (predeterminado: gratuito, sin envíos), `mock` (tests), `bedrock-eu`
+ * (Irlanda en región única, con consentimiento) o `llm` (bloqueado). Nunca hay respaldo silencioso. Las credenciales AWS salen de la cadena estándar de AWS.
  */
 export function getExtractor(
   env: Env,
   createBedrock: BedrockFactory = defaultBedrock,
 ): DocumentExtractor {
-  const provider = env.EXTRACTION_PROVIDER || "mock";
+  const provider = env.EXTRACTION_PROVIDER || "local-parser";
+  if (provider === "local-parser") return localExtractor;
   if (provider === "mock") return mockExtractor;
 
   if (provider === EXTERNAL_PROVIDER) return bedrockEuExtractor(env, createBedrock);

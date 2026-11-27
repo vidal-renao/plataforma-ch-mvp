@@ -5,7 +5,8 @@
     "nav_history": "Verlauf",
     "nav_export": "Export",
     "sign_out": "Abmelden",
-    "nav_documents": "Dokumente"
+    "nav_documents": "Dokumente",
+    "nav_profile": "Bewilligung"
   },
   "history": {
     "title": "Arbeitsverlauf",
@@ -37,7 +38,8 @@
       "accrual": "Leistungszeitraum",
       "settlement": "Abrechnung",
       "quantity": "Menge",
-      "status": "Status"
+      "status": "Status",
+      "actions": "Aktionen"
     },
     "values": {
       "rahmenvertrag": "Rahmenvertrag",
@@ -152,7 +154,8 @@
     "download": "Entwurf herunterladen (CSV)",
     "draft_label": "ENTWURF – nicht eingereicht",
     "download_pdf": "Download PDF",
-    "failed": "Das PDF konnte nicht erstellt werden."
+    "failed": "Das PDF konnte nicht erstellt werden.",
+    "language": "Sprache des Dokuments"
   },
   "auth": {
     "title": "Anmeldung",
@@ -181,7 +184,9 @@
       "invalid": "Angaben prüfen.",
       "generic": "Hochladen fehlgeschlagen."
     },
-    "mission": "Einsatzreferenz"
+    "mission": "Einsatzreferenz",
+    "prefilled": "Angaben lokal aus dem PDF gelesen (erkannte Zeilen: {lines}). Bitte vor dem Hochladen prüfen.",
+    "proposed": "Erstellte Vorschläge: {count}. Sie zählen erst nach Ihrer Bestätigung."
   },
   "review": {
     "title": "Dokument prüfen",
@@ -217,7 +222,10 @@
       "failed": "Aktion fehlgeschlagen."
     },
     "consent": "Ich willige ausdrücklich ein, dass die Daten dieses Dokuments für Wertevorschläge von Amazon Bedrock (Modell von Anthropic) in Irland (eu-west-1, Europäische Union) verarbeitet werden.",
-    "medical_blocked": "Arztzeugnisse werden nie an externe Dienste gesendet. Bitte die Werte selbst erfassen."
+    "medical_blocked": "Arztzeugnisse werden nie an externe Dienste gesendet. Bitte die Werte selbst erfassen.",
+    "detected": "Erkannte Zeilen ({count})",
+    "use_line": "Übernehmen",
+    "incomplete": "Unvollständig"
   },
   "dossier": {
     "as_of": "Stand: {date}",
@@ -229,5 +237,60 @@
     "references": "Amtliche Quellen (Fedlex)",
     "letter_note": "Briefentwurf: prüfen, ergänzen und selbst versenden.",
     "replaced_characters": "Hinweis: Einige Zeichen konnten nicht dargestellt werden und wurden durch ? ersetzt. Namen am Original prüfen."
+  },
+  "links": {
+    "title": "Zugeordnete Verträge",
+    "note": "Bestätigte Verträge desselben Arbeitgebers mit überschneidendem Zeitraum werden automatisch zugeordnet. Die manuelle Zuordnung gliedert die Chronik; sie ersetzt keinen Vertragsnachweis.",
+    "none": "Kein Vertrag zugeordnet.",
+    "select": "Vorhandenes Dokument verknüpfen",
+    "add": "Verknüpfen",
+    "unlink": "Verknüpfung entfernen",
+    "failed": "Die Verknüpfung konnte nicht gespeichert werden.",
+    "origin": {
+      "manual": "Manuell",
+      "upload": "Beim Hochladen angegeben",
+      "auto": "Automatisch"
+    }
+  },
+  "actions": {
+    "confirm": "Bestätigen",
+    "edit": "Bearbeiten",
+    "discard": "Verwerfen",
+    "storno": "Korrigieren (Storno)",
+    "edit_title": "Vorschlag bearbeiten",
+    "storno_title": "Bestätigte Buchung korrigieren",
+    "storno_note": "Die ursprüngliche Buchung bleibt unverändert: Es entsteht ein verknüpfter Vorschlag, den Sie bestätigen müssen.",
+    "kind": "Art der Korrektur",
+    "storno_kind": "Storno (Abzug)",
+    "nachzahlung_kind": "Nachzahlung (Zuschlag)",
+    "note": "Notiz",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "create": "Korrektur erstellen",
+    "errors": {
+      "invalid": "Bitte Felder prüfen: Der Zeitraum muss innerhalb der ursprünglichen Buchung liegen, ein Storno darf sie nicht übersteigen.",
+      "duplicate": "Diese Korrektur besteht bereits.",
+      "failed": "Aktion nicht möglich. Prüfen Sie das Quelldokument und ob die Korrekturen die Buchung übersteigen."
+    }
+  },
+  "profile": {
+    "title": "Profil Aufenthaltsbewilligung",
+    "note": "Der Buchstabe der Bewilligung begründet für sich allein keinen Anspruch. Zuständig ist die Migrationsbehörde.",
+    "permit_type": "Art der Bewilligung",
+    "nationality": "Staatsangehörigkeitsgruppe",
+    "EU_EFTA": "EU / EFTA",
+    "THIRD_COUNTRY": "Drittstaat",
+    "canton": "Kanton (Kürzel)",
+    "valid_until": "Gültig bis",
+    "restriction": "Arbeitgeberbindung (falls vermerkt)",
+    "verification": "Rückseite der Bewilligung: {state}. Bei geänderten Angaben verfällt die frühere Prüfung.",
+    "verified": "geprüft",
+    "unverified": "nicht geprüft",
+    "save": "Bewilligung speichern",
+    "saved": "Gespeichert",
+    "errors": {
+      "invalid": "Bitte Felder prüfen.",
+      "failed": "Speichern nicht möglich."
+    }
   }
 }

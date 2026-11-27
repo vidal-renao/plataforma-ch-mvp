@@ -29,6 +29,13 @@ const Entry = z
   .refine((e) => e.accrual_start <= e.accrual_end)
   .refine((e) => (e.entry_type !== "normalstunden" || e.unit === "hours") && (e.entry_type !== "lohn_basis" || e.unit === "chf"));
 
+export type ProposedEntry = z.infer<typeof Entry>;
+
+export function parseEntry(input: Record<string, unknown>): ProposedEntry | null {
+  const entry = Entry.safeParse(input);
+  return entry.success ? entry.data : null;
+}
+
 export type Proposal = { metadata: z.infer<typeof Metadata>; entry: z.infer<typeof Entry> | null };
 
 /** null = inválido: se rechaza todo, nunca se guarda a medias. */

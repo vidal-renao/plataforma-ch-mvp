@@ -1,16 +1,28 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { confirmEntry, discardEntry, type ActionResult } from "@/app/[locale]/documents/[id]/actions";
 import { EMPTY_FILTERS, filterHistory, type HistoryFilters } from "@/domain/ledger/filters";
 import { aggregateConcepts } from "@/domain/rules/concepts";
 import type { Dataset } from "@/lib/data";
+import { EntryDialog } from "./entry-dialog";
+import { StatusBadge } from "./status-badge";
+import { useHydrated } from "./use-hydrated";
 
 const unique = (values: (string | null)[]) => [...new Set(values.filter((v): v is string => !!v))].sort();
 
 export function HistoryView({ data }: { data: Dataset }) {
   const t = useTranslations("history");
+  const actions = useTranslations("actions");
   const [filters, setFilters] = useState<HistoryFilters>(EMPTY_FILTERS);
+  const [dialog, setDialog] = useState<{ id: string; mode: "edit" | "storno" } | null>(null);
+  const [error, setError] = useState<ActionResult["error"]>("");
+  const [busy, startTransition] = useTransition();
+  const ready = useHydrated();
+  const run = (action: () => Promise<ActionResult>) => startTransition(async () => setError((await action()).error));
+  // el diálogo trabaja con el asiento original, no con la fila prorrateada
+  const open = dialog && data.entries.find((e) => e.id === dialog.id);
   const inverted = !!filters.from && !!filters.to && filters.from > filters.to;
   const rows = inverted ? [] : filterHistory(data, filters);
   const totals = aggregateConcepts(rows);
@@ -26,17 +38,16 @@ export function HistoryView({ data }: { data: Dataset }) {
     ["canton", "canton", unique(data.documents.map((d) => d.canton))],
     ["permitType", "permit", ["L", "B", "C"]],
   ];
-  const control = "mt-1 block w-full rounded border border-slate-300 p-1";
 
   return (
     <section aria-labelledby="history-title">
-      <h1 id="history-title" className="text-xl font-semibold">{t("title")}</h1>
+      <h1 id="history-title">{t("title")}</h1>
 
-      <form className="mt-3 grid grid-cols-2 gap-2 text-sm md:grid-cols-3" onSubmit={(e) => e.preventDefault()}>
+      <form className="card mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3" onSubmit={(e) => e.preventDefault()}>
         {selects.map(([key, name, options, label]) => (
           <label key={key}>
             {t(`filters.${name}`)}
-            <select data-testid={`filter-${name}`} className={control} value={filters[key]} onChange={set(key)}>
+            <select data-testid={`filter-${name}`} className="control" value={filters[key]} onChange={set(key)}>
               <option value="">{t("all")}</option>
               {options.map((o) => (
                 <option key={o} value={o}>{label ? label(o) : o}</option>
@@ -47,7 +58,7 @@ export function HistoryView({ data }: { data: Dataset }) {
         {(["from", "to"] as const).map((key) => (
           <label key={key}>
             {t(`filters.${key}`)}
-            <input type="date" data-testid={`filter-${key}`} className={control} value={filters[key]} onChange={set(key)} />
+            <input type="date" data-testid={`filter-${key}`} className="control" value={filters[key]} onChange={set(key)} />
           </label>
         ))}
         <label className="flex items-end gap-2">
@@ -63,7 +74,7 @@ export function HistoryView({ data }: { data: Dataset }) {
       {inverted && <p role="alert" className="mt-2 text-sm text-red-700">{t("invalid_period")}</p>}
       {filters.prorate === "1" && <p className="mt-2 text-xs text-slate-600">{t("prorate_note")}</p>}
 
-      <dl className="mt-4 flex flex-wrap gap-6">
+      <dl className="mt-4 grid gap-3 sm:grid-cols-3">
         {(
           [
             ["worked", totals.worked_hours],
@@ -71,41 +82,66 @@ export function HistoryView({ data }: { data: Dataset }) {
             ["uvg", totals.unfall_taggeld.hours],
           ] as const
         ).map(([key, value]) => (
-          <div key={key}>
+          <div key={key} className="card">
             <dt className="text-sm text-slate-600">{t(`totals.${key}`)}</dt>
-            <dd data-testid={`total-${key}`} className="text-2xl font-semibold">{value}</dd>
+            <dd data-testid={`total-${key}`} className="text-3xl font-semibold tabular-nums">{value}</dd>
           </div>
         ))}
       </dl>
-      <p className="text-xs text-slate-600">{t("totals.note")}</p>
+      <p className="hint">{t("totals.note")}</p>
 
-      <div className="mt-3 overflow-x-auto">
-        <table className="w-full text-left text-sm">
+      {error && <p role="alert" className="mt-2 text-sm text-red-700">{actions(`errors.${error}`)}</p>}
+      {open && <EntryDialog key={open.id + dialog.mode} entry={open} mode={dialog.mode} onClose={() => setDialog(null)} />}
+
+      <div className="card mt-3 overflow-x-auto p-0">
+        <table className="table w-full text-sm">
           <thead>
             <tr>
-              {["employer", "type", "accrual", "settlement", "quantity", "status"].map((c) => (
-                <th key={c} className="border-b p-1">{t(`columns.${c}`)}</th>
+              {["employer", "type", "accrual", "settlement", "quantity", "status", "actions"].map((c) => (
+                <th key={c} >{t(`columns.${c}`)}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.id} data-testid="ledger-row" data-type={r.entry_type} data-quantity={r.quantity} data-status={r.status} data-unit={r.unit}>
-                <td className="border-b p-1">{r.employer_name}</td>
-                <td className="border-b p-1">
+                <td>{r.employer_name}</td>
+                <td>
                   {t(`values.${r.entry_type}`)}
                   {r.parent_entry_id && <span className="block text-xs">{t("correction_of", { id: r.parent_entry_id })}</span>}
                 </td>
-                <td className="border-b p-1">{r.accrual_start} – {r.accrual_end}</td>
-                <td className="border-b p-1">
+                <td>{r.accrual_start} – {r.accrual_end}</td>
+                <td>
                   {r.settlement_date}
                   {r.settled_outside_period && <span className="block text-xs">{t("paid_outside")}</span>}
                 </td>
-                <td className="border-b p-1">
+                <td>
                   {r.quantity} {t(`values.${r.unit}`)}
                   {r.prorated && <span className="block text-xs">{t("prorated")}</span>}
                 </td>
-                <td className="border-b p-1">{t(`values.${r.status}`)}</td>
+                <td><StatusBadge status={r.status} label={t(`values.${r.status}`)} /></td>
+                <td>
+                  <div className="flex flex-wrap gap-1">
+                    {r.status === "proposed" && (
+                      <>
+                        <button type="button" data-testid="row-confirm" className="btn-small" disabled={!ready || busy} onClick={() => run(() => confirmEntry(r.document_id, r.id))}>
+                          {actions("confirm")}
+                        </button>
+                        <button type="button" data-testid="row-edit" className="btn-small" disabled={!ready || busy} onClick={() => setDialog({ id: r.id, mode: "edit" })}>
+                          {actions("edit")}
+                        </button>
+                        <button type="button" data-testid="row-discard" className="btn-small" disabled={!ready || busy} onClick={() => run(() => discardEntry(r.document_id, r.id))}>
+                          {actions("discard")}
+                        </button>
+                      </>
+                    )}
+                    {r.status === "confirmed" && !r.parent_entry_id && (
+                      <button type="button" data-testid="row-storno" className="btn-small" disabled={!ready} onClick={() => setDialog({ id: r.id, mode: "storno" })}>
+                        {actions("storno")}
+                      </button>
+                    )}
+                  </div>
+                </td>
               </tr>
             ))}
           </tbody>

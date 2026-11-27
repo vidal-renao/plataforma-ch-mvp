@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState, useTransition, type FormEvent } from "react";
+import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import {
   confirmDocumentAction,
   confirmEntry,
@@ -11,8 +11,9 @@ import {
 } from "@/app/[locale]/documents/[id]/actions";
 import type { DocumentRecord, LedgerEntry } from "@/domain/schemas";
 import { CONSENT_TEXT_VERSION } from "@/services/extraction/consent";
-import { FIELD_NAMES, type ExtractedField } from "@/services/extraction/types";
+import { FIELD_NAMES, type ExtractedField, type ExtractionResult } from "@/services/extraction/types";
 import { DocumentViewer } from "./document-viewer";
+import { StatusBadge } from "./status-badge";
 import { useHydrated } from "./use-hydrated";
 
 const DATES = new Set(["period_start", "period_end", "accrual_start", "accrual_end", "settlement_date"]);
@@ -21,19 +22,22 @@ const OPTIONS: Record<string, string[]> = {
   unit: ["hours", "days", "chf"],
 };
 const METADATA = new Set(["employer_name", "target_company", "period_start", "period_end"]);
-const control = "mt-1 block w-full rounded border border-slate-300 p-1 disabled:bg-slate-100";
 
 export function ReviewScreen({
   document,
   entries,
   externalExtraction,
   extractionBlocked,
+  autoExtract,
 }: {
   document: DocumentRecord;
   entries: LedgerEntry[];
   externalExtraction: boolean;
   extractionBlocked: boolean;
+  /** Solo con el parser local: nada sale del sistema. */
+  autoExtract: boolean;
 }) {
+  const [lines, setLines] = useState<ExtractedField[][]>([]);
   const [consent, setConsent] = useState(false);
   const t = useTranslations("review");
   const values = useTranslations("history.values");
@@ -61,15 +65,31 @@ export function ReviewScreen({
     // cada envío requiere marcar de nuevo
     setConsent(false);
     if (!res.ok) return setExtractError(true);
-    const { fields: found } = (await res.json()) as { fields: ExtractedField[] };
-    setFields(found);
+    const result = (await res.json()) as ExtractionResult;
+    setLines((result.lines ?? []).map((line) => line.fields));
+    apply(result.fields);
+  }
+
+  /** Vuelca campos en el formulario. Al elegir una línea se vacía lo que esa línea no trae. */
+  function apply(found: ExtractedField[], line = false) {
+    setFields((current) => (line ? [...current.filter((f) => METADATA.has(f.field_name)), ...found] : found));
     setForm((current) => ({
       ...current,
+      ...(line ? Object.fromEntries(FIELD_NAMES.filter((n) => !METADATA.has(n)).map((n) => [n, ""])) : {}),
       ...Object.fromEntries(
         found.filter((f) => f.value !== null && !(frozen && METADATA.has(f.field_name))).map((f) => [f.field_name, String(f.value)]),
       ),
     }));
   }
+
+  const extractRef = useRef(extract);
+  extractRef.current = extract;
+  const autoDone = useRef(false);
+  useEffect(() => {
+    if (!autoExtract || autoDone.current) return;
+    autoDone.current = true;
+    void extractRef.current();
+  }, [autoExtract]);
 
   const run = (action: () => Promise<ActionResult>) => startTransition(async () => setActionError((await action()).error));
 
@@ -83,31 +103,54 @@ export function ReviewScreen({
 
   return (
     <section>
-      <h1 className="text-xl font-semibold">{t("title")}</h1>
-      <p data-testid="document-status" data-status={document.verification_status} className="text-sm">
-        {values(document.verification_status)}
+      <h1>{t("title")}</h1>
+      <p data-testid="document-status" data-status={document.verification_status} className="mt-1">
+        <StatusBadge status={document.verification_status} label={values(document.verification_status)} />
       </p>
-      <div className="mt-3 grid gap-4 md:grid-cols-2">
+      <div className="mt-3 grid grid-cols-1 items-start gap-4 md:grid-cols-2">
         <DocumentViewer
           url={`/api/documents/${document.id}/file`}
           kind={document.source_type}
           highlight={active}
           labels={{ previous: t("previous"), next: t("next"), noPreview: t("no_preview"), failed: t("viewer_failed"), download: t("download") }}
         />
-        <div>
+        <div className="card min-w-0">
           {externalExtraction && (
             <label className="mb-2 flex items-start gap-2 text-sm">
               <input type="checkbox" data-testid="extraction-consent" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
               <span>{t("consent")}</span>
             </label>
           )}
-          <button type="button" data-testid="extract" disabled={!ready || extractionBlocked || (externalExtraction && !consent)} onClick={extract} className="rounded border border-slate-900 px-3 py-1">
+          <button type="button" data-testid="extract" disabled={!ready || extractionBlocked || (externalExtraction && !consent)} onClick={extract} className="btn">
             {t("extract")}
           </button>
-          <p className="mt-1 text-xs text-slate-600">{t(extractionBlocked ? "medical_blocked" : "proposal_notice")}</p>
+          <p className="hint">{t(extractionBlocked ? "medical_blocked" : "proposal_notice")}</p>
           {extractError && <p role="alert" className="text-red-700">{t("errors.extract")}</p>}
 
-          <form method="post" onSubmit={save} className="mt-2 grid grid-cols-2 gap-2 text-sm">
+          {lines.length > 0 && (
+            <div className="mt-2">
+              <h2 className="text-sm font-semibold">{t("detected", { count: lines.length })}</h2>
+              <ul className="divide-y divide-slate-200 text-sm">
+                {lines.map((line, i) => {
+                  const get = (name: string) => line.find((f) => f.field_name === name)?.value;
+                  return (
+                    <li key={i} data-testid="detected-line" className="flex flex-wrap items-center justify-between gap-2 py-1" onMouseEnter={() => setActive(line[0] ?? null)}>
+                      <span>
+                        {values(String(get("entry_type")))} · {get("quantity")} {values(String(get("unit")))}
+                        {get("amount_chf") !== undefined && ` · CHF ${get("amount_chf")}`}
+                        {!get("settlement_date") && <span className="badge badge-warn ml-2">{t("incomplete")}</span>}
+                      </span>
+                      <button type="button" className="btn-small" onClick={() => { apply(line, true); setActive(line[0] ?? null); }}>
+                        {t("use_line")}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
+
+          <form method="post" onSubmit={save} className="mt-3 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
             {FIELD_NAMES.map((name) => {
               const found = fields.find((f) => f.field_name === name) ?? null;
               const props = {
@@ -115,7 +158,7 @@ export function ReviewScreen({
                 value: form[name] ?? "",
                 // los campos deshabilitados no se envían: los metadatos congelados se reenvían como solo lectura
                 readOnly: frozen && METADATA.has(name),
-                className: control,
+                className: "control",
                 onChange: (e: { target: { value: string } }) => setForm((f) => ({ ...f, [name]: e.target.value })),
                 onFocus: () => setActive(found),
               };
@@ -140,13 +183,13 @@ export function ReviewScreen({
                 </label>
               );
             })}
-            <button data-testid="save-proposal" disabled={busy || !ready} className="self-end rounded bg-slate-900 px-3 py-2 text-white disabled:opacity-40">
+            <button data-testid="save-proposal" disabled={busy || !ready} className="btn-primary self-end">
               {t("save")}
             </button>
           </form>
           {actionError && <p role="alert" className="mt-2 text-red-700">{t(`errors.${actionError}`)}</p>}
           {(document.verification_status === "pending" || document.verification_status === "self_declared") && (
-            <button type="button" data-testid="confirm-document" disabled={busy} onClick={() => run(() => confirmDocumentAction(document.id))} className="mt-3 underline">
+            <button type="button" data-testid="confirm-document" disabled={busy} onClick={() => run(() => confirmDocumentAction(document.id))} className="btn mt-3">
               {t("confirm_document")}
             </button>
           )}
@@ -154,13 +197,13 @@ export function ReviewScreen({
           <ul className="mt-4 divide-y divide-slate-200 text-sm">
             {entries.map((e) => (
               <li key={e.id} data-testid="entry-row" data-status={e.status} className="py-2">
-                {values(e.entry_type)} · {e.accrual_start} – {e.accrual_end} · {e.quantity} {values(e.unit)} · {values(e.status)}
+                {values(e.entry_type)} · {e.accrual_start} – {e.accrual_end} · {e.quantity} {values(e.unit)} <StatusBadge status={e.status} label={values(e.status)} />
                 {e.status === "proposed" && (
                   <span className="ml-2 inline-flex gap-3">
-                    <button type="button" data-testid="confirm-entry" disabled={busy} className="underline" onClick={() => run(() => confirmEntry(document.id, e.id))}>
+                    <button type="button" data-testid="confirm-entry" disabled={busy} className="btn-small" onClick={() => run(() => confirmEntry(document.id, e.id))}>
                       {t("confirm_entry")}
                     </button>
-                    <button type="button" disabled={busy} className="underline" onClick={() => run(() => discardEntry(document.id, e.id))}>
+                    <button type="button" disabled={busy} className="btn-small" onClick={() => run(() => discardEntry(document.id, e.id))}>
                       {t("discard")}
                     </button>
                   </span>

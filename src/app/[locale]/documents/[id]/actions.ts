@@ -3,6 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { apiSession, ownDocument } from "@/lib/api";
 import { confirmOwnDocument } from "@/lib/confirm";
+import { isContract } from "@/domain/rules/contract-gate";
+import { LedgerEntrySchema, type DocumentRecord } from "@/domain/schemas";
+import { buildCorrection, parseEdit } from "@/services/review/correction";
 import { parseProposal } from "@/services/review/proposal";
 import { z } from "zod";
 
@@ -93,3 +96,76 @@ export async function discardEntry(documentId: string, entryId: string): Promise
   refresh();
   return error ? { error: "failed" } : ok;
 }
+
+/** T3.1: vínculo manual. RLS y las FKs compuestas impiden enlazar documentos ajenos. */
+export async function linkContract(documentId: string, contractId: string): Promise<ActionResult> {
+  const ctx = await context(documentId);
+  if (!ctx || !z.uuid().safeParse(contractId).success) return { error: "failed" };
+  const target = await ownDocument(ctx, contractId);
+  if (!target || !isContract({ doc_type: target.doc_type as DocumentRecord["doc_type"] })) return { error: "failed" };
+  const { error } = await ctx.supabase
+    .from("document_links")
+    .insert({ user_id: ctx.user.id, document_id: ctx.document.id, contract_document_id: target.id });
+  refresh();
+  return error && error.code !== "23505" ? { error: "failed" } : ok;
+}
+
+export async function unlinkContract(documentId: string, contractId: string): Promise<ActionResult> {
+  const ctx = await context(documentId);
+  if (!ctx || !z.uuid().safeParse(contractId).success) return { error: "failed" };
+  const { error } = await ctx.supabase
+    .from("document_links")
+    .delete()
+    .match({ document_id: ctx.document.id, contract_document_id: contractId });
+  refresh();
+  return error ? { error: "failed" } : ok;
+}
+
+/** El asiento del propio usuario, leído con su sesión (RLS) y validado. */
+async function ownEntry(ctx: NonNullable<Awaited<ReturnType<typeof context>>>, entryId: string) {
+  if (!z.uuid().safeParse(entryId).success) return null;
+  const { data } = await ctx.supabase
+    .from("ledger_entries")
+    .select(Object.keys(LedgerEntrySchema.shape).join(","))
+    .match({ id: entryId, document_id: ctx.document.id, user_id: ctx.user.id })
+    .maybeSingle();
+  const entry = LedgerEntrySchema.safeParse(data);
+  return entry.success ? entry.data : null;
+}
+
+/** T3.3: solo cambia una PROPUESTA; el estado no es editable. */
+export async function editEntry(documentId: string, entryId: string, form: FormData): Promise<ActionResult> {
+  const ctx = await context(documentId);
+  const entry = ctx && (await ownEntry(ctx, entryId));
+  if (!ctx || !entry) return { error: "failed" };
+  const update = parseEdit(entry, Object.fromEntries(form));
+  if (!update) return { error: "invalid" };
+  const { data, error } = await ctx.supabase
+    .from("ledger_entries")
+    .update(update)
+    .match({ id: entry.id, document_id: ctx.document.id, status: "proposed" })
+    .select("id");
+  refresh();
+  return error || data.length !== 1 ? { error: "failed" } : ok;
+}
+
+/** EARS-FLT-003: asiento rectificativo vinculado; nace propuesto y se confirma aparte. */
+export async function createCorrection(documentId: string, originalId: string, form: FormData): Promise<ActionResult> {
+  const ctx = await context(documentId);
+  const original = ctx && (await ownEntry(ctx, originalId));
+  if (!ctx || !original) return { error: "failed" };
+  const correction = buildCorrection(original, Object.fromEntries(form));
+  if (!correction) return { error: "invalid" };
+  const { parent_entry_id, quantity, accrual_start, accrual_end, settlement_date } = correction;
+  const same = await ctx.supabase
+    .from("ledger_entries")
+    .select("id")
+    .match({ parent_entry_id, quantity, accrual_start, accrual_end, settlement_date })
+    .limit(1);
+  if (same.error) return { error: "failed" };
+  if (same.data.length > 0) return { error: "duplicate" };
+  const { error } = await ctx.supabase.from("ledger_entries").insert({ ...correction, user_id: ctx.user.id });
+  refresh();
+  return error ? { error: "failed" } : ok;
+}
+

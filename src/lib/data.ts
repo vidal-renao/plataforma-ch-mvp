@@ -2,6 +2,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { DocumentSchema, LedgerEntrySchema, PermitProfileSchema } from "@/domain/schemas";
 
+const LinkSchema = z.strictObject({ id: z.uuid(), document_id: z.uuid(), contract_document_id: z.uuid() });
+
 const columns = (schema: { shape: object }) => Object.keys(schema.shape).join(",");
 
 /**
@@ -14,15 +16,17 @@ export async function loadDataset(supabase: SupabaseClient, userId: string) {
     if (error) throw new Error(`query failed: ${table}`);
     return data as unknown[];
   };
-  const [documents, entries, permits] = await Promise.all([
+  const [documents, entries, permits, links] = await Promise.all([
     select("documents", columns(DocumentSchema)),
     select("ledger_entries", columns(LedgerEntrySchema)),
     select("permit_profiles", columns(PermitProfileSchema)),
+    select("document_links", columns(LinkSchema)),
   ]);
   return {
     documents: z.array(DocumentSchema).parse(documents),
     entries: z.array(LedgerEntrySchema).parse(entries),
     permit: permits.length ? PermitProfileSchema.parse(permits[0]) : null,
+    links: z.array(LinkSchema).parse(links),
   };
 }
 export type Dataset = Awaited<ReturnType<typeof loadDataset>>;

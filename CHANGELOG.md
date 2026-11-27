@@ -1,5 +1,14 @@
 # Changelog
 
+## Fase 3 (2026-11-27, sin publicar)
+- EARS-LEG-002 / FLT-001: cruce automático de contratos con nóminas y vínculo manual (`document_links`, con RLS y supresión).
+- EARS-DOC-001/002: parser PDF local y gratuito (`local-parser`, predeterminado); pre-rellena la subida y propone todas las líneas.
+- EARS-DOC-002 / FLT-003: Confirmar, Editar, Descartar y Corregir (Storno) en la tabla del Historial.
+- EARS-LEG-003: pantalla de perfil de permiso (de/en/es).
+- EARS-SEC-001: idioma del expediente independiente del de la interfaz.
+- Diseño: navegación con página activa, insignias de estado, tarjetas y vista móvil.
+- Correcciones de la auditoría Opus del parser (bloqueo por PDF preparado y valores mal leídos).
+
 ## Fase 2 — Irlanda (2026-11-27)
 - EARS-SEC-002: `bedrock-eu` pasa a `eu-west-1` en región única, con lista cerrada de modelos y nuevo texto y versión de consentimiento.
 - Modelo predeterminado del extractor europeo: `anthropic.claude-sonnet-5-5`.

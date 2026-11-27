@@ -2,19 +2,53 @@
 
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { DocumentSchema } from "@/domain/schemas";
+import type { ExtractionResult } from "@/services/extraction/types";
 import { useHydrated } from "./use-hydrated";
 
-const control = "mt-1 block w-full rounded border border-slate-300 p-1";
+const PREFILLED = ["doc_type", "employer_name", "target_company", "period_start", "period_end"] as const;
 
 export function UploadForm({ contracts }: { contracts: { id: string; label: string }[] }) {
   const t = useTranslations("documents");
   const items = useTranslations("guidance.items");
   const router = useRouter();
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const ready = useHydrated();
+  /** Campos que la persona ha tocado: el análisis nunca los pisa. */
+  const touched = useRef(new Set<string>());
+  const latest = useRef<File | null>(null);
+
+  async function analyze(event: ChangeEvent<HTMLInputElement>) {
+    const form = event.currentTarget.form!;
+    const file = event.currentTarget.files?.[0] ?? null;
+    latest.current = file;
+    setNotice("");
+    const control = (name: string) => form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement;
+    // lo rellenado por un archivo anterior no se arrastra al siguiente
+    for (const name of PREFILLED) {
+      const element = control(name);
+      if (touched.current.has(name)) continue;
+      element.value = element instanceof HTMLSelectElement ? element.options[0]!.value : "";
+    }
+    if (!file) return;
+    const body = new FormData();
+    body.set("file", file);
+    const res = await fetch("/api/documents/analyze", { method: "POST", body }).catch(() => null);
+    if (!res?.ok || latest.current !== file) return;
+    const result = (await res.json()) as ExtractionResult;
+    const found: Record<string, unknown> = Object.fromEntries(result.fields.map((f) => [f.field_name, f.value]));
+    found.doc_type = result.doc_type;
+    let filled = 0;
+    for (const name of PREFILLED) {
+      if (touched.current.has(name) || !found[name]) continue;
+      control(name).value = String(found[name]);
+      filled += 1;
+    }
+    if (filled) setNotice(t("prefilled", { lines: result.lines?.length ?? 0 }));
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -29,19 +63,40 @@ export function UploadForm({ contracts }: { contracts: { id: string; label: stri
       setError(t(`errors.${known.includes(body.error ?? "") ? body.error! : "generic"}`));
       return;
     }
+    const { proposed } = (await res.json()) as { proposed?: number };
     form.reset();
+    touched.current.clear();
+    latest.current = null;
+    setNotice(proposed ? t("proposed", { count: proposed }) : "");
     router.refresh();
   }
 
+  const touch = (event: { target: EventTarget }) => {
+    const { name } = event.target as HTMLInputElement;
+    if (name !== "file") touched.current.add(name);
+  };
+
   return (
-    <form method="post" encType="multipart/form-data" onSubmit={submit} className="mt-3 grid grid-cols-2 gap-2 text-sm md:grid-cols-3">
-      <label>
+    <form
+      method="post"
+      encType="multipart/form-data"
+      onSubmit={submit}
+      onInput={touch}
+      onChange={touch}
+      className="card mt-3 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3"
+    >
+      <label className="sm:col-span-2 lg:col-span-3">
         {t("file")}
-        <input name="file" type="file" required accept=".pdf,.png,.jpg,.jpeg,.eml" className={control} />
+        <input name="file" type="file" required accept=".pdf,.png,.jpg,.jpeg,.eml" className="control" disabled={!ready} onChange={analyze} />
       </label>
+      {notice && (
+        <p role="status" data-testid="upload-notice" className="badge-info rounded-md border p-2 sm:col-span-2 lg:col-span-3">
+          {notice}
+        </p>
+      )}
       <label>
         {t("doc_type")}
-        <select name="doc_type" className={control}>
+        <select name="doc_type" className="control">
           {DocumentSchema.shape.doc_type.options.map((o) => (
             <option key={o} value={o}>{items(o)}</option>
           ))}
@@ -49,23 +104,23 @@ export function UploadForm({ contracts }: { contracts: { id: string; label: stri
       </label>
       <label>
         {t("employer")}
-        <input name="employer_name" required maxLength={200} className={control} />
+        <input name="employer_name" required maxLength={200} className="control" />
       </label>
       <label>
         {t("target")}
-        <input name="target_company" maxLength={200} className={control} />
+        <input name="target_company" maxLength={200} className="control" />
       </label>
       <label>
         {t("mission")}
-        <input name="mission_reference" maxLength={100} className={control} />
+        <input name="mission_reference" maxLength={100} className="control" />
       </label>
       <label>
         {t("canton")}
-        <input name="canton" required pattern="[A-Z]{2}" defaultValue="BS" className={control} />
+        <input name="canton" required pattern="[A-Z]{2}" defaultValue="BS" className="control" />
       </label>
       <label>
         {t("contract")}
-        <select name="contract_document_id" className={control}>
+        <select name="contract_document_id" className="control">
           <option value="">—</option>
           {contracts.map((c) => (
             <option key={c.id} value={c.id}>{c.label}</option>
@@ -74,13 +129,13 @@ export function UploadForm({ contracts }: { contracts: { id: string; label: stri
       </label>
       <label>
         {t("period_start")}
-        <input name="period_start" type="date" required className={control} />
+        <input name="period_start" type="date" required className="control" />
       </label>
       <label>
         {t("period_end")}
-        <input name="period_end" type="date" required className={control} />
+        <input name="period_end" type="date" required className="control" />
       </label>
-      <button disabled={busy || !ready} className="self-end rounded bg-slate-900 px-4 py-2 text-white disabled:opacity-40">
+      <button disabled={busy || !ready} className="btn-primary self-end">
         {t("upload")}
       </button>
       {error && <p role="alert" className="col-span-full text-red-700">{error}</p>}

@@ -1,0 +1,25 @@
+
+ RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+
+ ❯ tests/unit/permit-form.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/permit-form.test.ts [ tests/unit/permit-form.test.ts ]
+Error: Cannot find package '@/services/review/permit' imported from C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/permit-form.test.ts
+ ❯ tests/unit/permit-form.test.ts:4:1
+      2| import { describe, expect, it } from "vitest";
+      3| import { evaluatePermit } from "@/domain/rules/permits";
+      4| import { parsePermit } from "@/services/review/permit";
+       | ^
+      5|
+      6| const form = { permit_type: "B", nationality_group: "THIRD_COUNTRY", c…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  21:13:53
+   Duration  563ms (worker 97%, environment 3%)
+

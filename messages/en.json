@@ -5,7 +5,8 @@
     "nav_history": "History",
     "nav_export": "Export",
     "sign_out": "Sign out",
-    "nav_documents": "Documents"
+    "nav_documents": "Documents",
+    "nav_profile": "Permit"
   },
   "history": {
     "title": "Work history",
@@ -37,7 +38,8 @@
       "accrual": "Accrual period",
       "settlement": "Settlement",
       "quantity": "Quantity",
-      "status": "Status"
+      "status": "Status",
+      "actions": "Actions"
     },
     "values": {
       "rahmenvertrag": "Framework contract",
@@ -152,7 +154,8 @@
     "download": "Download draft (CSV)",
     "draft_label": "DRAFT – not submitted",
     "download_pdf": "Download PDF",
-    "failed": "The PDF could not be created."
+    "failed": "The PDF could not be created.",
+    "language": "Document language"
   },
   "auth": {
     "title": "Sign in",
@@ -181,7 +184,9 @@
       "invalid": "Check the fields.",
       "generic": "Upload failed."
     },
-    "mission": "Assignment reference"
+    "mission": "Assignment reference",
+    "prefilled": "Details read locally from the PDF (detected lines: {lines}). Check them before uploading.",
+    "proposed": "Proposals created: {count}. They do not count until you confirm them."
   },
   "review": {
     "title": "Review document",
@@ -217,7 +222,10 @@
       "failed": "The action failed."
     },
     "consent": "I explicitly consent to the data in this document being processed in Ireland (eu-west-1, European Union) by Amazon Bedrock (Anthropic model) to suggest values.",
-    "medical_blocked": "Medical certificates are never sent to external services. Enter the values yourself."
+    "medical_blocked": "Medical certificates are never sent to external services. Enter the values yourself.",
+    "detected": "Detected lines ({count})",
+    "use_line": "Use",
+    "incomplete": "Incomplete"
   },
   "dossier": {
     "as_of": "As of {date}",
@@ -229,5 +237,60 @@
     "references": "Official sources (Fedlex)",
     "letter_note": "Draft letter: check it, complete it and send it yourself.",
     "replaced_characters": "Note: some characters could not be shown and were replaced by ?. Check names against the original."
+  },
+  "links": {
+    "title": "Matched contracts",
+    "note": "Confirmed contracts from the same employer with an overlapping period are matched automatically. A manual link organises the history; it does not replace contract evidence.",
+    "none": "No contract matched.",
+    "select": "Link an existing document",
+    "add": "Link",
+    "unlink": "Remove link",
+    "failed": "The link could not be saved.",
+    "origin": {
+      "manual": "Manual",
+      "upload": "Set at upload",
+      "auto": "Automatic"
+    }
+  },
+  "actions": {
+    "confirm": "Confirm",
+    "edit": "Edit",
+    "discard": "Discard",
+    "storno": "Correct (Storno)",
+    "edit_title": "Edit proposal",
+    "storno_title": "Correct a confirmed entry",
+    "storno_note": "The original entry is not changed: a linked proposal is created, which you must confirm.",
+    "kind": "Correction type",
+    "storno_kind": "Storno (subtracts)",
+    "nachzahlung_kind": "Nachzahlung (adds)",
+    "note": "Note",
+    "cancel": "Cancel",
+    "save": "Save",
+    "create": "Create correction",
+    "errors": {
+      "invalid": "Check the fields: the accrual must fall within the original and a Storno cannot exceed it.",
+      "duplicate": "That correction already exists.",
+      "failed": "The action could not be completed. Check the source document and that corrections do not exceed the original."
+    }
+  },
+  "profile": {
+    "title": "Residence permit profile",
+    "note": "The permit letter alone does not determine any right. The migration authority is competent.",
+    "permit_type": "Permit type",
+    "nationality": "Nationality group",
+    "EU_EFTA": "EU / EFTA",
+    "THIRD_COUNTRY": "Third country",
+    "canton": "Canton (code)",
+    "valid_until": "Valid until",
+    "restriction": "Employer restriction (if stated)",
+    "verification": "Back of the permit: {state}. If you change your details, the earlier review no longer applies.",
+    "verified": "reviewed",
+    "unverified": "not reviewed",
+    "save": "Save permit",
+    "saved": "Saved",
+    "errors": {
+      "invalid": "Check the fields.",
+      "failed": "Could not save."
+    }
   }
 }

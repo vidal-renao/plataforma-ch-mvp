@@ -1,0 +1,14 @@
+
+Running 3 tests using 1 worker
+
+  ok 1 [chromium] › tests\e2e-local\local-parser.spec.ts:12:1 › pre-rellena, propone todas las líneas y cruza el contrato subido después (6.5s)
+  ok 2 [chromium] › tests\e2e-local\local-parser.spec.ts:61:1 › lo que escribe la persona no lo pisa el análisis; vínculo manual sobre documento confirmado (2.9s)
+  ok 3 [chromium] › tests\e2e-local\local-parser.spec.ts:86:1 › analyze exige sesión y origen propio, y no guarda nada (1.0s)
+
+  3 passed (1.5m)
+   Start at  21:08:36
+   Duration  9.95s (import 76%, tests 21%, transform 2%, worker 1%)
+
+    Isolate  24 workers spawned · ~677ms startup each (spawn + environment, per file)
+             at least ~1.64s faster with isolate: false — reuses workers across files instead of one per file
+

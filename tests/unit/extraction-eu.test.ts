@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { getExtractor } from "@/services/extraction";
 import { claudeExtractor } from "@/services/extraction/claude";
 import { CONSENT_TEXT_VERSION, ConsentRequiredError, runExtraction } from "@/services/extraction/consent";
+import { localExtractor } from "@/services/extraction/local-parser";
 import { mockExtractor } from "@/services/extraction/mock";
 import type { DocumentExtractor } from "@/services/extraction/types";
 import de from "../../messages/de.json";
@@ -56,9 +57,9 @@ describe("EARS-SEC-002 — proveedor europeo", () => {
     expect(() => getExtractor({ ...env, EXTRACTION_MODEL: model }, vi.fn(() => ({}) as never))).not.toThrow();
   });
 
-  it("el proveedor de primera parte sigue bloqueado y el simulado es el predeterminado", () => {
+  it("el proveedor de primera parte sigue bloqueado y el parser local es el predeterminado", () => {
     expect(() => getExtractor({ EXTRACTION_PROVIDER: "llm", ANTHROPIC_API_KEY: "k" })).toThrow(/Gate 1/);
-    expect(getExtractor({ EXTRACTION_REGION: "eu-west-1" })).toBe(mockExtractor);
+    expect(getExtractor({ EXTRACTION_REGION: "eu-west-1" })).toBe(localExtractor);
   });
 
   it("en Bedrock no se envían betas ni modelos de respaldo, y un rechazo es un error", async () => {

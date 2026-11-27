@@ -1,0 +1,9 @@
+
+ RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+
+
+ Test Files  1 passed (1)
+      Tests  22 passed (22)
+   Start at  21:35:08
+   Duration  2.70s (import 58%, tests 36%, transform 6%)
+

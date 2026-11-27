@@ -4,7 +4,10 @@ import createNextIntlPlugin from "next-intl/plugin";
 const config: NextConfig = {
   reactStrictMode: true,
   // la ruta de exportación lee estas fuentes en ejecución
-  outputFileTracingIncludes: { "/api/export": ["./node_modules/dejavu-fonts-ttf/ttf/DejaVuSans{,-Bold}.ttf"] },
+  outputFileTracingIncludes: {
+    "/api/export": ["./node_modules/dejavu-fonts-ttf/ttf/DejaVuSans{,-Bold}.ttf"],
+    "/api/documents/**": ["./node_modules/pdfjs-dist/legacy/build/{pdf,pdf.worker}.mjs"],
+  },
   // las rutas /api fijan sus propias cabeceras
   headers: async () => [
     {

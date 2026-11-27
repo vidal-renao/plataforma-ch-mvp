@@ -39,6 +39,50 @@ const isDirectContract = (d: DocumentRecord) => d.doc_type === "arbeitsvertrag" 
 const proves = (d: DocumentRecord, type: Requirement) =>
   type === "arbeitsvertrag" ? isDirectContract(d) : d.doc_type === type;
 
+/** El mismo empleador escrito con otras mayúsculas, espacios o forma Unicode. */
+export const employerKey = (name: string | undefined) =>
+  name?.normalize("NFC").replace(/\s+/g, " ").trim().toLocaleLowerCase("de-CH");
+
+/** Orden de preferencia al cruzar: lo más específico primero. */
+const CONTRACT_RANK: readonly DocumentRecord["doc_type"][] = ["einsatzvertrag", "rahmenvertrag", "unbefristet", "arbeitsvertrag"];
+export const isContract = (d: Pick<DocumentRecord, "doc_type">) => CONTRACT_RANK.includes(d.doc_type);
+
+export interface DocumentLink {
+  document_id: string;
+  contract_document_id: string;
+}
+
+/**
+ * EARS-LEG-002: contratos que acompañan a un documento. Automático: confirmado, mismo empleador y periodo
+ * solapado. Manual: vínculo del usuario. NO es prueba suficiente: eso lo decide `evaluateAlvEvidence`.
+ */
+export function matchContracts(
+  source: DocumentRecord,
+  documents: readonly DocumentRecord[],
+  links: readonly DocumentLink[] = [],
+): DocumentRecord[] {
+  const manual = new Set(links.filter((l) => l.document_id === source.id).map((l) => l.contract_document_id));
+  if (source.contract_document_id) manual.add(source.contract_document_id);
+  return documents
+    .filter(
+      (d) =>
+        d.id !== source.id &&
+        isContract(d) &&
+        d.verification_status !== "rejected" &&
+        (manual.has(d.id) ||
+          (LEVEL[d.verification_status] > 0 &&
+            employerKey(d.employer_name) === employerKey(source.employer_name) &&
+            d.period_start <= source.period_end &&
+            d.period_end >= source.period_start)),
+    )
+    .sort(
+      (a, b) =>
+        CONTRACT_RANK.indexOf(a.doc_type) - CONTRACT_RANK.indexOf(b.doc_type) ||
+        b.period_start.localeCompare(a.period_start) ||
+        a.id.localeCompare(b.id),
+    );
+}
+
 /**
  * Modalidad de un empleador. Cualquier indicio de misión (aunque el documento esté pendiente) cuenta;
  * el empleo directo, en cambio, solo con un contrato que conste.
@@ -70,11 +114,15 @@ export function evaluateAlvEvidence(input: {
   const confirmed = input.entries.filter((e) => e.status === "confirmed");
   const best = (levels: number[]) => Math.max(0, ...levels);
 
-  const ofEmployer = (name: string | undefined) => input.documents.filter((d) => d.employer_name === name);
+  const ofEmployer = (name: string | undefined) =>
+    input.documents.filter((d) => employerKey(d.employer_name) === employerKey(name));
   const employers = confirmed.length
     ? confirmed.map((e) => byId.get(e.document_id)?.employer_name)
     : input.documents.map((d) => d.employer_name);
-  const modalities = new Map([...new Set(employers)].map((name) => [name, modalityOf(ofEmployer(name))]));
+  // una entrada por empleador, con la primera grafía encontrada
+  const names = new Map<string | undefined, string | undefined>();
+  for (const name of employers) if (!names.has(employerKey(name))) names.set(employerKey(name), name);
+  const modalities = new Map([...names.values()].map((name) => [name, modalityOf(ofEmployer(name))]));
   if (modalities.size === 0) modalities.set(undefined, "unknown");
   const required = ORDER.filter((type) => [...modalities.values()].some((m) => REQUIRED[m].includes(type)));
 
@@ -84,7 +132,7 @@ export function evaluateAlvEvidence(input: {
     }
     const perEntry = confirmed.flatMap((e) => {
       const employer = byId.get(e.document_id)?.employer_name;
-      if (!REQUIRED[modalities.get(employer)!].includes(type)) return [];
+      if (!REQUIRED[modalities.get(names.get(employerKey(employer)))!].includes(type)) return [];
       const covering = ofEmployer(employer).filter(
         (d) => proves(d, type) && d.period_start <= e.accrual_start && d.period_end >= e.accrual_end,
       );
