@@ -2,7 +2,7 @@
 
 - **Proyecto:** Plataforma de Orientación Administrativa CH (MVP v1.0 - Basel-Stadt)
 - **Propietario:** VIDAL ECOSYSTEM
-- **Estado Global:** Fase 1 (T1–T10) implementada y verificada en local (2026-11-27). Fusionado en `main` y subido a GitHub (repo privado), sin despliegue, sin proyecto Supabase remoto. Fase 2 (T2.1–T2.10) implementada, verificada en local y fusionada en `main` (2026-11-27), sin despliegue. Fase 3 (T3.1–T3.6) implementada y verificada en local en `main` (2026-11-27), sin push ni despliegue.
+- **Estado Global:** Fase 1 (T1–T10) implementada y verificada en local (2026-11-27). Fusionado en `main` y subido a GitHub (repo privado), sin despliegue, sin proyecto Supabase remoto. Fase 2 (T2.1–T2.10) implementada, verificada en local y fusionada en `main` (2026-11-27), sin despliegue. Fase 3 (T3.1–T3.6) implementada y verificada en local en `main` (2026-11-27), respaldada en GitHub, sin despliegue (despliegue bloqueado hasta Gate 1).
 - **Region Cloud Objetivo:** UE Frankfurt (`eu-central-1`) - Cumplimiento nDSG / RGPD
 
 ## Gates de Aprobación
@@ -48,5 +48,5 @@ Fase 3: 274 unitarios, 196 pgTAP, 20 de API/RLS local, 31 E2E (26 principales, 2
 
 ## Antes de Gate 1 (añadido en Fase 3)
 - [ ] Probar el parser local con documentos reales anonimizados.
-- [ ] Aislar el análisis de PDF en un `worker_thread` con límites y limitar la frecuencia.
-- [ ] Decidir si el vínculo manual de contrato debe contar como prueba.
+- [ ] (1) Aislar el parser PDF en un `worker_thread` con límites de tiempo y memoria, y aplicar rate limiting.
+- [ ] (2) Decidir si el vínculo manual de contrato debe contar como prueba ALV, tras validar con los documentos reales del Gate 0 (hoy no cuenta).
