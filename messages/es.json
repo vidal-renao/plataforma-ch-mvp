@@ -3,11 +3,11 @@
     "title": "Orientación administrativa CH – Basel-Stadt",
     "notice": "Herramienta de orientación: no es asesoría jurídica ni resolución de ninguna autoridad.",
     "nav_history": "Historial",
-    "nav_export": "Exportar"
+    "nav_export": "Exportar",
+    "sign_out": "Cerrar sesión"
   },
   "history": {
     "title": "Historial laboral",
-    "demo": "Datos anónimos de demostración.",
     "all": "Todos",
     "empty": "Sin apuntes.",
     "paid_outside": "Liquidado fuera del periodo",
@@ -57,7 +57,8 @@
       "confirmed": "Confirmado",
       "self_declared": "Autodeclarado",
       "document_backed": "Respaldado por documento",
-      "officially_verified": "Verificado oficialmente (revisor)"
+      "officially_verified": "Verificado oficialmente (revisor)",
+      "arbeitsvertrag": "Contrato de trabajo (Arbeitsvertrag)"
     }
   },
   "guidance": {
@@ -128,7 +129,8 @@
       "proof_arbeitgeberbescheinigung": "Falta adjuntar: Certificado del empleador (Arbeitgeberbescheinigung)",
       "proof_lohnabrechnung": "Falta adjuntar: Nómina",
       "arbeitsvertrag": "Contrato de trabajo (Arbeitsvertrag)",
-      "proof_arbeitsvertrag": "Falta adjuntar: Contrato de trabajo (Arbeitsvertrag)"
+      "proof_arbeitsvertrag": "Falta adjuntar: Contrato de trabajo (Arbeitsvertrag)",
+      "permit_profile_missing": "Sin permiso de residencia registrado"
     }
   },
   "export": {
@@ -137,5 +139,13 @@
     "accept": "He leído y acepto el aviso legal.",
     "download": "Descargar borrador (CSV)",
     "draft_label": "BORRADOR – no presentado"
+  },
+  "auth": {
+    "title": "Acceso",
+    "email": "Correo",
+    "password": "Contraseña (mínimo 10 caracteres)",
+    "signin": "Iniciar sesión",
+    "signup": "Crear cuenta",
+    "error": "No se pudo acceder. Revisa los datos."
   }
 }

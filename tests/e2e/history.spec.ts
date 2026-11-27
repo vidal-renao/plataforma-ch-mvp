@@ -1,4 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
+import { seedDemoAccount, signIn, type Account } from "./helpers";
+
+let account: Account;
+test.beforeAll(async () => {
+  account = await seedDemoAccount();
+});
+test.beforeEach(async ({ page }) => {
+  await signIn(page, account);
+});
 
 async function sumVisible(page: Page, type: string) {
   const rows = page.locator(`[data-testid="ledger-row"][data-type="${type}"][data-status="confirmed"][data-unit="hours"]`);

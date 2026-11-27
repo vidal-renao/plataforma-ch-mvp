@@ -1,4 +1,18 @@
+import { execSync } from "node:child_process";
 import { defineConfig, devices } from "@playwright/test";
+
+// Claves del Supabase LOCAL, leídas en cada ejecución. NEXT_PUBLIC_* se incrusta al compilar.
+const local = Object.fromEntries(
+  [...execSync("npx supabase status -o env", { stdio: ["ignore", "pipe", "ignore"] }).toString().matchAll(/^(\w+)="(.*)"/gm)].map(
+    (m) => [m[1]!, m[2]!],
+  ),
+);
+const env = {
+  NEXT_PUBLIC_SUPABASE_URL: local.API_URL!,
+  NEXT_PUBLIC_SUPABASE_ANON_KEY: local.ANON_KEY!,
+  SUPABASE_SERVICE_ROLE_KEY: local.SERVICE_ROLE_KEY!,
+};
+Object.assign(process.env, env);
 
 const PORT = 3217;
 
@@ -10,6 +24,7 @@ export default defineConfig({
     command: `npx next build && npx next start -p ${PORT}`,
     url: `http://localhost:${PORT}/de`,
     reuseExistingServer: false,
+    env,
     timeout: 240_000,
   },
 });

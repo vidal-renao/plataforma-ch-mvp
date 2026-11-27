@@ -4,25 +4,25 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { EMPTY_FILTERS, filterHistory, type HistoryFilters } from "@/domain/ledger/filters";
 import { aggregateConcepts } from "@/domain/rules/concepts";
-import { demo } from "@/lib/demo-data";
+import type { Dataset } from "@/lib/data";
 
 const unique = (values: (string | null)[]) => [...new Set(values.filter((v): v is string => !!v))].sort();
 
-export function HistoryView() {
+export function HistoryView({ data }: { data: Dataset }) {
   const t = useTranslations("history");
   const [filters, setFilters] = useState<HistoryFilters>(EMPTY_FILTERS);
-  const rows = filterHistory(demo, filters);
+  const rows = filterHistory(data, filters);
   const totals = aggregateConcepts(rows);
   const set = (key: keyof HistoryFilters) => (e: { target: { value: string } }) =>
     setFilters((f) => ({ ...f, [key]: e.target.value }));
 
   const selects: [keyof HistoryFilters, string, string[], ((v: string) => string)?][] = [
-    ["employer", "employer", unique(demo.documents.map((d) => d.employer_name))],
-    ["targetCompany", "target", unique(demo.documents.map((d) => d.target_company))],
+    ["employer", "employer", unique(data.documents.map((d) => d.employer_name))],
+    ["targetCompany", "target", unique(data.documents.map((d) => d.target_company))],
     ["contractType", "contract", ["rahmenvertrag", "einsatzvertrag", "unbefristet"], (v) => t(`values.${v}`)],
     ["modality", "modality", ["temporal", "indefinite"], (v) => t(`values.${v}`)],
     ["verification", "verification", ["pending", "self_declared", "document_backed", "officially_verified", "rejected"], (v) => t(`values.${v}`)],
-    ["canton", "canton", unique(demo.documents.map((d) => d.canton))],
+    ["canton", "canton", unique(data.documents.map((d) => d.canton))],
     ["permitType", "permit", ["L", "B", "C"]],
   ];
   const control = "mt-1 block w-full rounded border border-slate-300 p-1";
@@ -30,7 +30,6 @@ export function HistoryView() {
   return (
     <section aria-labelledby="history-title">
       <h1 id="history-title" className="text-xl font-semibold">{t("title")}</h1>
-      <p className="text-sm text-slate-600">{t("demo")}</p>
 
       <form className="mt-3 grid grid-cols-2 gap-2 text-sm md:grid-cols-3" onSubmit={(e) => e.preventDefault()}>
         {selects.map(([key, name, options, label]) => (

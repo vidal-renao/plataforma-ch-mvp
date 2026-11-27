@@ -5,17 +5,17 @@ import { useState } from "react";
 import { buildDossierCsv } from "@/domain/export/dossier";
 import { buildGuidance } from "@/domain/guidance";
 import { EMPTY_FILTERS, filterHistory } from "@/domain/ledger/filters";
-import { demo } from "@/lib/demo-data";
+import { eventDate, type Dataset } from "@/lib/data";
 
-export function ExportForm() {
+export function ExportForm({ data }: { data: Dataset }) {
   const t = useTranslations("export");
   const [accepted, setAccepted] = useState(false);
 
   function download() {
     const csv = buildDossierCsv({
       accepted,
-      rows: filterHistory(demo, EMPTY_FILTERS),
-      pending: buildGuidance(demo, demo.entries.map((e) => e.accrual_end).sort().at(-1)!).pending_requirements,
+      rows: filterHistory(data, EMPTY_FILTERS),
+      pending: buildGuidance(data, eventDate(data)).pending_requirements,
       disclaimer: t("disclaimer"),
       draftLabel: t("draft_label"),
     });

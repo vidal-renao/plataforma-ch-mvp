@@ -3,11 +3,11 @@
     "title": "Administrative Orientierung CH – Basel-Stadt",
     "notice": "Orientierungshilfe, keine Rechtsberatung und kein Entscheid einer Behörde.",
     "nav_history": "Verlauf",
-    "nav_export": "Export"
+    "nav_export": "Export",
+    "sign_out": "Abmelden"
   },
   "history": {
     "title": "Arbeitsverlauf",
-    "demo": "Anonyme Demodaten.",
     "all": "Alle",
     "empty": "Keine Einträge.",
     "paid_outside": "Ausserhalb des Zeitraums abgerechnet",
@@ -57,7 +57,8 @@
       "confirmed": "Bestätigt",
       "self_declared": "Selbst deklariert",
       "document_backed": "Mit Dokument belegt",
-      "officially_verified": "Amtlich verifiziert (Prüfstelle)"
+      "officially_verified": "Amtlich verifiziert (Prüfstelle)",
+      "arbeitsvertrag": "Arbeitsvertrag"
     }
   },
   "guidance": {
@@ -128,7 +129,8 @@
       "proof_arbeitgeberbescheinigung": "Datei fehlt: Arbeitgeberbescheinigung",
       "proof_lohnabrechnung": "Datei fehlt: Lohnabrechnung",
       "arbeitsvertrag": "Arbeitsvertrag",
-      "proof_arbeitsvertrag": "Anhang fehlt: Arbeitsvertrag"
+      "proof_arbeitsvertrag": "Anhang fehlt: Arbeitsvertrag",
+      "permit_profile_missing": "Kein Ausweis erfasst"
     }
   },
   "export": {
@@ -137,5 +139,13 @@
     "accept": "Ich habe den Haftungsausschluss gelesen und akzeptiere ihn.",
     "download": "Entwurf herunterladen (CSV)",
     "draft_label": "ENTWURF – nicht eingereicht"
+  },
+  "auth": {
+    "title": "Anmeldung",
+    "email": "E-Mail",
+    "password": "Passwort (mind. 10 Zeichen)",
+    "signin": "Anmelden",
+    "signup": "Konto erstellen",
+    "error": "Anmeldung nicht möglich. Bitte Angaben prüfen."
   }
 }

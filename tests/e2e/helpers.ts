@@ -1,0 +1,83 @@
+/** Siembra por la API local (mismas reglas que producción) los datos de demostración para un usuario nuevo. */
+import { randomUUID } from "node:crypto";
+import { expect, type Page } from "@playwright/test";
+import { demo } from "../../src/lib/demo-data";
+
+const api = () => process.env.NEXT_PUBLIC_SUPABASE_URL!;
+
+async function send(path: string, token: string, method: string, body: unknown, type = "application/json") {
+  const res = await fetch(`${api()}${path}`, {
+    method,
+    headers: {
+      apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+      Authorization: `Bearer ${token}`,
+      "Content-Type": type,
+    },
+    body: type === "application/json" ? JSON.stringify(body) : (body as string),
+  });
+  if (!res.ok) throw new Error(`seed ${method} ${path}: ${res.status} ${await res.text()}`);
+  return res;
+}
+
+export interface Account {
+  email: string;
+  password: string;
+  id: string;
+}
+
+export async function createAccount(): Promise<Account & { token: string }> {
+  const email = `${randomUUID()}@example.test`;
+  const password = randomUUID();
+  const res = await send("/auth/v1/signup", process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, "POST", { email, password });
+  const body = (await res.json()) as { access_token: string; user: { id: string } };
+  return { email, password, id: body.user.id, token: body.access_token };
+}
+
+export async function seedDemoAccount(): Promise<Account> {
+  const account = await createAccount();
+  const { token, id: user_id } = account;
+  const service = process.env.SUPABASE_SERVICE_ROLE_KEY!;
+  const ids = new Map<string, string>([...demo.documents, ...demo.entries].map((x) => [x.id, randomUUID()]));
+  const id = (old: string | null | undefined) => (old ? ids.get(old)! : null);
+
+  for (const d of demo.documents) {
+    const { verification_status, created_at, content_sha256, ...rest } = d;
+    void created_at;
+    void content_sha256;
+    const storage_path = `${user_id}/${id(d.id)}.pdf`;
+    await send("/rest/v1/documents", token, "POST", {
+      ...rest, id: id(d.id), user_id, storage_path, contract_document_id: id(d.contract_document_id),
+    });
+    const row = `/rest/v1/documents?id=eq.${id(d.id)}`;
+    if (verification_status === "officially_verified") {
+      await send(`/storage/v1/object/documents/${storage_path}`, token, "POST", `%PDF-1.4 ${randomUUID()}`, "application/pdf");
+      const content_hash = randomUUID().replaceAll("-", "").repeat(2);
+      await send(row, service, "PATCH", { verification_status: "document_backed", content_sha256: content_hash });
+      await send(row, service, "PATCH", { verification_status: "officially_verified" });
+    } else {
+      // la base de datos no permite apuntes confirmados sobre un documento pendiente
+      await send(row, token, "PATCH", { verification_status: "self_declared" });
+    }
+  }
+  for (const e of demo.entries) {
+    const { status, created_at, ...rest } = e;
+    void created_at;
+    await send("/rest/v1/ledger_entries", token, "POST", {
+      ...rest, id: id(e.id), user_id, document_id: id(e.document_id), parent_entry_id: id(e.parent_entry_id),
+    });
+    if (status === "confirmed") await send(`/rest/v1/ledger_entries?id=eq.${id(e.id)}`, token, "PATCH", { status });
+  }
+  const { work_authorized, back_side_verified, ...permit } = demo.permit;
+  const permitId = randomUUID();
+  await send("/rest/v1/permit_profiles", token, "POST", { ...permit, id: permitId, user_id });
+  await send(`/rest/v1/permit_profiles?id=eq.${permitId}`, service, "PATCH", { work_authorized, back_side_verified });
+  return account;
+}
+
+export async function signIn(page: Page, account: Account, locale = "es") {
+  await page.goto(`/${locale}/login`);
+  await page.locator('input[name="email"]').fill(account.email);
+  await page.locator('input[name="password"]').fill(account.password);
+  await page.locator('button[value="signin"]').click();
+  await expect(page.getByTestId("sign-out")).toBeVisible();
+}

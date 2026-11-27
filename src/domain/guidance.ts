@@ -33,12 +33,12 @@ const uniqueByUrl = <T extends { source_url: string }>(items: T[]): T[] => [
 ];
 
 export function buildGuidance(
-  data: { documents: readonly DocumentRecord[]; entries: readonly LedgerEntry[]; permit: PermitProfile },
+  data: { documents: readonly DocumentRecord[]; entries: readonly LedgerEntry[]; permit: PermitProfile | null },
   onDate: string,
 ): Guidance {
   const alv = evaluateAlvEvidence(data);
-  const permit = evaluatePermit(data.permit, onDate);
-  const conclusions = [alv.conclusion, permit.conclusion];
+  const permit = data.permit ? evaluatePermit(data.permit, onDate) : null;
+  const conclusions = [alv.conclusion, ...(permit ? [permit.conclusion] : [])];
 
   return GuidanceSchema.parse({
     verified_facts: data.documents
@@ -56,8 +56,7 @@ export function buildGuidance(
         ...alv.missing_documents,
         ...alv.needs_proof.map((type) => `proof.${type}`),
         ...(data.documents.some((d) => d.verification_status === "document_backed") ? ["official_verification"] : []),
-        ...permit.required_documents,
-        ...permit.findings,
+        ...(permit ? [...permit.required_documents, ...permit.findings] : ["permit_profile_missing"]),
       ]),
     ],
     official: {

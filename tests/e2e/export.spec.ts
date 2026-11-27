@@ -1,7 +1,9 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
+import { seedDemoAccount, signIn } from "./helpers";
 
 test("EARS-SEC-001: la descarga está bloqueada hasta aceptar el aviso legal", async ({ page }) => {
+  await signIn(page, await seedDemoAccount());
   await page.goto("/es/export");
   const button = page.getByTestId("download-draft");
   const checkbox = page.getByTestId("accept-disclaimer");

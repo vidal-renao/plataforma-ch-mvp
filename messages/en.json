@@ -3,11 +3,11 @@
     "title": "Administrative guidance CH – Basel-Stadt",
     "notice": "Guidance tool, not legal advice and not a decision of any authority.",
     "nav_history": "History",
-    "nav_export": "Export"
+    "nav_export": "Export",
+    "sign_out": "Sign out"
   },
   "history": {
     "title": "Work history",
-    "demo": "Anonymous demo data.",
     "all": "All",
     "empty": "No entries.",
     "paid_outside": "Settled outside the period",
@@ -57,7 +57,8 @@
       "confirmed": "Confirmed",
       "self_declared": "Self-declared",
       "document_backed": "Document-backed",
-      "officially_verified": "Officially verified (reviewer)"
+      "officially_verified": "Officially verified (reviewer)",
+      "arbeitsvertrag": "Employment contract (Arbeitsvertrag)"
     }
   },
   "guidance": {
@@ -128,7 +129,8 @@
       "proof_arbeitgeberbescheinigung": "File missing: Employer certificate (Arbeitgeberbescheinigung)",
       "proof_lohnabrechnung": "File missing: Payslip",
       "arbeitsvertrag": "Employment contract (Arbeitsvertrag)",
-      "proof_arbeitsvertrag": "Attachment missing: Employment contract (Arbeitsvertrag)"
+      "proof_arbeitsvertrag": "Attachment missing: Employment contract (Arbeitsvertrag)",
+      "permit_profile_missing": "No permit on record"
     }
   },
   "export": {
@@ -137,5 +139,13 @@
     "accept": "I have read and accept the disclaimer.",
     "download": "Download draft (CSV)",
     "draft_label": "DRAFT – not submitted"
+  },
+  "auth": {
+    "title": "Sign in",
+    "email": "Email",
+    "password": "Password (at least 10 characters)",
+    "signin": "Sign in",
+    "signup": "Create account",
+    "error": "Could not sign in. Check your details."
   }
 }

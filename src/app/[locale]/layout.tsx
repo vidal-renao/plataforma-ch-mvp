@@ -3,9 +3,9 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 import { routing } from "@/i18n/routing";
+import { serverClient } from "@/lib/supabase/server";
+import { signOut } from "./login/actions";
 import "../globals.css";
-
-export const generateStaticParams = () => routing.locales.map((locale) => ({ locale }));
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -18,6 +18,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const t = await getTranslations("app");
+  const { data } = await (await serverClient()).auth.getUser();
 
   return (
     <html lang={locale}>
@@ -35,6 +36,12 @@ export default async function LocaleLayout({ children, params }: { children: Rea
                 </a>
               ))}
             </nav>
+            {data.user && (
+              <form action={signOut} className="mt-2 text-sm">
+                <input type="hidden" name="locale" value={locale} />
+                <button data-testid="sign-out" className="underline">{t("sign_out")}</button>
+              </form>
+            )}
           </header>
           <main className="mx-auto max-w-5xl p-4">{children}</main>
         </NextIntlClientProvider>
