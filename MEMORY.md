@@ -2,7 +2,7 @@
 
 - **Proyecto:** Plataforma de Orientación Administrativa CH (MVP v1.0 - Basel-Stadt)
 - **Propietario:** VIDAL ECOSYSTEM
-- **Estado Global:** Fase 1 (T1–T10) implementada y verificada en local (2026-11-27). Fusionado en `main` y subido a GitHub (repo privado), sin despliegue, sin proyecto Supabase remoto. Fase 2 (T2.1–T2.10) implementada, verificada en local y fusionada en `main` (2026-11-27), sin despliegue.
+- **Estado Global:** Fase 1 (T1–T10) implementada y verificada en local (2026-11-27). Fusionado en `main` y subido a GitHub (repo privado), sin despliegue, sin proyecto Supabase remoto. Fase 2 (T2.1–T2.10) implementada, verificada en local y fusionada en `main` (2026-11-27), sin despliegue. Fase 3 (T3.1–T3.6) implementada y verificada en local en `main` (2026-11-27), sin push ni despliegue.
 - **Region Cloud Objetivo:** UE Frankfurt (`eu-central-1`) - Cumplimiento nDSG / RGPD
 
 ## Gates de Aprobación
@@ -20,7 +20,7 @@
 - [x] Verificación en 3 niveles: cierra el hallazgo alto de autoverificación. Segunda revisión Opus aplicada (sus correcciones no se han reauditado).
 
 ## Última verificación
-Fase 2: 219 unitarios, 185 pgTAP, 17 de API local, 18 E2E (16 + 2 con el proveedor europeo), typecheck y lint sin errores (`docs/evidence/sonnet55-green.txt`). `tests/rls/erasure.test.ts`: el proceso de Vitest se cerró solo una vez (código 3221226505, Windows); pasó 4 veces seguidas después. Causa sin investigar.
+Fase 3: 274 unitarios, 196 pgTAP, 20 de API/RLS local, 31 E2E (26 principales, 2 proveedor europeo, 3 parser local), typecheck y lint sin errores (`docs/evidence/phase3-final-verification.txt`). El cierre intermitente de `tests/rls/erasure.test.ts` (código 3221226505, Windows) no se repitió en esta ejecución; causa sin investigar.
 
 ## Fase 2 (decidido por el propietario)
 - `reviewer` por caso y con consentimiento expreso; nunca acceso global a expedientes médicos. Implementado en T2.2 (solo local); sigue sin emitirse ningún JWT `reviewer`.
