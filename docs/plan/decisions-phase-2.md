@@ -34,3 +34,9 @@ Orden: (1) `erase_user_data` (una transacción; bloquea nuevas escrituras), (2) 
 - Los JWT `reviewer` de un usuario suprimido no deben emitirse (hoy nadie los emite).
 
 La excepción a la inmutabilidad exige a la vez `current_user = 'postgres'` (contexto definer) y la marca local `app.erasure` del usuario.
+
+## T2.6 Extracción
+- Proveedor predeterminado: simulado (no lee el documento).
+- Proveedor LLM: Claude (SDK oficial, `claude-opus-5-5` por defecto, salida estructurada y `fallbacks: "default"`). Nunca se ha llamado a la API real.
+- Activarlo envía documentos, incluidos médicos, fuera de la UE: exige `EXTRACTION_EXTERNAL_APPROVED=gate1` y revisión de residencia de datos y contrato.
+- Las coordenadas que devuelve un LLM son aproximadas.
