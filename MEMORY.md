@@ -31,3 +31,6 @@
 - [ ] Revisión jurídica de la interpretación de las reglas y de la ventana de cobertura 2026: la comprobación de enlaces no la cubre.
 - Decisiones del propietario y limitaciones: `docs/plan/decisions-phase-1.md`.
 - [x] `npm run verify` incluye `test:rls` (requiere `npx supabase start`).
+
+## Progreso Fase 2 (docs/tasks/phase-2.md)
+- [ ] T2.1 a T2.10 pendientes de ejecución (plan aprobado, listo para iniciar con Sonnet 5.5 / gpt-5.3-codex).
