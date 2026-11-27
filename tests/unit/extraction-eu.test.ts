@@ -93,6 +93,21 @@ describe("consentimiento explícito antes de enviar", () => {
     expect(blocked).not.toHaveBeenCalled();
   });
 
+  it("un certificado médico no se registra ni se envía aunque haya consentimiento", async () => {
+    const extract = vi.fn();
+    const record = vi.fn();
+    await expect(
+      runExtraction({
+        extractor: external(extract),
+        consentVersion: CONSENT_TEXT_VERSION,
+        recordConsent: record,
+        input: { ...input, docType: "arztzeugnis" },
+      }),
+    ).rejects.toThrow(/medical/);
+    expect(record).not.toHaveBeenCalled();
+    expect(extract).not.toHaveBeenCalled();
+  });
+
   it("el simulado no necesita consentimiento", async () => {
     const record = vi.fn();
     await runExtraction({ extractor: mockExtractor, consentVersion: undefined, recordConsent: record, input });

@@ -216,7 +216,8 @@
       "duplicate": "Diese Buchung existiert bereits.",
       "failed": "Aktion fehlgeschlagen."
     },
-    "consent": "Ich willige ausdrücklich ein, dass dieses Dokument für Wertevorschläge an Amazon Bedrock (Modell von Anthropic) in der EU-Region Frankfurt (eu-central-1) gesendet wird."
+    "consent": "Ich willige ausdrücklich ein, dass dieses Dokument für Wertevorschläge an Amazon Bedrock (Modell von Anthropic) in der EU-Region Frankfurt (eu-central-1) gesendet wird.",
+    "medical_blocked": "Arztzeugnisse werden nie an externe Dienste gesendet. Bitte die Werte selbst erfassen."
   },
   "dossier": {
     "as_of": "Stand: {date}",

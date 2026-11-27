@@ -13,6 +13,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ locale:
   const document = documents.find((d) => d.id === id);
   if (!document) notFound();
   // solo un booleano al cliente: ni el entorno ni el SDK llegan al navegador
-  const external = process.env.EXTRACTION_PROVIDER === EXTERNAL_PROVIDER && document.doc_type !== "arztzeugnis";
-  return <ReviewScreen externalExtraction={external} key={document.id} document={document} entries={entries.filter((e) => e.document_id === id)} />;
+  const external = process.env.EXTRACTION_PROVIDER === EXTERNAL_PROVIDER;
+  const medical = external && document.doc_type === "arztzeugnis";
+  return <ReviewScreen externalExtraction={external && !medical} extractionBlocked={medical} key={document.id} document={document} entries={entries.filter((e) => e.document_id === id)} />;
 }

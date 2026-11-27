@@ -15,6 +15,13 @@ export class ConsentRequiredError extends Error {
   }
 }
 
+export class MedicalDocumentError extends Error {
+  constructor() {
+    super("medical documents are never sent to an external provider");
+    this.name = "MedicalDocumentError";
+  }
+}
+
 /** Comprueba, registra y solo entonces envía. Si el registro falla, no sale nada. */
 export async function runExtraction(args: {
   extractor: DocumentExtractor;
@@ -23,6 +30,7 @@ export async function runExtraction(args: {
   input: ExtractionInput;
 }): Promise<ExtractionResult> {
   if (args.extractor.external) {
+    if (args.input.docType === "arztzeugnis") throw new MedicalDocumentError();
     if (args.consentVersion !== CONSENT_TEXT_VERSION) throw new ConsentRequiredError();
     await args.recordConsent();
   }

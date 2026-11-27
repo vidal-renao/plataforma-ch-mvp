@@ -27,10 +27,12 @@ export function ReviewScreen({
   document,
   entries,
   externalExtraction,
+  extractionBlocked,
 }: {
   document: DocumentRecord;
   entries: LedgerEntry[];
   externalExtraction: boolean;
+  extractionBlocked: boolean;
 }) {
   const [consent, setConsent] = useState(false);
   const t = useTranslations("review");
@@ -99,10 +101,10 @@ export function ReviewScreen({
               <span>{t("consent")}</span>
             </label>
           )}
-          <button type="button" data-testid="extract" disabled={!ready || (externalExtraction && !consent)} onClick={extract} className="rounded border border-slate-900 px-3 py-1">
+          <button type="button" data-testid="extract" disabled={!ready || extractionBlocked || (externalExtraction && !consent)} onClick={extract} className="rounded border border-slate-900 px-3 py-1">
             {t("extract")}
           </button>
-          <p className="mt-1 text-xs text-slate-600">{t("proposal_notice")}</p>
+          <p className="mt-1 text-xs text-slate-600">{t(extractionBlocked ? "medical_blocked" : "proposal_notice")}</p>
           {extractError && <p role="alert" className="text-red-700">{t("errors.extract")}</p>}
 
           <form method="post" onSubmit={save} className="mt-2 grid grid-cols-2 gap-2 text-sm">

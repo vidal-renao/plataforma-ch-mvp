@@ -5,6 +5,7 @@ import {
   ConsentRequiredError,
   EXTERNAL_PROVIDER,
   EXTERNAL_REGION,
+  MedicalDocumentError,
   runExtraction,
 } from "@/services/extraction/consent";
 import { detectFileType } from "@/services/verification/file-signature";
@@ -42,6 +43,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     return Response.json({ provider: extractor.provider, ...result });
   } catch (cause) {
     if (cause instanceof ConsentRequiredError) return fail(400, "consent_required");
+    if (cause instanceof MedicalDocumentError) return fail(422, "medical_document");
     return fail(502, "extraction_failed");
   }
 }

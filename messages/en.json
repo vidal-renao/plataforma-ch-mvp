@@ -216,7 +216,8 @@
       "duplicate": "This entry already exists.",
       "failed": "The action failed."
     },
-    "consent": "I explicitly consent to this document being sent to Amazon Bedrock (Anthropic model) in the EU Frankfurt region (eu-central-1) to suggest values."
+    "consent": "I explicitly consent to this document being sent to Amazon Bedrock (Anthropic model) in the EU Frankfurt region (eu-central-1) to suggest values.",
+    "medical_blocked": "Medical certificates are never sent to external services. Enter the values yourself."
   },
   "dossier": {
     "as_of": "As of {date}",
