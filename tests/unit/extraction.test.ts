@@ -51,13 +51,11 @@ describe("selección de proveedor", () => {
     expect(getExtractor({ ANTHROPIC_API_KEY: "x" }).provider).toBe("mock");
   });
 
-  it("el LLM exige aprobación explícita de Gate 1 (los datos saldrían de la UE)", () => {
+  it("el LLM está bloqueado hasta Gate 1 (los datos saldrían de la UE)", () => {
     expect(() => getExtractor(llm)).toThrow(/Gate 1/);
-    expect(getExtractor({ ...llm, EXTRACTION_EXTERNAL_APPROVED: "gate1" }).provider).toBe("claude");
   });
 
-  it("sin clave o con un nombre desconocido falla, sin recurrir en silencio al simulado", () => {
-    expect(() => getExtractor({ EXTRACTION_PROVIDER: "llm", EXTRACTION_EXTERNAL_APPROVED: "gate1" })).toThrow(/ANTHROPIC_API_KEY/);
+  it("un nombre desconocido falla, sin recurrir en silencio al simulado", () => {
     expect(() => getExtractor({ EXTRACTION_PROVIDER: "otro" })).toThrow(/unknown/);
   });
 });

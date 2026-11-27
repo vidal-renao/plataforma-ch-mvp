@@ -8,7 +8,8 @@ export interface EraseInput {
   userId: string;
 }
 
-export async function eraseUser({ apiUrl, serviceKey, userId }: EraseInput): Promise<void> {
+export async function eraseUser({ apiUrl, serviceKey, userId: rawId }: EraseInput): Promise<void> {
+  const userId = rawId.toLowerCase(); // Storage compara los nombres de forma exacta
   if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(userId)) throw new Error("invalid user id");
   const request = async (path: string, method: string, body: unknown) => {
     const res = await fetch(`${apiUrl}${path}`, {

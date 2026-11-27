@@ -36,6 +36,7 @@ export function claudeExtractor(client: Anthropic, model: string): DocumentExtra
   return {
     provider: "claude",
     async extract({ bytes, mime, docType }) {
+      if (docType === "arztzeugnis") throw new Error("medical documents are never sent to an external provider");
       const data = Buffer.from(bytes).toString("base64");
       const source =
         mime === "application/pdf"

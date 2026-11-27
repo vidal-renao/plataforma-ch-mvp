@@ -10,6 +10,10 @@ test("flujo completo (EARS-DOC-001/002, FLT-001/002, SEC-001/002)", async ({ pag
   await page.goto("/es/documents");
   await expect(page).toHaveURL("/es/login");
   await signIn(page, await createAccount());
+  const session = (await page.context().cookies()).filter((c) => c.name.startsWith("sb-"));
+  expect(session.length).toBeGreaterThan(0);
+  expect(session.every((c) => c.httpOnly)).toBe(true);
+  expect((await page.request.get("/es")).headers()["x-frame-options"]).toBe("DENY");
 
   await page.goto("/es/documents");
   await page.locator('input[name="file"]').setInputFiles({ name: "nomina.pdf", mimeType: "application/pdf", buffer: await makePdf() });

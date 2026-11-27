@@ -3,6 +3,7 @@ import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 import { routing } from "./i18n/routing";
 import { publicConfig } from "./lib/supabase/config";
+import { cookieOptions } from "./lib/supabase/cookies";
 import { loginRedirect } from "./lib/supabase/routes";
 
 const intl = createMiddleware(routing);
@@ -15,6 +16,7 @@ export default async function middleware(request: NextRequest) {
 
   const { url, anonKey } = publicConfig();
   const supabase = createServerClient(url, anonKey, {
+    cookieOptions,
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (list) => {

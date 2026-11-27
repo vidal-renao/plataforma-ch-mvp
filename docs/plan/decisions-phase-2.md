@@ -38,7 +38,7 @@ La excepción a la inmutabilidad exige a la vez `current_user = 'postgres'` (con
 ## T2.6 Extracción
 - Proveedor predeterminado: simulado (no lee el documento).
 - Proveedor LLM: Claude (SDK oficial, `claude-opus-5-5` por defecto, salida estructurada y `fallbacks: "default"`). Nunca se ha llamado a la API real.
-- Activarlo envía documentos, incluidos médicos, fuera de la UE: exige `EXTRACTION_EXTERNAL_APPROVED=gate1` y revisión de residencia de datos y contrato.
+- Activarlo envía documentos fuera de la UE: bloqueado por una constante en el código (`GATE1_EXTERNAL_EXTRACTION`). Los certificados médicos nunca se envían.
 - Las coordenadas que devuelve un LLM son aproximadas.
 
 ## T2.8 Prorrateo y validación
@@ -49,3 +49,9 @@ La excepción a la inmutabilidad exige a la vez `current_user = 'postgres'` (con
 - `pdf-lib` con fuentes estándar: solo WinAnsi; otros caracteres se transliteran o se sustituyen por "?" y se avisa en el documento.
 - Incluye solo apuntes confirmados, sin prorrateo. El CSV se mantiene.
 - La carta es un borrador en alemán, sin citar obligaciones legales, con huecos para los datos personales. Falta revisión lingüística y jurídica.
+
+## Pendiente antes de Gate 1 (revisión final)
+- Extracción externa: consentimiento por documento, aviso, límite de frecuencia, residencia de datos (incluidos modelos de respaldo).
+- Auth: `supabase/config.toml` es de desarrollo (`sign_in_sign_ups = 600`, sin confirmación de correo). El servidor Next llama a Auth con una sola IP: falta limitación por cliente. El alta revela si un correo ya existe.
+- Sin límite de frecuencia en subida ni extracción; cada subida ocupa hasta 20 MB en memoria.
+- CSP parcial (`frame-ancestors`, `object-src`, `base-uri`): falta una política de scripts.

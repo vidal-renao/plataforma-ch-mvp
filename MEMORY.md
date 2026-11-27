@@ -2,7 +2,7 @@
 
 - **Proyecto:** Plataforma de Orientación Administrativa CH (MVP v1.0 - Basel-Stadt)
 - **Propietario:** VIDAL ECOSYSTEM
-- **Estado Global:** Fase 1 (T1–T10) implementada y verificada en local (2026-11-27). Fusionado en `main` y subido a GitHub (repo privado), sin despliegue, sin proyecto Supabase remoto.
+- **Estado Global:** Fase 1 (T1–T10) implementada y verificada en local (2026-11-27). Fusionado en `main` y subido a GitHub (repo privado), sin despliegue, sin proyecto Supabase remoto. Fase 2 (T2.1–T2.10) implementada en la rama `feat/phase-2`, verificada en local, sin fusionar ni subir.
 - **Region Cloud Objetivo:** UE Frankfurt (`eu-central-1`) - Cumplimiento nDSG / RGPD
 
 ## Gates de Aprobación
@@ -20,7 +20,7 @@
 - [x] Verificación en 3 niveles: cierra el hallazgo alto de autoverificación. Segunda revisión Opus aplicada (sus correcciones no se han reauditado).
 
 ## Última verificación
-89 unitarios, 97 pgTAP, 11 de API local, 6 E2E, typecheck y lint sin errores, `npm audit` 0. Salida en `docs/evidence/`. Todo ejecutado sobre el árbol final.
+Fase 2: 184 unitarios, 174 pgTAP, 17 de API local, 15 E2E, typecheck y lint sin errores (`docs/evidence/audit-final-green.txt`). `tests/rls/erasure.test.ts`: el proceso de Vitest se cerró solo una vez (código 3221226505, Windows); pasó 4 veces seguidas después. Causa sin investigar.
 
 ## Fase 2 (decidido por el propietario)
 - `reviewer` por caso y con consentimiento expreso; nunca acceso global a expedientes médicos. Implementado en T2.2 (solo local); sigue sin emitirse ningún JWT `reviewer`.
@@ -33,7 +33,7 @@
 - [x] `npm run verify` incluye `test:rls` (requiere `npx supabase start`).
 
 ## Progreso Fase 2 (docs/tasks/phase-2.md)
-- [x] Bloque A (T2.1–T2.3), rama `feat/phase-2`: empleo temporal/directo, reviewer por caso, supresión nDSG/RGPD. Auditoría Opus de T2.2/T2.3 aplicada (sus correcciones no se han reauditado). T2.1 solo autoverificada.
+- [x] Bloque A (T2.1–T2.3), rama `feat/phase-2`: empleo temporal/directo, reviewer por caso, supresión nDSG/RGPD. Auditoría Opus de T2.2/T2.3 aplicada y reauditada en la revisión final. T2.1 solo autoverificada.
 - [x] Bloque B (T2.4–T2.7): Auth y rutas protegidas, subida con SHA-256, extractor (simulado por defecto; Claude bloqueado hasta Gate 1, nunca llamado) y revisión en pantalla dividida.
-- [ ] Bloque C (T2.8–T2.10)
-- Decisiones: `docs/plan/decisions-phase-2.md` (la supresión NO es crypto-shredding: requiere aprobación).
+- [x] Bloque C (T2.8–T2.10): prorrateo opcional y validación de consultas, expediente PDF y carta, flujo E2E y revisión final Opus (sin hallazgos altos; sus correcciones no se han reauditado).
+- Decisiones: `docs/plan/decisions-phase-2.md` (la supresión NO es crypto-shredding: requiere aprobación; lista de pendientes antes de Gate 1).

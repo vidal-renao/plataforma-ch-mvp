@@ -1,5 +1,10 @@
 # Changelog
 
+## Fase 2 — Bloque C (2026-11-27, sin publicar)
+- EARS-FLT-002: validación estricta de fechas y UUID; prorrateo opcional por días naturales.
+- EARS-SEC-001: expediente PDF generado en servidor y borrador de carta para la Arbeitgeberbescheinigung, tras aceptar el aviso.
+- Flujo E2E completo y revisión final de seguridad: fecha de registro fijada por el servidor, subidas bloqueadas tras la supresión, extracción externa bloqueada en código, cookie httpOnly y cabeceras anti-clickjacking.
+
 ## Fase 2 — Bloque B (2026-11-27, sin publicar)
 - EARS-SEC-002: Supabase Auth con rutas protegidas en de/en/es; solo se admite Supabase local.
 - EARS-DOC-001: subida real a Storage privado, tipo por cabecera, SHA-256 en servidor, sin nombre de archivo.

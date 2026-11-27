@@ -48,7 +48,8 @@ export async function uploadDocument(input: {
     .single();
   if (inserted.error) {
     if (inserted.error.code === "23505") throw new DuplicateDocumentError();
-    await removeObject(path);
+    // solo se limpia lo que creó esta petición: otra concurrente puede haber registrado el mismo objeto
+    if (!stored.error) await removeObject(path);
     throw new Error("document registration failed");
   }
   return { id: inserted.data.id as string, sha256 };

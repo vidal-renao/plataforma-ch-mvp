@@ -4,6 +4,7 @@ Herramienta de orientación; no es asesoría jurídica ni resolución oficial. *
 
 ```
 npm install
+# copiar .env.example a .env.local con los valores de: npx supabase status -o env
 npm run dev            # http://localhost:3000/de
 npm run test           # Vitest
 npm run typecheck

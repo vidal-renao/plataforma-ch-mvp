@@ -1,6 +1,20 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
-const config: NextConfig = { reactStrictMode: true };
+const config: NextConfig = {
+  reactStrictMode: true,
+  // las rutas /api fijan sus propias cabeceras
+  headers: async () => [
+    {
+      source: "/((?!api/).*)",
+      headers: [
+        { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'" },
+        { key: "X-Frame-Options", value: "DENY" },
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "Referrer-Policy", value: "same-origin" },
+      ],
+    },
+  ],
+};
 
 export default createNextIntlPlugin("./src/i18n/request.ts")(config);
