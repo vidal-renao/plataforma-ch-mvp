@@ -40,3 +40,7 @@ La excepción a la inmutabilidad exige a la vez `current_user = 'postgres'` (con
 - Proveedor LLM: Claude (SDK oficial, `claude-opus-5-5` por defecto, salida estructurada y `fallbacks: "default"`). Nunca se ha llamado a la API real.
 - Activarlo envía documentos, incluidos médicos, fuera de la UE: exige `EXTRACTION_EXTERNAL_APPROVED=gate1` y revisión de residencia de datos y contrato.
 - Las coordenadas que devuelve un LLM son aproximadas.
+
+## T2.8 Prorrateo y validación
+- Opcional y desactivado por defecto; por días naturales. No es una regla jurídica y así se avisa. El expediente exportado nunca prorratea.
+- Fechas y UUID se validan en la frontera de consulta (`src/domain/query.ts`), no en los esquemas de registro: el fixture canónico usa ids de texto.

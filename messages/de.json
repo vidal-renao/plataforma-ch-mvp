@@ -22,7 +22,8 @@
       "modality": "Anstellungsart",
       "verification": "Prüfstatus",
       "canton": "Kanton",
-      "permit": "Ausweis"
+      "permit": "Ausweis",
+      "prorate": "Anteilig nach Kalendertagen"
     },
     "totals": {
       "worked": "Normalstunden",
@@ -60,7 +61,10 @@
       "document_backed": "Mit Dokument belegt",
       "officially_verified": "Amtlich verifiziert (Prüfstelle)",
       "arbeitsvertrag": "Arbeitsvertrag"
-    }
+    },
+    "prorated": "Anteilig",
+    "prorate_note": "Rechnerische Schätzung nach Kalendertagen, keine rechtliche Berechnung.",
+    "invalid_period": "Das Startdatum liegt nach dem Enddatum."
   },
   "guidance": {
     "title": "Orientierung zum {date}",

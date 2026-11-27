@@ -11,7 +11,8 @@ const unique = (values: (string | null)[]) => [...new Set(values.filter((v): v i
 export function HistoryView({ data }: { data: Dataset }) {
   const t = useTranslations("history");
   const [filters, setFilters] = useState<HistoryFilters>(EMPTY_FILTERS);
-  const rows = filterHistory(data, filters);
+  const inverted = !!filters.from && !!filters.to && filters.from > filters.to;
+  const rows = inverted ? [] : filterHistory(data, filters);
   const totals = aggregateConcepts(rows);
   const set = (key: keyof HistoryFilters) => (e: { target: { value: string } }) =>
     setFilters((f) => ({ ...f, [key]: e.target.value }));
@@ -49,7 +50,18 @@ export function HistoryView({ data }: { data: Dataset }) {
             <input type="date" data-testid={`filter-${key}`} className={control} value={filters[key]} onChange={set(key)} />
           </label>
         ))}
+        <label className="flex items-end gap-2">
+          <input
+            type="checkbox"
+            data-testid="filter-prorate"
+            checked={filters.prorate === "1"}
+            onChange={(e) => setFilters((f) => ({ ...f, prorate: e.target.checked ? "1" : "" }))}
+          />
+          {t("filters.prorate")}
+        </label>
       </form>
+      {inverted && <p role="alert" className="mt-2 text-sm text-red-700">{t("invalid_period")}</p>}
+      {filters.prorate === "1" && <p className="mt-2 text-xs text-slate-600">{t("prorate_note")}</p>}
 
       <dl className="mt-4 flex flex-wrap gap-6">
         {(
@@ -89,7 +101,10 @@ export function HistoryView({ data }: { data: Dataset }) {
                   {r.settlement_date}
                   {r.settled_outside_period && <span className="block text-xs">{t("paid_outside")}</span>}
                 </td>
-                <td className="border-b p-1">{r.quantity} {t(`values.${r.unit}`)}</td>
+                <td className="border-b p-1">
+                  {r.quantity} {t(`values.${r.unit}`)}
+                  {r.prorated && <span className="block text-xs">{t("prorated")}</span>}
+                </td>
                 <td className="border-b p-1">{t(`values.${r.status}`)}</td>
               </tr>
             ))}

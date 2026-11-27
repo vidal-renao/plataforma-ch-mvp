@@ -11,6 +11,8 @@ export const EMPTY_FILTERS = {
   verification: "",
   canton: "",
   permitType: "",
+  /** "1" = repartir por días los apuntes que cruzan los límites del periodo. */
+  prorate: "",
 };
 export type HistoryFilters = Record<keyof typeof EMPTY_FILTERS, string>;
 
@@ -32,7 +34,11 @@ export function filterHistory(
   if (filters.permitType && data.permit?.permit_type !== filters.permitType) return [];
 
   const documents = new Map(data.documents.map((d) => [d.id, d]));
-  const dated = filterByAccrualPeriod(data.entries, { from: filters.from || "0000-01-01", to: filters.to || "9999-12-31" });
+  const dated = filterByAccrualPeriod(
+    data.entries,
+    { from: filters.from || "0000-01-01", to: filters.to || "9999-12-31" },
+    { prorate: filters.prorate === "1" },
+  );
 
   return dated
     .map((e): HistoryRow => {

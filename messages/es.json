@@ -22,7 +22,8 @@
       "modality": "Modalidad",
       "verification": "Estado de verificación",
       "canton": "Cantón",
-      "permit": "Permiso"
+      "permit": "Permiso",
+      "prorate": "Prorratear por días naturales"
     },
     "totals": {
       "worked": "Horas normales",
@@ -60,7 +61,10 @@
       "document_backed": "Respaldado por documento",
       "officially_verified": "Verificado oficialmente (revisor)",
       "arbeitsvertrag": "Contrato de trabajo (Arbeitsvertrag)"
-    }
+    },
+    "prorated": "Prorrateado",
+    "prorate_note": "Estimación aritmética por días naturales, no es un cálculo jurídico.",
+    "invalid_period": "La fecha inicial es posterior a la final."
   },
   "guidance": {
     "title": "Orientación a fecha {date}",

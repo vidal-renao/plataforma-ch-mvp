@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { assertIsoDate } from "./query";
 import { evaluateAlvEvidence } from "./rules/contract-gate";
 import { evaluatePermit } from "./rules/permits";
 import { findRuleVersion, RULE_VERSIONS } from "./rules/registry";
@@ -36,6 +37,7 @@ export function buildGuidance(
   data: { documents: readonly DocumentRecord[]; entries: readonly LedgerEntry[]; permit: PermitProfile | null },
   onDate: string,
 ): Guidance {
+  assertIsoDate(onDate);
   const alv = evaluateAlvEvidence(data);
   const permit = data.permit ? evaluatePermit(data.permit, onDate) : null;
   const conclusions = [alv.conclusion, ...(permit ? [permit.conclusion] : [])];

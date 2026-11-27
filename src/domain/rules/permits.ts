@@ -1,3 +1,4 @@
+import { assertIsoDate } from "../query";
 import type { PermitProfile, RuleConclusion } from "../schemas";
 import { conclude } from "./registry";
 
@@ -9,6 +10,7 @@ export interface PermitResult {
 
 /** EARS-LEG-003: la letra L/B/C por sí sola no determina nada. */
 export function evaluatePermit(profile: PermitProfile, onDate: string): PermitResult {
+  assertIsoDate(onDate);
   const third = profile.nationality_group === "THIRD_COUNTRY";
   const findings: string[] = [];
   const required: string[] = [];

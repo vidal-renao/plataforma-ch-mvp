@@ -22,7 +22,8 @@
       "modality": "Employment mode",
       "verification": "Verification status",
       "canton": "Canton",
-      "permit": "Permit"
+      "permit": "Permit",
+      "prorate": "Prorate by calendar days"
     },
     "totals": {
       "worked": "Regular hours",
@@ -60,7 +61,10 @@
       "document_backed": "Document-backed",
       "officially_verified": "Officially verified (reviewer)",
       "arbeitsvertrag": "Employment contract (Arbeitsvertrag)"
-    }
+    },
+    "prorated": "Prorated",
+    "prorate_note": "Arithmetic estimate by calendar days, not a legal calculation.",
+    "invalid_period": "The start date is after the end date."
   },
   "guidance": {
     "title": "Guidance as of {date}",
