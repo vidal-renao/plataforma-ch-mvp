@@ -9,7 +9,9 @@ export const localExtractor: DocumentExtractor = {
   async extract({ bytes, mime, docType }) {
     // sin OCR: imágenes y correos se rellenan a mano
     if (mime !== "application/pdf") return { fields: [], lines: [] };
-    const rows = await readPdfRows(bytes).catch(() => []);
-    return rows.length ? parseSwissDocument(rows, docType) : { fields: [], lines: [] };
+    // ilegible (corrupto) no es lo mismo que legible sin texto (escaneado)
+    const rows = await readPdfRows(bytes).catch(() => null);
+    if (!rows) return { fields: [], lines: [] };
+    return rows.length ? parseSwissDocument(rows, docType) : { fields: [], lines: [], warning: "no_text_layer" };
   },
 };

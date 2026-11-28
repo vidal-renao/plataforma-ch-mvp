@@ -24,7 +24,7 @@ export async function ownDocument(session: NonNullable<Awaited<ReturnType<typeof
   if (!z.uuid().safeParse(id).success) return null;
   const { data } = await session.supabase
     .from("documents")
-    .select("id,storage_path,source_type,doc_type,verification_status")
+    .select("id,storage_path,source_type,doc_type,verification_status,open_ended")
     .eq("id", id)
     .eq("user_id", session.user.id)
     .maybeSingle();
@@ -34,5 +34,6 @@ export async function ownDocument(session: NonNullable<Awaited<ReturnType<typeof
     source_type: "pdf" | "image" | "email";
     doc_type: string;
     verification_status: string;
+    open_ended: boolean;
   } | null;
 }

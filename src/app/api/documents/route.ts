@@ -1,8 +1,10 @@
 import { fail } from "@/lib/api";
 import { adminClient } from "@/lib/supabase/admin";
+import { loadDataset } from "@/lib/data";
 import { fileRequest, localParsing } from "@/lib/upload-request";
 import { localExtractor } from "@/services/extraction/local-parser";
 import { insertProposals, proposalsFrom } from "@/services/ingestion/auto-propose";
+import { inheritFromContracts } from "@/services/ingestion/inherit";
 import { DocumentMetadataSchema } from "@/services/ingestion/metadata";
 import { uploadDocument } from "@/services/ingestion/upload";
 import { DuplicateDocumentError, UnsupportedFileError } from "@/services/verification/confirm-document";
@@ -15,6 +17,10 @@ export async function POST(request: Request) {
   const metadata = DocumentMetadataSchema.safeParse(fields);
   if (!metadata.success) return fail(400, "invalid");
 
+  // T3.8: huecos de empresa de destino y referencia, desde el contrato confirmado del mismo empleador
+  const known = await loadDataset(session.supabase, session.user.id).catch(() => null);
+  const inherited = known ? inheritFromContracts(metadata.data, known.documents, known.links) : {};
+
   const bytes = await file.arrayBuffer();
   let result: { id: string; sha256: string };
   try {
@@ -22,7 +28,7 @@ export async function POST(request: Request) {
       supabase: session.supabase,
       userId: session.user.id,
       file: bytes,
-      metadata: metadata.data,
+      metadata: { ...metadata.data, ...inherited },
       removeObject: async (path) => void (await adminClient().storage.from("documents").remove([path])),
     });
   } catch (error) {

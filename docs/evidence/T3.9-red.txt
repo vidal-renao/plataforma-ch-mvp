@@ -1,0 +1,53 @@
+
+ RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+
+ ❯ tests/unit/bulk-confirm.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/bulk-confirm.test.ts [ tests/unit/bulk-confirm.test.ts ]
+Error: Cannot find package '@/services/review/bulk' imported from C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/bulk-confirm.test.ts
+ ❯ tests/unit/bulk-confirm.test.ts:5:1
+      3| import type { LedgerEntry } from "@/domain/schemas";
+      4| import { demo } from "@/lib/demo-data";
+      5| import { planBulk } from "@/services/review/bulk";
+       | ^
+      6| import de from "../../messages/de.json";
+      7| import en from "../../messages/en.json";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  00:59:10
+   Duration  722ms (worker 97%, environment 3%)
+
+
+Running 1 test using 1 worker
+
+  x  1 [chromium] › tests\e2e-local\gate0.spec.ts:15:1 › contrato indefinido, nómina de varias semanas confirmada de una vez y cruce automático (30.1s)
+
+
+  1) [chromium] › tests\e2e-local\gate0.spec.ts:15:1 › contrato indefinido, nómina de varias semanas confirmada de una vez y cruce automático 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: locator.click: Test timeout of 30000ms exceeded.
+    Call log:
+      - waiting for getByTestId('confirm-all')
+
+
+      41 |   await expect(page.locator('input[name="target_company"]')).toHaveValue("Muster Bau AG");
+      42 |   await expect(page.getByTestId("detected-line")).toHaveCount(8);
+    > 43 |   await page.getByTestId("confirm-all").click();
+         |                                         ^
+      44 |   await expect(page.locator('[data-testid="entry-row"][data-status="confirmed"]')).toHaveCount(8);
+      45 |   await expect(page.getByTestId("entry-row")).toHaveCount(8);
+      46 |   await expect(page.getByTestId("confirm-all")).toHaveCount(0);
+        at C:\Users\Admin\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e-local\gate0.spec.ts:43:41
+
+    Error Context: test-results\local\gate0-contrato-indefinido--f47ec--una-vez-y-cruce-automático-chromium\error-context.md
+
+  1 failed
+    [chromium] › tests\e2e-local\gate0.spec.ts:15:1 › contrato indefinido, nómina de varias semanas confirmada de una vez y cruce automático 

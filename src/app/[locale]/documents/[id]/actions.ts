@@ -5,6 +5,7 @@ import { apiSession, ownDocument } from "@/lib/api";
 import { confirmOwnDocument } from "@/lib/confirm";
 import { isContract } from "@/domain/rules/contract-gate";
 import { LedgerEntrySchema, type DocumentRecord } from "@/domain/schemas";
+import { planBulk } from "@/services/review/bulk";
 import { buildCorrection, parseEdit } from "@/services/review/correction";
 import { parseProposal } from "@/services/review/proposal";
 import { z } from "zod";
@@ -25,7 +26,7 @@ const refresh = () => revalidatePath("/[locale]", "layout");
 export async function saveProposal(documentId: string, form: FormData): Promise<ActionResult> {
   const ctx = await context(documentId);
   if (!ctx) return { error: "failed" };
-  const proposal = parseProposal(Object.fromEntries(form));
+  const proposal = parseProposal(Object.fromEntries(form), { openEnded: ctx.document.open_ended });
   if (!proposal) return { error: "invalid" };
   const { supabase, user, document } = ctx;
 
@@ -93,6 +94,53 @@ export async function discardEntry(documentId: string, entryId: string): Promise
     .from("ledger_entries")
     .delete()
     .match({ id: entryId, document_id: ctx.document.id, status: "proposed" });
+  refresh();
+  return error ? { error: "failed" } : ok;
+}
+
+const DetectedLines = z.array(z.record(z.string().max(40), z.string().max(300))).max(200);
+
+/**
+ * T3.9: clic explícito en "Guardar y confirmar todas las líneas válidas". Cada línea pasa la misma validación
+ * que la revisión una a una; nace como propuesta y se confirma a continuación.
+ */
+export async function confirmAllLines(documentId: string, detected: unknown, form: FormData): Promise<ActionResult> {
+  const ctx = await context(documentId);
+  if (!ctx) return { error: "failed" };
+  const lines = DetectedLines.safeParse(detected);
+  if (!lines.success) return { error: "invalid" };
+  const { supabase, user, document } = ctx;
+
+  if (document.verification_status === "pending") {
+    const fields = Object.fromEntries(form);
+    delete fields.entry_type;
+    delete fields.quantity;
+    const proposal = parseProposal(fields, { openEnded: document.open_ended });
+    if (!proposal) return { error: "invalid" };
+    const { error } = await supabase.from("documents").update(proposal.metadata).eq("id", document.id);
+    if (error) return { error: "failed" };
+  }
+  try {
+    await ensureConfirmed(ctx);
+  } catch {
+    return { error: "failed" };
+  }
+
+  const existing = await supabase
+    .from("ledger_entries")
+    .select(Object.keys(LedgerEntrySchema.shape).join(","))
+    .match({ document_id: document.id, user_id: user.id });
+  const entries = z.array(LedgerEntrySchema).safeParse(existing.data);
+  if (existing.error || !entries.success) return { error: "failed" };
+  const plan = planBulk(lines.data, entries.data);
+
+  // una sola transacción: si otra pestaña cambió los apuntes entretanto, no se inserta ni confirma nada
+  const { error } = await supabase.rpc("consolidate_entries", {
+    p_document: document.id,
+    p_seen: entries.data.map((e) => e.id),
+    p_insert: plan.insert,
+    p_confirm: plan.confirm,
+  });
   refresh();
   return error ? { error: "failed" } : ok;
 }

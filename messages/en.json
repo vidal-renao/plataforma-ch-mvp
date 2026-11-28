@@ -62,7 +62,11 @@
       "self_declared": "Self-declared",
       "document_backed": "Document-backed",
       "officially_verified": "Officially verified (reviewer)",
-      "arbeitsvertrag": "Employment contract (Arbeitsvertrag)"
+      "arbeitsvertrag": "Employment contract (Arbeitsvertrag)",
+      "dreizehnter": "13th month salary (13. Monatslohn)",
+      "feiertag": "Public holiday pay (Feiertagsentschädigung)",
+      "ferien_rueckbehalt": "Retained holiday pay (not paid out)",
+      "zulage": "Pay supplement (Zulage)"
     },
     "prorated": "Prorated",
     "prorate_note": "Arithmetic estimate by calendar days, not a legal calculation.",
@@ -137,7 +141,8 @@
       "proof_lohnabrechnung": "File missing: Payslip",
       "arbeitsvertrag": "Employment contract (Arbeitsvertrag)",
       "proof_arbeitsvertrag": "Attachment missing: Employment contract (Arbeitsvertrag)",
-      "permit_profile_missing": "No permit on record"
+      "permit_profile_missing": "No permit on record",
+      "termination_notice": "Termination / end of assignment letter (Kündigung)"
     },
     "modalityTitle": "Assumed employment type per employer (decides which proofs are requested)",
     "modality": {
@@ -186,7 +191,11 @@
     },
     "mission": "Assignment reference",
     "prefilled": "Details read locally from the PDF (detected lines: {lines}). Check them before uploading.",
-    "proposed": "Proposals created: {count}. They do not count until you confirm them."
+    "proposed": "Proposals created: {count}. They do not count until you confirm them.",
+    "open_ended": "Open-ended contract (unbefristet)",
+    "address": "Employer address",
+    "scanned": "This PDF is a scan without a text layer: it cannot be read automatically. Please enter the values by hand.",
+    "termination_dates": "Termination letter: \"Period from\" = date of the letter, \"Period to\" = date the employment ends."
   },
   "review": {
     "title": "Review document",
@@ -213,7 +222,9 @@
       "settlement_date": "Settlement date",
       "quantity": "Quantity",
       "unit": "Unit",
-      "amount_chf": "Amount CHF"
+      "amount_chf": "Amount CHF",
+      "employer_address": "Employer address",
+      "mission_reference": "Assignment reference"
     },
     "errors": {
       "extract": "Could not suggest values.",
@@ -225,18 +236,29 @@
     "medical_blocked": "Medical certificates are never sent to external services. Enter the values yourself.",
     "detected": "Detected lines ({count})",
     "use_line": "Use",
-    "incomplete": "Incomplete"
+    "incomplete": "Incomplete",
+    "scanned": "This PDF is a scan without a text layer: it cannot be read automatically. Please enter the values by hand.",
+    "confirm_all": "Save and confirm all valid lines ({count})"
   },
   "dossier": {
     "as_of": "As of {date}",
     "chronology": "Chronology of confirmed entries",
     "chronology_note": "Accrual = actual period; settlement = payslip; recorded = entry in this system.",
-    "dates": "Accrual {from} – {to} · settlement {settlement} · recorded {recorded}",
     "corrects": "Correction of no. {number}",
     "excluded": "Not included: {count} unconfirmed proposals.",
     "references": "Official sources (Fedlex)",
     "letter_note": "Draft letter: check it, complete it and send it yourself.",
-    "replaced_characters": "Note: some characters could not be shown and were replaced by ?. Check names against the original."
+    "replaced_characters": "Note: some characters could not be shown and were replaced by ?. Check names against the original.",
+    "page": "Page {page} of {total}",
+    "applicant": "Applicant",
+    "total": "Total",
+    "columns": {
+      "accrual": "Accrual period",
+      "settlement": "Settlement",
+      "recorded": "Recorded",
+      "concept": "Item / evidence",
+      "quantity": "Quantity"
+    }
   },
   "links": {
     "title": "Matched contracts",
@@ -250,7 +272,8 @@
       "manual": "Manual",
       "upload": "Set at upload",
       "auto": "Automatic"
-    }
+    },
+    "notice_note": "A termination letter ends the contracts of the same employer that had already started. If there are several open-ended contracts of the same kind, link the one that was terminated."
   },
   "actions": {
     "confirm": "Confirm",
@@ -291,6 +314,12 @@
     "errors": {
       "invalid": "Check the fields.",
       "failed": "Could not save."
-    }
+    },
+    "applicant": "Applicant details (optional)",
+    "applicant_note": "Only used to fill in the draft letters.",
+    "applicant_name": "Full name",
+    "address_line": "Street address",
+    "postal_code": "Postal code",
+    "city": "City"
   }
 }

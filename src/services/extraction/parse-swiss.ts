@@ -3,6 +3,7 @@
  * ambiguo, se omite para que lo complete la persona. La confianza es una heurística, no una probabilidad.
  */
 import type { DocumentRecord, LedgerEntry } from "@/domain/schemas";
+import { isTableHeader, tableLines } from "./parse-payslip-table";
 import type { TextRow } from "./pdf-text";
 import type { ExtractedField, ExtractionResult } from "./types";
 
@@ -18,6 +19,8 @@ const field = (field_name: Name, value: string | number, row: TextRow, confidenc
 });
 
 const TITLES: [RegExp, DocType][] = [
+  // solo la fila que es el título: "Kündigungsfrist" o una frase que la mencione no cuentan
+  [/^kündigung(\s+(des|vom|ihres|einsatzvertrag|arbeitsvertrag|arbeitsverhältnis)\b.*)?$/i, "termination_notice"],
   [/rahmenvertrag/i, "rahmenvertrag"],
   [/einsatzvertrag/i, "einsatzvertrag"],
   [/arbeitgeberbescheinigung/i, "arbeitgeberbescheinigung"],
@@ -101,29 +104,110 @@ function periodFields(rows: readonly TextRow[], payslip: boolean): ExtractedFiel
     return date ? [field(name, date, found.row, 0.85)] : [];
   };
   return [
-    ...bound("period_start", "einsatzbeginn|vertragsbeginn|arbeitsbeginn|beginn|eintritt|eintrittsdatum"),
+    ...bound("period_start", "einsatzbeginn|einsatz ab|vertragsbeginn|arbeitsbeginn|beginn|eintritt|eintrittsdatum"),
     ...bound("period_end", "einsatzende|vertragsende|ende|befristet bis|austritt|austrittsdatum"),
   ];
 }
 
-function headerFields(rows: readonly TextRow[], payslip: boolean): ExtractedField[] {
-  const out: ExtractedField[] = [];
-  const target = labelled(rows, "einsatzbetrieb|einsatzfirma|kundenbetrieb|entleihbetrieb|entleiher");
-  const employer = labelled(rows, "arbeitgeber(?:in)?|personalverleiher|personalverleihfirma|personalverleih|verleihbetrieb|verleiher|firma");
-  if (employer) out.push(field("employer_name", employer.value, employer.row, 0.9));
-  else {
-    const company = /\b(AG|GmbH|SA|Sàrl|KLG)$/;
-    for (const row of rows.slice(0, 10)) {
-      const cell = row === target?.row ? undefined : row.cells.find((c) => company.test(c) && c.length <= 80);
-      if (cell) {
-        out.push(field("employer_name", cell, row, 0.5));
+const COMPANY = /\b(AG|GmbH|SA|Sàrl|KLG)$/;
+const POSTCODE = /(?:^|[\s,])(?:CH-)?[1-9]\d{3}\s+\p{L}/u;
+
+/** Empleador: etiqueta; si no, razón social en la cabecera; si no, en un pie de página con su dirección. */
+function employerIn(rows: readonly TextRow[], target: TextRow | undefined) {
+  const labelledOne = labelled(
+    rows,
+    "arbeitgeber(?:in)?|personalverleiher|personalverleihfirma|personalverleih|verleihbetrieb|verleiher|firma|zwischen",
+  );
+  if (labelledOne) return { ...labelledOne, confidence: 0.9 };
+  for (const row of rows.slice(0, 10)) {
+    const cell = row === target ? undefined : row.cells.find((c) => COMPANY.test(c) && c.length <= 80);
+    if (cell) return { value: cell, row, confidence: 0.5 };
+  }
+  const footer = [...rows].reverse().find((r) => r !== target && COMPANY.test(r.cells[0] ?? "") && r.cells.slice(1).some((c) => POSTCODE.test(c)));
+  return footer && { value: footer.cells[0]!, row: footer, confidence: 0.6 };
+}
+
+const withComma = (text: string) => text.replace(/(?<![,])\s+(?=(?:CH-)?[1-9]\d{3}\s+\p{L})/u, ", ");
+
+/** Dirección junto a la razón social (misma fila o las siguientes). La del destinatario nunca va detrás. */
+function addressOf(rows: readonly TextRow[], employer: string): { value: string; row: TextRow } | undefined {
+  for (const [i, row] of rows.entries()) {
+    const at = row.cells.indexOf(employer);
+    if (at < 0) continue;
+    const rest = row.cells.slice(at + 1);
+    if (rest.some((c) => POSTCODE.test(c))) return { value: rest.join(", ").slice(0, 300), row };
+    let street = "";
+    for (const next of rows.slice(i + 1, i + 3)) {
+      const text = next.cells[0] ?? "";
+      if (POSTCODE.test(text)) {
+        const complete = /\d.*[\s,](?:CH-)?[1-9]\d{3}\s/.test(text);
+        if (complete) return { value: withComma(text), row: next };
+        if (street) return { value: `${street}, ${text}`, row: next };
         break;
       }
+      if (!/^\p{L}.*\s\d+\s?[a-z]?$/iu.test(text)) break;
+      street = text;
     }
   }
-  if (target) out.push(field("target_company", target.value, target.row, 0.9));
-  return [...out, ...periodFields(rows, payslip)];
+  return undefined;
 }
+
+const ISSUED = /^\p{Lu}[\p{L}. -]{1,40}?,\s*(\d{1,2}\.\d{1,2}\.\d{4})$/u;
+
+/** Fecha de emisión en cabecera: "Ort, DD.MM.YYYY". */
+function issueDate(rows: readonly TextRow[]) {
+  for (const row of rows) {
+    for (const cell of row.cells) {
+      const found = ISSUED.exec(cell);
+      const date = found && dateIn(found[1]!);
+      if (date) return { date, row };
+    }
+  }
+  return undefined;
+}
+
+/** Kündigung: emisión y fecha efectiva; la fecha puede ir en la fila siguiente a "per". */
+function terminationFields(rows: readonly TextRow[]): ExtractedField[] {
+  const title = rows.findIndex((r) => /^kündigung/i.test(r.text));
+  const body = rows.slice(title + 1);
+  const at = body.findIndex((r) => /\b(per|auf den)\b/i.test(r.text));
+  const row = at < 0 ? undefined : body.slice(at, at + 3).find((r) => dateIn(r.text));
+  if (!row) return [];
+  const end = dateIn(row.text.slice(Math.max(0, row.text.search(/\b(per|auf den)\b/i))))!;
+  const issued = issueDate(rows);
+  return [
+    field("period_start", issued && issued.date <= end ? issued.date : end, issued?.row ?? row, 0.7),
+    field("period_end", end, row, 0.85),
+  ];
+}
+
+function headerFields(rows: readonly TextRow[], type: DocType): ExtractedField[] {
+  const out: ExtractedField[] = [];
+  const target = labelled(rows, "einsatzbetrieb|einsatzfirma|kundenbetrieb|entleihbetrieb|entleiher");
+  const employer = employerIn(rows, target?.row);
+  if (employer) {
+    out.push(field("employer_name", employer.value, employer.row, employer.confidence));
+    const address = addressOf(rows, employer.value);
+    if (address) out.push(field("employer_address", address.value, address.row, 0.6));
+  }
+  if (target) {
+    // "Empresa AG, Calle 1, 4000 Ciudad": solo la razón social
+    const name = target.value.split(",")[0]!.trim();
+    out.push(field("target_company", COMPANY.test(name) ? name : target.value, target.row, 0.9));
+  }
+  if (isContractType(type)) {
+    for (const row of rows.slice(0, 8)) {
+      const found = /(?:einsatz|arbeits)vertrag\s*(?:nr\.?\s*:?)?\s*(\d{4,10})\b/i.exec(row.text);
+      if (!found) continue;
+      out.push(field("mission_reference", found[1]!, row, 0.8));
+      break;
+    }
+  }
+  return [...out, ...(type === "termination_notice" ? terminationFields(rows) : periodFields(rows, type === "lohnabrechnung"))];
+}
+
+const isContractType = (type: DocType) =>
+  type === "rahmenvertrag" || type === "einsatzvertrag" || type === "arbeitsvertrag" || type === "unbefristet";
 
 const CONCEPTS: [RegExp, LedgerEntry["entry_type"]][] = [
   [/unfall[- ]?taggeld|uvg[- ]?taggeld|suva[- ]?taggeld/i, "unfall_taggeld"],
@@ -199,10 +283,37 @@ function amounts(text: string, type: LedgerEntry["entry_type"]) {
   return { quantity: total, unit: "chf", amount_chf: total };
 }
 
+/** Fecha de liquidación: la de pago impresa; si no consta, la de emisión, con menos confianza. */
+function settlementIn(rows: readonly TextRow[]) {
+  const payment = labelled(rows, "auszahlungsdatum|auszahlung|zahlungsdatum|valuta|zahltag|abrechnungsdatum");
+  const paid = payment && dateIn(payment.value);
+  if (paid) return { date: paid, row: payment.row, confidence: 0.85 };
+  const issued = issueDate(rows);
+  return issued && { ...issued, confidence: 0.6 };
+}
+
+function tableEntries(rows: readonly TextRow[], header: readonly ExtractedField[]) {
+  const value = (name: Name) => header.find((f) => f.field_name === name)?.value as string | undefined;
+  const settlement = settlementIn(rows);
+  return tableLines(rows, rangeIn).map((line) => {
+    const [from, to] = line.range ?? [value("period_start"), value("period_end")];
+    const confidence = line.range ? 0.9 : 0.5;
+    return {
+      fields: [
+        field("entry_type", line.type, line.row, 0.85),
+        ...(from && to ? [field("accrual_start", from, line.row, confidence), field("accrual_end", to, line.row, confidence)] : []),
+        ...(settlement ? [field("settlement_date", settlement.date, settlement.row, settlement.confidence)] : []),
+        field("quantity", line.quantity, line.row, 0.8),
+        field("unit", line.unit, line.row, 0.8),
+        field("amount_chf", line.amount, line.row, 0.75),
+      ],
+    };
+  });
+}
+
 function entryLines(rows: readonly TextRow[], header: readonly ExtractedField[]) {
   const value = (name: Name) => header.find((f) => f.field_name === name)?.value as string | undefined;
-  const payment = labelled(rows, "auszahlungsdatum|auszahlung|zahlungsdatum|valuta|zahltag|abrechnungsdatum");
-  const settlement = payment && dateIn(payment.value);
+  const settlement = settlementIn(rows);
 
   return rows.flatMap((row) => {
     const concept = conceptIn(row);
@@ -215,7 +326,7 @@ function entryLines(rows: readonly TextRow[], header: readonly ExtractedField[])
     const fields = [
       field("entry_type", type, row, 0.85),
       ...accrual,
-      ...(settlement ? [field("settlement_date", settlement, payment.row, 0.85)] : []),
+      ...(settlement ? [field("settlement_date", settlement.date, settlement.row, settlement.confidence)] : []),
       field("quantity", numbers.quantity, row, 0.8),
       field("unit", numbers.unit, row, 0.8),
       ...(numbers.amount_chf === null ? [] : [field("amount_chf", numbers.amount_chf, row, 0.7)]),
@@ -225,15 +336,32 @@ function entryLines(rows: readonly TextRow[], header: readonly ExtractedField[])
 }
 
 export function parseSwissDocument(input: readonly TextRow[], declared: DocType): ExtractionResult {
-  const rows = input.map((r) => ({ ...r, text: r.text.slice(0, MAX_ROW), cells: r.cells.map((c) => c.slice(0, MAX_ROW)) }));
-  const detected = detectType(rows);
-  const payslip = (detected ?? declared) === "lohnabrechnung";
-  const header = headerFields(rows, payslip);
-  const lines = payslip ? entryLines(rows, header).slice(0, 200) : [];
+  const rows = input.map((r) => ({
+    ...r,
+    text: r.text.slice(0, MAX_ROW),
+    // algunos pies de página separan las columnas con "|" dentro de un mismo texto
+    cells: r.cells.flatMap((c) => c.slice(0, MAX_ROW).split(" | ")),
+  }));
+  let detected = detectType(rows);
+  // un "contrato de trabajo" con Einsatzbetrieb es el contrato de misión de un Personalverleih
+  const mission = labelled(rows, "einsatzbetrieb|einsatzfirma");
+  if (mission && (detected === "arbeitsvertrag" || detected === "unbefristet")) detected = "einsatzvertrag";
+  const type = detected ?? declared;
+  const duration = labelled(rows, "(?:vorgesehene )?(?:einsatzdauer|vertragsdauer|dauer)");
+  const openEnded = isContractType(type) && (type === "unbefristet" || /unbefristet/i.test(duration?.value ?? ""));
+  const header = headerFields(rows, type).filter((f) => !(openEnded && f.field_name === "period_end"));
+  const lines =
+    type === "lohnabrechnung"
+      ? (rows.some(isTableHeader) ? tableEntries(rows, header) : entryLines(rows, header)).slice(0, 200)
+      : [];
+  // en una nómina, la fecha de liquidación se muestra aunque no haya líneas
+  const settlement = type === "lohnabrechnung" ? settlementIn(rows) : undefined;
+  const first = lines[0]?.fields ?? (settlement ? [field("settlement_date", settlement.date, settlement.row, settlement.confidence)] : []);
   return {
     ...(detected ? { doc_type: detected } : {}),
+    ...(openEnded ? { open_ended: true } : {}),
     // la primera línea rellena el formulario de revisión
-    fields: [...header, ...(lines[0]?.fields ?? [])],
+    fields: [...header, ...first],
     lines,
   };
 }

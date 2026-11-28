@@ -3,9 +3,9 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { createCorrection, editEntry } from "@/app/[locale]/documents/[id]/actions";
-import type { LedgerEntry } from "@/domain/schemas";
+import { LedgerEntrySchema, type LedgerEntry } from "@/domain/schemas";
 
-const TYPES = ["normalstunden", "krankentaggeld", "unfall_taggeld", "ferien", "lohn_basis"] as const;
+const TYPES = LedgerEntrySchema.shape.entry_type.options;
 const UNITS = ["hours", "days", "chf"] as const;
 const DATES = ["accrual_start", "accrual_end", "settlement_date"] as const;
 

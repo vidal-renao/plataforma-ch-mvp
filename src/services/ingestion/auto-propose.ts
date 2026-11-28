@@ -11,8 +11,8 @@ export function proposalsFrom(result: ExtractionResult): ProposedEntry[] {
   for (const line of result.lines ?? []) {
     const entry = parseEntry(Object.fromEntries(line.fields.map((f) => [f.field_name, f.value === null ? "" : String(f.value)])));
     if (!entry) continue;
-    const { entry_type, accrual_start, accrual_end, quantity, unit } = entry;
-    unique.set([entry_type, accrual_start, accrual_end, quantity, unit].join("|"), entry);
+    const { entry_type, accrual_start, accrual_end, quantity, unit, amount_chf } = entry;
+    unique.set([entry_type, accrual_start, accrual_end, quantity, unit, amount_chf].join("|"), entry);
   }
   return [...unique.values()];
 }

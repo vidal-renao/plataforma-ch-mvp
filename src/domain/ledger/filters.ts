@@ -55,11 +55,13 @@ export function filterHistory(
       const contracts = !source ? [] : source.contract_type ? [source] : matchContracts(source, data.documents, data.links);
       const contractTypes = [...new Set(contracts.flatMap((c) => (c.contract_type ? [c.contract_type] : [])))];
       const contractType = contractTypes[0] ?? null;
+      const targets = [...new Set(contracts.flatMap((c) => (c.target_company ? [c.target_company] : [])))];
       return {
         ...e,
         settled_outside_period: filters.from || filters.to ? e.settled_outside_period : false,
         employer_name: source?.employer_name ?? "",
-        target_company: source?.target_company ?? null,
+        // heredada del contrato cruzado solo si es la única; la evidencia no se modifica
+        target_company: source?.target_company ?? (targets.length === 1 ? targets[0]! : null),
         contract_type: contractType,
         contract_types: contractTypes,
         modality: contractType === null ? null : contractType === "unbefristet" ? "indefinite" : "temporal",

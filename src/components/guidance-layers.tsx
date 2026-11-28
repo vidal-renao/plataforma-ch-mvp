@@ -26,7 +26,7 @@ export function GuidanceLayers({ guidance, eventDate }: { guidance: Guidance; ev
         <ul>
           {guidance.verified_facts.map((f) => (
             <li key={f.document_id}>
-              {t(`items.${f.doc_type}`)} · {f.employer_name} · {f.period_start} – {f.period_end}
+              {t(`items.${f.doc_type}`)} · {f.employer_name} · {f.period_start} – {f.period_end ?? "∞"}
             </li>
           ))}
         </ul>

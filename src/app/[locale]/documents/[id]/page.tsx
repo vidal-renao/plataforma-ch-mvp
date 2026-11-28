@@ -21,7 +21,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ locale:
   const items = await getTranslations("guidance.items");
   const option = (d: (typeof documents)[number]) => ({
     id: d.id,
-    label: `${items(d.doc_type)} · ${d.employer_name} · ${d.period_start} – ${d.period_end}`,
+    label: `${items(d.doc_type)} · ${d.employer_name} · ${d.period_start} – ${d.period_end ?? "∞"}`,
   });
   const matched = isContract(document)
     ? []
@@ -33,14 +33,22 @@ export default async function ReviewPage({ params }: { params: Promise<{ locale:
             ? ("upload" as const)
             : ("auto" as const),
       }));
+  const notice = document.doc_type === "termination_notice";
   const available = documents
-    .filter((d) => d.id !== id && isContract(d) && d.verification_status !== "rejected" && !matched.some((m) => m.id === d.id))
+    .filter(
+      (d) =>
+        d.id !== id &&
+        isContract(d) &&
+        d.verification_status !== "rejected" &&
+        // en una Kündigung también se puede fijar un contrato que ya cruza solo
+        !matched.some((m) => m.id === d.id && !(notice && m.origin === "auto")),
+    )
     .map(option);
 
   return (
     <>
       <ReviewScreen autoExtract={localParsing() && document.source_type === "pdf"} externalExtraction={external && !medical} extractionBlocked={medical} key={document.id} document={document} entries={entries.filter((e) => e.document_id === id)} />
-      {!isContract(document) && <ContractLinks documentId={id} matched={matched} available={available} />}
+      {!isContract(document) && <ContractLinks documentId={id} matched={matched} available={available} notice={notice} />}
     </>
   );
 }

@@ -62,7 +62,11 @@
       "self_declared": "Autodeclarado",
       "document_backed": "Respaldado por documento",
       "officially_verified": "Verificado oficialmente (revisor)",
-      "arbeitsvertrag": "Contrato de trabajo (Arbeitsvertrag)"
+      "arbeitsvertrag": "Contrato de trabajo (Arbeitsvertrag)",
+      "dreizehnter": "13.ª paga (13. Monatslohn)",
+      "feiertag": "Compensación por festivos (Feiertagsentschädigung)",
+      "ferien_rueckbehalt": "Vacaciones retenidas (no pagadas)",
+      "zulage": "Suplemento salarial (Zulage)"
     },
     "prorated": "Prorrateado",
     "prorate_note": "Estimación aritmética por días naturales, no es un cálculo jurídico.",
@@ -137,7 +141,8 @@
       "proof_lohnabrechnung": "Falta adjuntar: Nómina",
       "arbeitsvertrag": "Contrato de trabajo (Arbeitsvertrag)",
       "proof_arbeitsvertrag": "Falta adjuntar: Contrato de trabajo (Arbeitsvertrag)",
-      "permit_profile_missing": "Sin permiso de residencia registrado"
+      "permit_profile_missing": "Sin permiso de residencia registrado",
+      "termination_notice": "Carta de despido / Fin de misión (Kündigung)"
     },
     "modalityTitle": "Modalidad asumida por empleador (determina las pruebas exigidas)",
     "modality": {
@@ -186,7 +191,11 @@
     },
     "mission": "Referencia de misión",
     "prefilled": "Datos leídos del PDF en local (líneas detectadas: {lines}). Compruébelos antes de subir.",
-    "proposed": "Propuestas creadas: {count}. No suman hasta que las confirme."
+    "proposed": "Propuestas creadas: {count}. No suman hasta que las confirme.",
+    "open_ended": "Contrato indefinido (unbefristet)",
+    "address": "Dirección del empleador",
+    "scanned": "Este PDF está escaneado y no tiene capa de texto: no se puede leer automáticamente. Introduce los valores a mano.",
+    "termination_dates": "Carta de despido: «Periodo desde» = fecha de la carta; «Periodo hasta» = fecha efectiva en que termina la relación."
   },
   "review": {
     "title": "Revisar documento",
@@ -213,7 +222,9 @@
       "settlement_date": "Fecha de nómina",
       "quantity": "Cantidad",
       "unit": "Unidad",
-      "amount_chf": "Importe CHF"
+      "amount_chf": "Importe CHF",
+      "employer_address": "Dirección del empleador",
+      "mission_reference": "Referencia de misión"
     },
     "errors": {
       "extract": "No se pudo proponer.",
@@ -225,18 +236,29 @@
     "medical_blocked": "Los certificados médicos nunca se envían a servicios externos. Introduce los valores a mano.",
     "detected": "Líneas detectadas ({count})",
     "use_line": "Usar",
-    "incomplete": "Incompleta"
+    "incomplete": "Incompleta",
+    "scanned": "Este PDF está escaneado y no tiene capa de texto: no se puede leer automáticamente. Introduce los valores a mano.",
+    "confirm_all": "Guardar y confirmar todas las líneas válidas ({count})"
   },
   "dossier": {
     "as_of": "Situación a {date}",
     "chronology": "Cronología de apuntes confirmados",
     "chronology_note": "Devengo = periodo real; liquidación = nómina; registrado = alta en este sistema.",
-    "dates": "Devengo {from} – {to} · liquidación {settlement} · registrado {recorded}",
     "corrects": "Corrección del n.º {number}",
     "excluded": "No incluidas: {count} propuestas sin confirmar.",
     "references": "Fuentes oficiales (Fedlex)",
     "letter_note": "Borrador de carta en alemán: revísalo, complétalo y envíalo tú.",
-    "replaced_characters": "Nota: algunos caracteres no pudieron representarse y se sustituyeron por ?. Comprueba los nombres con el original."
+    "replaced_characters": "Nota: algunos caracteres no pudieron representarse y se sustituyeron por ?. Comprueba los nombres con el original.",
+    "page": "Página {page} de {total}",
+    "applicant": "Solicitante",
+    "total": "Total",
+    "columns": {
+      "accrual": "Periodo de devengo",
+      "settlement": "Liquidación",
+      "recorded": "Registrado",
+      "concept": "Concepto / evidencia",
+      "quantity": "Cantidad"
+    }
   },
   "links": {
     "title": "Contratos cruzados",
@@ -250,7 +272,8 @@
       "manual": "Manual",
       "upload": "Indicado al subir",
       "auto": "Automático"
-    }
+    },
+    "notice_note": "La carta de despido cierra los contratos ya empezados del mismo empleador. Si hay varios indefinidos del mismo tipo, vincule el que termina."
   },
   "actions": {
     "confirm": "Confirmar",
@@ -291,6 +314,12 @@
     "errors": {
       "invalid": "Revise los campos.",
       "failed": "No se pudo guardar."
-    }
+    },
+    "applicant": "Datos del solicitante (opcional)",
+    "applicant_note": "Solo se usan para rellenar los borradores de carta.",
+    "applicant_name": "Nombre completo",
+    "address_line": "Dirección",
+    "postal_code": "Código postal",
+    "city": "Ciudad"
   }
 }

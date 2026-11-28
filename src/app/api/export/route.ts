@@ -15,7 +15,8 @@ export async function POST(request: Request) {
   const body = Body.safeParse(await request.json().catch(() => null));
   if (!body.success) return fail(400, "disclaimer_required");
   const data = await loadDataset(session.supabase, session.user.id);
-  const model = buildDossierModel({ accepted: body.data.accepted, data, onDate: eventDate(data) });
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Zurich" }).format(new Date());
+  const model = buildDossierModel({ accepted: body.data.accepted, data, onDate: eventDate(data), today });
   const messages = (await import(`../../../../messages/${body.data.locale}.json`)).default;
   const pdf = await renderDossierPdf(model, messages);
   return new Response(Buffer.from(pdf), {

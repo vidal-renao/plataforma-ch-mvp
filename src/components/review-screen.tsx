@@ -3,14 +3,16 @@
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import {
+  confirmAllLines,
   confirmDocumentAction,
   confirmEntry,
   discardEntry,
   saveProposal,
   type ActionResult,
 } from "@/app/[locale]/documents/[id]/actions";
-import type { DocumentRecord, LedgerEntry } from "@/domain/schemas";
+import { LedgerEntrySchema, type DocumentRecord, type LedgerEntry } from "@/domain/schemas";
 import { CONSENT_TEXT_VERSION } from "@/services/extraction/consent";
+import { planBulk } from "@/services/review/bulk";
 import { FIELD_NAMES, type ExtractedField, type ExtractionResult } from "@/services/extraction/types";
 import { DocumentViewer } from "./document-viewer";
 import { StatusBadge } from "./status-badge";
@@ -18,10 +20,17 @@ import { useHydrated } from "./use-hydrated";
 
 const DATES = new Set(["period_start", "period_end", "accrual_start", "accrual_end", "settlement_date"]);
 const OPTIONS: Record<string, string[]> = {
-  entry_type: ["normalstunden", "krankentaggeld", "unfall_taggeld", "ferien", "lohn_basis"],
+  entry_type: LedgerEntrySchema.shape.entry_type.options,
   unit: ["hours", "days", "chf"],
 };
-const METADATA = new Set(["employer_name", "target_company", "period_start", "period_end"]);
+const METADATA = new Set([
+  "employer_name",
+  "target_company",
+  "employer_address",
+  "mission_reference",
+  "period_start",
+  "period_end",
+]);
 
 export function ReviewScreen({
   document,
@@ -45,11 +54,14 @@ export function ReviewScreen({
   const [form, setForm] = useState<Record<string, string>>({
     employer_name: document.employer_name,
     target_company: document.target_company ?? "",
+    employer_address: document.employer_address ?? "",
+    mission_reference: document.mission_reference ?? "",
     period_start: document.period_start,
-    period_end: document.period_end,
+    period_end: document.period_end ?? "",
   });
   const [active, setActive] = useState<ExtractedField | null>(null);
   const [extractError, setExtractError] = useState(false);
+  const [scanned, setScanned] = useState(false);
   const [actionError, setActionError] = useState<ActionResult["error"]>("");
   const [busy, startTransition] = useTransition();
   const ready = useHydrated();
@@ -66,6 +78,7 @@ export function ReviewScreen({
     setConsent(false);
     if (!res.ok) return setExtractError(true);
     const result = (await res.json()) as ExtractionResult;
+    setScanned(result.warning === "no_text_layer");
     setLines((result.lines ?? []).map((line) => line.fields));
     apply(result.fields);
   }
@@ -92,6 +105,16 @@ export function ReviewScreen({
   }, [autoExtract]);
 
   const run = (action: () => Promise<ActionResult>) => startTransition(async () => setActionError((await action()).error));
+
+  const detected = lines.map((line) => Object.fromEntries(line.map((f) => [f.field_name, f.value === null ? "" : String(f.value)])));
+  const plan = planBulk(detected, entries);
+  const pendingCount = plan.insert.length + plan.confirm.length;
+  const formRef = useRef<HTMLFormElement>(null);
+  const confirmAll = () => {
+    const data = new FormData(formRef.current!);
+    setActionError("");
+    run(() => confirmAllLines(document.id, detected, data));
+  };
 
   // sin `action` en el formulario: React 19 lo reiniciaría y vaciaría los desplegables
   function save(event: FormEvent<HTMLFormElement>) {
@@ -126,6 +149,7 @@ export function ReviewScreen({
           </button>
           <p className="hint">{t(extractionBlocked ? "medical_blocked" : "proposal_notice")}</p>
           {extractError && <p role="alert" className="text-red-700">{t("errors.extract")}</p>}
+          {scanned && <p role="alert" data-testid="scanned-warning" className="badge-warn mt-2 rounded-md border p-2 text-sm">{t("scanned")}</p>}
 
           {lines.length > 0 && (
             <div className="mt-2">
@@ -150,7 +174,13 @@ export function ReviewScreen({
             </div>
           )}
 
-          <form method="post" onSubmit={save} className="mt-3 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
+          {pendingCount > 0 && (
+            <button type="button" data-testid="confirm-all" disabled={busy || !ready} onClick={confirmAll} className="btn-primary mt-3">
+              {t("confirm_all", { count: pendingCount })}
+            </button>
+          )}
+
+          <form ref={formRef} method="post" onSubmit={save} className="mt-3 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
             {FIELD_NAMES.map((name) => {
               const found = fields.find((f) => f.field_name === name) ?? null;
               const props = {
@@ -189,7 +219,7 @@ export function ReviewScreen({
           </form>
           {actionError && <p role="alert" className="mt-2 text-red-700">{t(`errors.${actionError}`)}</p>}
           {(document.verification_status === "pending" || document.verification_status === "self_declared") && (
-            <button type="button" data-testid="confirm-document" disabled={busy} onClick={() => run(() => confirmDocumentAction(document.id))} className="btn mt-3">
+            <button type="button" data-testid="confirm-document" disabled={busy || !ready} onClick={() => run(() => confirmDocumentAction(document.id))} className="btn mt-3">
               {t("confirm_document")}
             </button>
           )}
@@ -200,10 +230,10 @@ export function ReviewScreen({
                 {values(e.entry_type)} · {e.accrual_start} – {e.accrual_end} · {e.quantity} {values(e.unit)} <StatusBadge status={e.status} label={values(e.status)} />
                 {e.status === "proposed" && (
                   <span className="ml-2 inline-flex gap-3">
-                    <button type="button" data-testid="confirm-entry" disabled={busy} className="btn-small" onClick={() => run(() => confirmEntry(document.id, e.id))}>
+                    <button type="button" data-testid="confirm-entry" disabled={busy || !ready} className="btn-small" onClick={() => run(() => confirmEntry(document.id, e.id))}>
                       {t("confirm_entry")}
                     </button>
-                    <button type="button" disabled={busy} className="btn-small" onClick={() => run(() => discardEntry(document.id, e.id))}>
+                    <button type="button" disabled={busy || !ready} className="btn-small" onClick={() => run(() => discardEntry(document.id, e.id))}>
                       {t("discard")}
                     </button>
                   </span>

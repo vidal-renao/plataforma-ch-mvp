@@ -1,5 +1,20 @@
 # Changelog
 
+## Fase 3.1 — Correcciones de la auditoría (2026-11-28)
+- EARS-LEG-002: la Kündigung, los vínculos y los contratos registrados después solo pueden acortar una vigencia; un Einsatzvertrag indefinido termina al empezar la siguiente misión y no cubre otra empresa de destino.
+- EARS-SEC-002: el reviewer no recibe los datos del solicitante; topes de longitud y no vacío en la base; confirmación masiva atómica (`consolidate_entries`); migración `20261128010000_gate0_audit.sql`.
+- EARS-SEC-001: el PDF ya no se bloquea con textos enormes y descarta caracteres invisibles y bidi.
+- Fixtures reescritas con datos claramente ficticios; botones de escritura inactivos hasta la hidratación.
+
+## Fase 3.1 — Mejoras del Gate 0 (2026-11-28, sin publicar)
+- EARS-DOC-001 / LEG-002: contratos indefinidos (`unbefristet`, `Periodo hasta` opcional) y nuevo documento `termination_notice` (Kündigung) que cierra la vigencia del contrato vinculado, calculada al leer.
+- EARS-DOC-002 / LEG-001: parser de nóminas de agencias de trabajo temporal (GAV Personalverleih), contratos y Kündigung; conceptos nuevos `dreizehnter`, `feiertag`, `ferien_rueckbehalt` y `zulage` (nunca horas); empleador y dirección desde cabecera o pie; aviso de PDF escaneado.
+- EARS-DOC-001: empresa de destino y referencia de misión heredadas del contrato confirmado del mismo empleador.
+- EARS-DOC-002: "Guardar y confirmar todas las líneas válidas"; sin selector manual cuando ya hay cruce automático.
+- EARS-LEG-002: un contrato de trabajo de la propia misión ya no marca modalidad mixta.
+- EARS-SEC-001: expediente PDF rediseñado (tablas y totales por empleador, "Seite X von Y", sin títulos huérfanos) y cartas rellenadas con datos opcionales del solicitante y dirección del empleador.
+- EARS-SEC-002: migración `20261128000000_gate0_fixes.sql`; la supresión vacía también la dirección del empleador.
+
 ## Fase 3 (2026-11-27, sin publicar)
 - EARS-LEG-002 / FLT-001: cruce automático de contratos con nóminas y vínculo manual (`document_links`, con RLS y supresión).
 - EARS-DOC-001/002: parser PDF local y gratuito (`local-parser`, predeterminado); pre-rellena la subida y propone todas las líneas.

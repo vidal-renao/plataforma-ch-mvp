@@ -5,6 +5,8 @@ import { DocumentSchema, type DocumentRecord } from "@/domain/schemas";
 export const FIELD_NAMES = [
   "employer_name",
   "target_company",
+  "employer_address",
+  "mission_reference",
   "period_start",
   "period_end",
   "entry_type",
@@ -36,6 +38,10 @@ export const ExtractionResultSchema = z.strictObject({
   /** Una entrada por cada línea detectada (puede estar incompleta). */
   lines: z.array(z.strictObject({ fields: z.array(ExtractedFieldSchema).max(FIELD_NAMES.length) })).max(200).optional(),
   doc_type: DocumentSchema.shape.doc_type.optional(),
+  /** El contrato leído se declara indefinido: sugerencia para la casilla. */
+  open_ended: z.boolean().optional(),
+  /** PDF escaneado: sin capa de texto no hay nada que leer (no hay OCR). */
+  warning: z.literal("no_text_layer").optional(),
 });
 
 export type ExtractedField = z.infer<typeof ExtractedFieldSchema>;

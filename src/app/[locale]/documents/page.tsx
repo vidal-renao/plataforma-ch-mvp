@@ -13,12 +13,16 @@ export default async function DocumentsPage({ params }: { params: Promise<{ loca
   const items = await getTranslations("guidance.items");
   const values = await getTranslations("history.values");
   const label = (d: (typeof documents)[number]) =>
-    `${items(d.doc_type)} · ${d.employer_name} · ${d.period_start} – ${d.period_end}`;
+    `${items(d.doc_type)} · ${d.employer_name} · ${d.period_start} – ${d.period_end ?? "∞"}`;
 
   return (
     <section>
       <h1>{t("title")}</h1>
-      <UploadForm contracts={documents.filter((d) => d.contract_type).map((d) => ({ id: d.id, label: label(d) }))} />
+      <UploadForm
+        contracts={documents
+          .filter((d) => d.contract_type)
+          .map((d) => ({ id: d.id, label: label(d), target_company: d.target_company, mission_reference: d.mission_reference ?? null }))}
+      />
       <ul className="card mt-4 divide-y divide-slate-200 text-sm empty:hidden">
         {documents.map((d) => (
           <li key={d.id} data-testid="document-row" data-status={d.verification_status} className="flex flex-wrap items-center justify-between gap-2 py-2">

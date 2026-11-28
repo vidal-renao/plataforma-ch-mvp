@@ -16,16 +16,21 @@ export function ContractLinks({
   documentId,
   matched,
   available,
+  notice = false,
 }: {
   documentId: string;
   matched: MatchedContract[];
   available: ContractOption[];
+  /** Carta de despido: el vínculo dice qué contrato cierra, aunque ya esté cruzado solo. */
+  notice?: boolean;
 }) {
   const t = useTranslations("links");
   const [selected, setSelected] = useState("");
   const [failed, setFailed] = useState(false);
   const [busy, startTransition] = useTransition();
   const ready = useHydrated();
+  // con cruce automático el selector manual sobra
+  const automatic = !notice && matched.some((c) => c.origin === "auto");
   const run = (action: () => Promise<{ error: string }>) =>
     startTransition(async () => {
       setFailed(!!(await action()).error);
@@ -35,14 +40,14 @@ export function ContractLinks({
   return (
     <section className="card mt-4" aria-labelledby="links-title">
       <h2 id="links-title" className="font-semibold">{t("title")}</h2>
-      <p className="hint">{t("note")}</p>
+      <p className="hint">{t(notice ? "notice_note" : "note")}</p>
       <ul className="mt-2 divide-y divide-slate-200 text-sm">
         {matched.map((c) => (
           <li key={c.id} data-testid="linked-contract" data-origin={c.origin} className="flex flex-wrap items-center gap-2 py-2">
             <span>{c.label}</span>
             <span className="badge badge-neutral">{t(`origin.${c.origin}`)}</span>
             {c.origin === "manual" && (
-              <button type="button" className="btn-link" disabled={busy} onClick={() => run(() => unlinkContract(documentId, c.id))}>
+              <button type="button" className="btn-link" disabled={busy || !ready} onClick={() => run(() => unlinkContract(documentId, c.id))}>
                 {t("unlink")}
               </button>
             )}
@@ -50,7 +55,7 @@ export function ContractLinks({
         ))}
       </ul>
       {matched.length === 0 && <p className="mt-2 text-sm">{t("none")}</p>}
-      {available.length > 0 && (
+      {!automatic && available.length > 0 && (
         <div className="mt-2 flex flex-wrap items-end gap-2 text-sm">
           <label className="min-w-0 flex-1">
             {t("select")}

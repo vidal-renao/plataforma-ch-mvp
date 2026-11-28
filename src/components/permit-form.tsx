@@ -50,6 +50,26 @@ export function PermitForm({ permit }: { permit: PermitProfile | null }) {
           {t("restriction")}
           <input name="employer_restriction" maxLength={300} defaultValue={permit?.employer_restriction ?? ""} className="control" />
         </label>
+        <fieldset className="grid gap-3 sm:col-span-2 sm:grid-cols-2">
+          <legend className="font-semibold">{t("applicant")}</legend>
+          <p className="hint sm:col-span-2">{t("applicant_note")}</p>
+          <label>
+            {t("applicant_name")}
+            <input name="applicant_name" maxLength={200} autoComplete="name" defaultValue={permit?.applicant_name ?? ""} className="control" />
+          </label>
+          <label>
+            {t("address_line")}
+            <input name="address_line" maxLength={200} autoComplete="street-address" defaultValue={permit?.address_line ?? ""} className="control" />
+          </label>
+          <label>
+            {t("postal_code")}
+            <input name="postal_code" maxLength={20} autoComplete="postal-code" defaultValue={permit?.postal_code ?? ""} className="control" />
+          </label>
+          <label>
+            {t("city")}
+            <input name="city" maxLength={100} autoComplete="address-level2" defaultValue={permit?.city ?? ""} className="control" />
+          </label>
+        </fieldset>
         <p className="hint sm:col-span-2">
           {t("verification", { state: t(permit?.back_side_verified ? "verified" : "unverified") })}
         </p>

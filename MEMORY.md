@@ -2,11 +2,11 @@
 
 - **Proyecto:** Plataforma de Orientación Administrativa CH (MVP v1.0 - Basel-Stadt)
 - **Propietario:** VIDAL ECOSYSTEM
-- **Estado Global:** Fase 1 (T1–T10) implementada y verificada en local (2026-11-27). Fusionado en `main` y subido a GitHub (repo privado), sin despliegue, sin proyecto Supabase remoto. Fase 2 (T2.1–T2.10) implementada, verificada en local y fusionada en `main` (2026-11-27), sin despliegue. Fase 3 (T3.1–T3.6) implementada y verificada en local en `main` (2026-11-27), respaldada en GitHub, sin despliegue (despliegue bloqueado hasta Gate 1).
+- **Estado Global:** Fase 1 (T1–T10) implementada y verificada en local (2026-11-27). Fusionado en `main` y subido a GitHub (repo privado), sin despliegue, sin proyecto Supabase remoto. Fase 2 (T2.1–T2.10) implementada, verificada en local y fusionada en `main` (2026-11-27), sin despliegue. Fase 3 (T3.1–T3.6) implementada y verificada en local en `main` (2026-11-27), respaldada en GitHub, sin despliegue (despliegue bloqueado hasta Gate 1). Fase 3.1 (T3.7–T3.10) en `main` en local (2026-11-28), sin subir.
 - **Region Cloud Objetivo:** UE Frankfurt (`eu-central-1`) - Cumplimiento nDSG / RGPD
 
 ## Gates de Aprobación
-- [ ] **Gate 0:** Validación de expediente personal RAV 2025-2026 y lagunas documentales.
+- [x] **Gate 0:** Validación de expediente personal RAV 2025-2026 y lagunas documentales (completado 2026-11-28).
 - [ ] **Gate 1:** Aprobación expresa de alcance MVP v1.0, UI y matriz EARS antes de despliegue.
 
 ## Progreso Fase 1 (`docs/tasks/phase-1.md`)
@@ -47,14 +47,17 @@ Fase 3: 274 unitarios, 196 pgTAP, 20 de API/RLS local, 31 E2E (26 principales, 2
 - Decisiones y límites: `docs/plan/decisions-phase-3.md`. Verificación: `docs/evidence/phase3-final-verification.txt`.
 
 ## Antes de Gate 1 (añadido en Fase 3)
-- [ ] Probar el parser local con documentos reales anonimizados.
+- [x] Probar el parser local con documentos reales (Gate 0, 2026-11-28).
 - [ ] (1) Aislar el parser PDF en un `worker_thread` con límites de tiempo y memoria, y aplicar rate limiting.
 - [ ] (2) Decidir si el vínculo manual de contrato debe contar como prueba ALV, tras validar con los documentos reales del Gate 0 (hoy no cuenta).
 
 ## Gate 0 y Mejoras Fase 3.1 (docs/tasks/phase-3-gate0-fixes.md)
 - [x] Gate 0 ejecutado en local con contratos, nóminas y Kündigung reales (Carejob AG y Servo Personal & Treuhand GmbH).
-- [ ] T3.7 a T3.10 pendientes de ejecución (mejoras reales detectadas en Gate 0: contratos indefinidos, Kündigung, parser GAV/Carejob/Servo, confirmación masiva y rediseño editorial del PDF).
-
-## Gate 0 y Mejoras Fase 3.1 (docs/tasks/phase-3-gate0-fixes.md)
-- [x] Gate 0 ejecutado en local con contratos, nóminas y Kündigung reales (Carejob AG y Servo Personal & Treuhand GmbH).
-- [ ] T3.7 a T3.10 pendientes de ejecución (mejoras reales detectadas en Gate 0: contratos indefinidos, Kündigung, parser GAV/Carejob/Servo, confirmación masiva y rediseño editorial del PDF).
+- [x] T3.7–T3.10 implementadas con TDD en `main` (2026-11-28), solo local, sin despliegue. **Gate 0 completado.**
+- [x] Parser contrastado en local con los PDF reales (solo lectura; las fixtures del repo son inventadas). Varios PDF son escaneados sin capa de texto y se introducen a mano.
+- [x] Auditoría independiente (subagente Opus) del commit de la fase (2026-11-28): 2 hallazgos altos (cierre por Kündigung, bloqueo del PDF) y 3 medios (reviewer, fixtures, misión posterior) corregidos con test previo. **Correcciones no reauditadas.**
+- [ ] Hallazgos bajos abiertos: una carta `pending` no cierra (B2); un contrato directo indefinido anterior a una misión se ignora (B3); la herencia desde el contrato elegido no filtra por estado y la carta puede usar direcciones de documentos pendientes (B6); complejidad cuadrática del motor (B10); mover el render PDF a un worker.
+- [ ] React #418 en el Historial (anterior a la fase, sin causa identificada; no se reprodujo con mensaje legible en `next dev`).
+- Verificación final (`npm run verify`, salida 0, tras las correcciones de la auditoría): 324 unitarios, 222 pgTAP, 20 API/RLS, 32 E2E (26 + 2 + 4), typecheck y lint sin errores.
+- [ ] E2E intermitentes (varias ejecuciones previas fallaron): React #418 en `row-actions.spec.ts` (también en `5ac90ff`: 2 de 40); cierre de proceso en Windows (códigos 127 / 3221226505); `review.spec.ts` una vez (30/30 al repetir; se añadió la espera de hidratación a "Confirmar apunte"). Causas sin investigar.
+- Decisiones y límites: `docs/plan/decisions-phase-3.md`. Verificación: `docs/evidence/phase3.1-final-verification.txt`.

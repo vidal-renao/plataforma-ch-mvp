@@ -62,7 +62,11 @@
       "self_declared": "Selbst deklariert",
       "document_backed": "Mit Dokument belegt",
       "officially_verified": "Amtlich verifiziert (Prüfstelle)",
-      "arbeitsvertrag": "Arbeitsvertrag"
+      "arbeitsvertrag": "Arbeitsvertrag",
+      "dreizehnter": "13. Monatslohn",
+      "feiertag": "Feiertagsentschädigung",
+      "ferien_rueckbehalt": "Zurückbehaltenes Ferienguthaben",
+      "zulage": "Lohnzulage"
     },
     "prorated": "Anteilig",
     "prorate_note": "Rechnerische Schätzung nach Kalendertagen, keine rechtliche Berechnung.",
@@ -137,7 +141,8 @@
       "proof_lohnabrechnung": "Datei fehlt: Lohnabrechnung",
       "arbeitsvertrag": "Arbeitsvertrag",
       "proof_arbeitsvertrag": "Anhang fehlt: Arbeitsvertrag",
-      "permit_profile_missing": "Kein Ausweis erfasst"
+      "permit_profile_missing": "Kein Ausweis erfasst",
+      "termination_notice": "Kündigungsschreiben / Ende des Einsatzes (Kündigung)"
     },
     "modalityTitle": "Angenommene Beschäftigungsart je Arbeitgeber (bestimmt die verlangten Nachweise)",
     "modality": {
@@ -186,7 +191,11 @@
     },
     "mission": "Einsatzreferenz",
     "prefilled": "Angaben lokal aus dem PDF gelesen (erkannte Zeilen: {lines}). Bitte vor dem Hochladen prüfen.",
-    "proposed": "Erstellte Vorschläge: {count}. Sie zählen erst nach Ihrer Bestätigung."
+    "proposed": "Erstellte Vorschläge: {count}. Sie zählen erst nach Ihrer Bestätigung.",
+    "open_ended": "Unbefristeter Vertrag",
+    "address": "Adresse des Arbeitgebers",
+    "scanned": "Dieses PDF ist gescannt und hat keine Textebene: Es kann nicht automatisch gelesen werden. Bitte Werte von Hand erfassen.",
+    "termination_dates": "Kündigung: «Zeitraum von» = Datum des Schreibens, «Zeitraum bis» = Datum, an dem das Arbeitsverhältnis endet."
   },
   "review": {
     "title": "Dokument prüfen",
@@ -213,7 +222,9 @@
       "settlement_date": "Abrechnungsdatum",
       "quantity": "Menge",
       "unit": "Einheit",
-      "amount_chf": "Betrag CHF"
+      "amount_chf": "Betrag CHF",
+      "employer_address": "Adresse des Arbeitgebers",
+      "mission_reference": "Einsatzreferenz"
     },
     "errors": {
       "extract": "Vorschlag nicht möglich.",
@@ -225,18 +236,29 @@
     "medical_blocked": "Arztzeugnisse werden nie an externe Dienste gesendet. Bitte die Werte selbst erfassen.",
     "detected": "Erkannte Zeilen ({count})",
     "use_line": "Übernehmen",
-    "incomplete": "Unvollständig"
+    "incomplete": "Unvollständig",
+    "scanned": "Dieses PDF ist gescannt und hat keine Textebene: Es kann nicht automatisch gelesen werden. Bitte Werte von Hand erfassen.",
+    "confirm_all": "Alle gültigen Zeilen speichern und bestätigen ({count})"
   },
   "dossier": {
     "as_of": "Stand: {date}",
     "chronology": "Chronologie der bestätigten Buchungen",
     "chronology_note": "Anspruchszeitraum = tatsächlicher Zeitraum; Abrechnung = Lohnabrechnung; erfasst = Eintrag im System.",
-    "dates": "Anspruchszeitraum {from} – {to} · Abrechnung {settlement} · erfasst {recorded}",
     "corrects": "Korrektur zu Nr. {number}",
     "excluded": "Nicht enthalten: {count} unbestätigte Vorschläge.",
     "references": "Amtliche Quellen (Fedlex)",
     "letter_note": "Briefentwurf: prüfen, ergänzen und selbst versenden.",
-    "replaced_characters": "Hinweis: Einige Zeichen konnten nicht dargestellt werden und wurden durch ? ersetzt. Namen am Original prüfen."
+    "replaced_characters": "Hinweis: Einige Zeichen konnten nicht dargestellt werden und wurden durch ? ersetzt. Namen am Original prüfen.",
+    "page": "Seite {page} von {total}",
+    "applicant": "Gesuchstellende Person",
+    "total": "Total",
+    "columns": {
+      "accrual": "Abgrenzungszeitraum",
+      "settlement": "Abrechnung",
+      "recorded": "Erfasst",
+      "concept": "Position / Nachweis",
+      "quantity": "Menge"
+    }
   },
   "links": {
     "title": "Zugeordnete Verträge",
@@ -250,7 +272,8 @@
       "manual": "Manuell",
       "upload": "Beim Hochladen angegeben",
       "auto": "Automatisch"
-    }
+    },
+    "notice_note": "Eine Kündigung beendet die bereits begonnenen Verträge desselben Arbeitgebers. Bestehen mehrere unbefristete Verträge derselben Art, verknüpfen Sie den gekündigten."
   },
   "actions": {
     "confirm": "Bestätigen",
@@ -291,6 +314,12 @@
     "errors": {
       "invalid": "Bitte Felder prüfen.",
       "failed": "Speichern nicht möglich."
-    }
+    },
+    "applicant": "Angaben zur Person (optional)",
+    "applicant_note": "Werden nur verwendet, um den Briefentwurf auszufüllen.",
+    "applicant_name": "Vollständiger Name",
+    "address_line": "Strasse und Nummer",
+    "postal_code": "PLZ",
+    "city": "Ort"
   }
 }

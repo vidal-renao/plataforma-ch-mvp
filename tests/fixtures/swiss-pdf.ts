@@ -4,13 +4,13 @@ import { PDFDocument, StandardFonts } from "pdf-lib";
 /** Cada fila es una línea; un array separa columnas. */
 export type Row = string | string[];
 
-export async function swissPdf(rows: Row[]): Promise<Uint8Array> {
+export async function swissPdf(rows: Row[], { size = 10, step = 22 } = {}): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   const page = pdf.addPage([595, 842]);
   rows.forEach((row, i) => {
     const columns = typeof row === "string" ? [row] : row;
-    columns.forEach((text, c) => page.drawText(text, { x: c === 0 ? 50 : 230 + (c - 1) * 90, y: 790 - i * 22, size: 10, font }));
+    columns.forEach((text, c) => page.drawText(text, { x: c === 0 ? 50 : 230 + (c - 1) * 90, y: 790 - i * step, size, font }));
   });
   return pdf.save();
 }

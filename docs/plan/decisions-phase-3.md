@@ -29,3 +29,23 @@
 - **Medio (mitigado, no resuelto):** un PDF comprimido hostil puede consumir CPU y memoria. Límites: 10 páginas, 5000 trozos y 5 s comprobados entre bloques. **Antes de Gate 1:** aislar el análisis en un `worker_thread` con límite de memoria y limitar la frecuencia.
 - **Bajo (aplicado):** `isEvalSupported: false`.
 - Las correcciones **no se han reauditado**. El agente no revisó la exportación, el perfil de permiso ni el diseño, y no ejecutó Playwright ni pgTAP.
+
+## Fase 3.1 (Gate 0, T3.7–T3.10)
+- Indefinido es una marca (`open_ended`), no un tipo: un Einsatzvertrag indefinido sigue siendo contrato de misión.
+- La Kündigung no modifica el contrato (evidencia congelada): el fin efectivo se calcula al leer. Convención: `period_start` = fecha de la carta, `period_end` = fecha efectiva.
+- Sin vínculo, la carta cierra todos los contratos del mismo empleador ya empezados en la fecha efectiva. Un vínculo solo elige entre indefinidos del mismo tipo y empleador; los demás vínculos se ignoran. Vincular o subir documentos nunca amplía una cobertura.
+- Una carta también acorta un contrato de plazo fijo, nunca lo alarga.
+- Un Einsatzvertrag indefinido termina la víspera de la siguiente misión del mismo empleador, y no cubre documentos con otra empresa de destino o referencia. Conservador: dos misiones simultáneas dejan apuntes pendientes.
+- La confirmación masiva es una transacción (`consolidate_entries`, SECURITY INVOKER): un segundo envío con la lista antigua no hace nada.
+- El reviewer no recibe los datos del solicitante; sí la dirección del empleador del documento concedido.
+- La cobertura ALV sigue exigiendo cubrir todo el devengo. Si un apunte queda fuera del contrato (p. ej. nómina mensual de un contrato empezado a mitad de mes), el Einsatzvertrag sigue pendiente.
+- Un `arbeitsvertrag`/`unbefristet` con empresa de destino o solapado con un Einsatzvertrag confirmado no cuenta como empleo directo.
+- "Basislohn" en tabla con horas se registra como `normalstunden` (coincide con "Total Stunden").
+- `Ferienentschädigung` entre paréntesis, o igual a "Rückbehalt Ferienguthaben", es `ferien_rueckbehalt` (devengado, no pagado).
+- `Verpflegungsspesen` (dietas exentas) no generan apunte.
+- La fecha de liquidación, si no consta fecha de pago, es la de emisión de la nómina (confianza 0,6).
+- PDF escaneados: solo aviso; no hay OCR.
+- La confirmación masiva no recrea desde la lectura una propuesta editada; las correcciones se confirman una a una.
+- Documentos registrados antes de esta fase están congelados: para beneficiarse de la nueva clasificación hay que registrarlos en una cuenta limpia o tras la supresión.
+- Las fechas anteriores a 2026 siguen dando `INDETERMINADO` (sin cobertura normativa).
+- Auditoría independiente (subagente Opus) del commit de la fase: 2 hallazgos altos y 3 medios corregidos; **las correcciones no se han reauditado**.

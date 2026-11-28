@@ -3,13 +3,28 @@
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { DocumentSchema } from "@/domain/schemas";
+import { DocumentSchema, OPEN_ENDABLE_TYPES } from "@/domain/schemas";
 import type { ExtractionResult } from "@/services/extraction/types";
 import { useHydrated } from "./use-hydrated";
 
-const PREFILLED = ["doc_type", "employer_name", "target_company", "period_start", "period_end"] as const;
+const PREFILLED = [
+  "doc_type",
+  "employer_name",
+  "employer_address",
+  "target_company",
+  "mission_reference",
+  "period_start",
+  "period_end",
+] as const;
 
-export function UploadForm({ contracts }: { contracts: { id: string; label: string }[] }) {
+export interface ContractChoice {
+  id: string;
+  label: string;
+  target_company: string | null;
+  mission_reference: string | null;
+}
+
+export function UploadForm({ contracts }: { contracts: ContractChoice[] }) {
   const t = useTranslations("documents");
   const items = useTranslations("guidance.items");
   const router = useRouter();
@@ -17,6 +32,10 @@ export function UploadForm({ contracts }: { contracts: { id: string; label: stri
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const ready = useHydrated();
+  const [docType, setDocType] = useState<string>(DocumentSchema.shape.doc_type.options[0]!);
+  const [openEnded, setOpenEnded] = useState(false);
+  const contract = OPEN_ENDABLE_TYPES.includes(docType);
+  const indefinite = contract && openEnded;
   /** Campos que la persona ha tocado: el análisis nunca los pisa. */
   const touched = useRef(new Set<string>());
   const latest = useRef<File | null>(null);
@@ -33,6 +52,8 @@ export function UploadForm({ contracts }: { contracts: { id: string; label: stri
       if (touched.current.has(name)) continue;
       element.value = element instanceof HTMLSelectElement ? element.options[0]!.value : "";
     }
+    setDocType(control("doc_type").value);
+    if (!touched.current.has("open_ended")) setOpenEnded(false);
     if (!file) return;
     const body = new FormData();
     body.set("file", file);
@@ -47,7 +68,19 @@ export function UploadForm({ contracts }: { contracts: { id: string; label: stri
       control(name).value = String(found[name]);
       filled += 1;
     }
-    if (filled) setNotice(t("prefilled", { lines: result.lines?.length ?? 0 }));
+    setDocType(control("doc_type").value);
+    if (!touched.current.has("open_ended")) setOpenEnded(result.open_ended === true);
+    if (result.warning === "no_text_layer") setNotice(t("scanned"));
+    else if (filled) setNotice(t("prefilled", { lines: result.lines?.length ?? 0 }));
+  }
+
+  /** El contrato elegido rellena destino y referencia, sin pisar lo escrito por la persona. */
+  function inherit(event: ChangeEvent<HTMLSelectElement>) {
+    const chosen = contracts.find((c) => c.id === event.target.value);
+    for (const name of ["target_company", "mission_reference"] as const) {
+      const element = event.target.form!.elements.namedItem(name) as HTMLInputElement;
+      if (!touched.current.has(name) && chosen?.[name]) element.value = chosen[name];
+    }
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -65,6 +98,8 @@ export function UploadForm({ contracts }: { contracts: { id: string; label: stri
     }
     const { proposed } = (await res.json()) as { proposed?: number };
     form.reset();
+    setDocType(DocumentSchema.shape.doc_type.options[0]!);
+    setOpenEnded(false);
     touched.current.clear();
     latest.current = null;
     setNotice(proposed ? t("proposed", { count: proposed }) : "");
@@ -96,7 +131,7 @@ export function UploadForm({ contracts }: { contracts: { id: string; label: stri
       )}
       <label>
         {t("doc_type")}
-        <select name="doc_type" className="control">
+        <select name="doc_type" className="control" onChange={(e) => setDocType(e.target.value)}>
           {DocumentSchema.shape.doc_type.options.map((o) => (
             <option key={o} value={o}>{items(o)}</option>
           ))}
@@ -115,12 +150,16 @@ export function UploadForm({ contracts }: { contracts: { id: string; label: stri
         <input name="mission_reference" maxLength={100} className="control" />
       </label>
       <label>
+        {t("address")}
+        <input name="employer_address" maxLength={300} className="control" />
+      </label>
+      <label>
         {t("canton")}
         <input name="canton" required pattern="[A-Z]{2}" defaultValue="BS" className="control" />
       </label>
       <label>
         {t("contract")}
-        <select name="contract_document_id" className="control">
+        <select name="contract_document_id" className="control" onChange={inherit}>
           <option value="">—</option>
           {contracts.map((c) => (
             <option key={c.id} value={c.id}>{c.label}</option>
@@ -133,8 +172,15 @@ export function UploadForm({ contracts }: { contracts: { id: string; label: stri
       </label>
       <label>
         {t("period_end")}
-        <input name="period_end" type="date" required className="control" />
+        <input name="period_end" type="date" required={!indefinite} disabled={indefinite} className="control" />
       </label>
+      {contract && (
+        <label className="flex items-end gap-2">
+          <input name="open_ended" type="checkbox" checked={openEnded} onChange={(e) => setOpenEnded(e.target.checked)} />
+          <span>{t("open_ended")}</span>
+        </label>
+      )}
+      {docType === "termination_notice" && <p className="hint sm:col-span-2 lg:col-span-3">{t("termination_dates")}</p>}
       <button disabled={busy || !ready} className="btn-primary self-end">
         {t("upload")}
       </button>

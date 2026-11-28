@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { assertIsoDate } from "./query";
-import { evaluateAlvEvidence } from "./rules/contract-gate";
+import { evaluateAlvEvidence, type DocumentLink } from "./rules/contract-gate";
 import { evaluatePermit } from "./rules/permits";
 import { findRuleVersion, RULE_VERSIONS } from "./rules/registry";
 import { RuleConclusionSchema, type DocumentRecord, type LedgerEntry, type PermitProfile } from "./schemas";
@@ -13,7 +13,7 @@ export const GuidanceSchema = z.strictObject({
       doc_type: z.string(),
       employer_name: z.string(),
       period_start: z.iso.date(),
-      period_end: z.iso.date(),
+      period_end: z.iso.date().nullable(),
     }),
   ),
   interpretation: z.array(RuleConclusionSchema),
@@ -34,7 +34,12 @@ const uniqueByUrl = <T extends { source_url: string }>(items: T[]): T[] => [
 ];
 
 export function buildGuidance(
-  data: { documents: readonly DocumentRecord[]; entries: readonly LedgerEntry[]; permit: PermitProfile | null },
+  data: {
+    documents: readonly DocumentRecord[];
+    entries: readonly LedgerEntry[];
+    permit: PermitProfile | null;
+    links?: readonly DocumentLink[];
+  },
   onDate: string,
 ): Guidance {
   assertIsoDate(onDate);
