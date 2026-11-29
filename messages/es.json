@@ -321,5 +321,15 @@
     "address_line": "Dirección",
     "postal_code": "Código postal",
     "city": "Ciudad"
+  },
+  "parse": {
+    "busy": "El lector está ocupado. El documento está guardado; vuelve a leerlo en unos segundos.",
+    "rate_limited": "Demasiadas peticiones. Espera un minuto y vuelve a intentarlo.",
+    "parse_timeout": "La lectura del PDF tardó demasiado. Vuelve a intentarlo o introduce los valores a mano.",
+    "parse_memory": "El PDF es demasiado grande o complejo para leerlo. Introduce los valores a mano.",
+    "invalid_pdf": "El PDF está dañado o no es válido y no se puede leer.",
+    "encrypted_pdf": "El PDF está protegido con contraseña y no se puede leer.",
+    "unreadable": "No se pudo leer el PDF. Introduce los valores a mano.",
+    "parser_unavailable": "El lector no tiene recursos libres ahora. Inténtalo de nuevo en unos segundos."
   }
 }

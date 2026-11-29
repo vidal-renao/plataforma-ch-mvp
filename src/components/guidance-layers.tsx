@@ -1,3 +1,6 @@
+"use client";
+
+/** Client Component que recibe datos: ver la nota de `document-list.tsx` (React #418). */
 import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import type { Guidance } from "@/domain/guidance";

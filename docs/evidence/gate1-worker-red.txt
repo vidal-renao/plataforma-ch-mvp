@@ -1,0 +1,4 @@
+Error: Cannot find package '@/services/extraction/failure' imported from C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/pdf-worker.test.ts
+      5| import { MAX_PDF_BYTES, PdfParseError, readPdfRows, type PdfErrorKind …
+ Test Files  1 failed (1)
+      Tests  no tests

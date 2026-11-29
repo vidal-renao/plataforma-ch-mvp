@@ -1,0 +1,2 @@
+// no termina nunca
+for (;;) {}

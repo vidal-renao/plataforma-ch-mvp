@@ -110,11 +110,14 @@ describe("EARS-SEC-002 — local y gratuito", () => {
     expect(localExtractor.external).toBe(false);
   });
 
-  it.each([
-    ["imagen", new Uint8Array([0x89, 0x50, 0x4e, 0x47]), "image/png"],
-    ["PDF corrupto", new TextEncoder().encode("%PDF-1.4 basura"), "application/pdf"],
-  ])("%s: propuesta vacía, sin datos inventados", async (_, bytes, mime) => {
-    await expect(localExtractor.extract({ bytes, mime, docType: "lohnabrechnung" })).resolves.toEqual({ fields: [], lines: [] });
+  it("imagen: propuesta vacía, sin datos inventados", async () => {
+    const bytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47]);
+    await expect(localExtractor.extract({ bytes, mime: "image/png", docType: "lohnabrechnung" })).resolves.toEqual({ fields: [], lines: [] });
+  });
+
+  it("PDF corrupto: error tipado, sin datos inventados", async () => {
+    const bytes = new TextEncoder().encode("%PDF-1.4 basura");
+    await expect(localExtractor.extract({ bytes, mime: "application/pdf", docType: "lohnabrechnung" })).rejects.toMatchObject({ kind: "invalid" });
   });
 
   it("no altera los bytes recibidos", async () => {

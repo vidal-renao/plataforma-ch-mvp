@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { StatusBadge } from "@/components/status-badge";
+import { DocumentList } from "@/components/document-list";
 import { UploadForm } from "@/components/upload-form";
 import { loadDataset } from "@/lib/data";
 import { requireUser } from "@/lib/session";
@@ -23,14 +23,15 @@ export default async function DocumentsPage({ params }: { params: Promise<{ loca
           .filter((d) => d.contract_type)
           .map((d) => ({ id: d.id, label: label(d), target_company: d.target_company, mission_reference: d.mission_reference ?? null }))}
       />
-      <ul className="card mt-4 divide-y divide-slate-200 text-sm empty:hidden">
-        {documents.map((d) => (
-          <li key={d.id} data-testid="document-row" data-status={d.verification_status} className="flex flex-wrap items-center justify-between gap-2 py-2">
-            <a className="btn-link min-w-0 break-words" href={`/${locale}/documents/${d.id}`}>{label(d)}</a>
-            <StatusBadge status={d.verification_status} label={values(d.verification_status)} />
-          </li>
-        ))}
-      </ul>
+      <DocumentList
+        items={documents.map((d) => ({
+          id: d.id,
+          href: `/${locale}/documents/${d.id}`,
+          label: label(d),
+          status: d.verification_status,
+          statusLabel: values(d.verification_status),
+        }))}
+      />
       {documents.length === 0 && <p className="mt-2 text-sm">{t("empty")}</p>}
     </section>
   );

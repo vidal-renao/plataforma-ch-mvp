@@ -49,3 +49,22 @@
 - Documentos registrados antes de esta fase están congelados: para beneficiarse de la nueva clasificación hay que registrarlos en una cuenta limpia o tras la supresión.
 - Las fechas anteriores a 2026 siguen dando `INDETERMINADO` (sin cobertura normativa).
 - Auditoría independiente (subagente Opus) del commit de la fase: 2 hallazgos altos y 3 medios corregidos; **las correcciones no se han reauditado**.
+
+## Sprint Pre-Gate 1
+### Parser aislado
+- Un worker nuevo por documento (sin pool): montón limpio en cada lectura. Es JavaScript plano (`pdf-worker.mjs`) cargado desde disco.
+- **Es protección de recursos del proceso, no una barrera de seguridad ni un sandbox**: el worker comparte proceso y puede leer archivos del proyecto (incluidos los de entorno), abrir conexiones y lanzar procesos. Vaciar `env` y anular `fetch` son precauciones, no un aislamiento.
+- El corte del vigilante y el de tiempo responden 503 con `Retry-After`; el montón agotado o un archivo demasiado grande, 413; corrupto o cifrado, 422.
+- Límites: `maxOldGenerationSizeMb` 128, `maxYoungGenerationSizeMb` 32, `stackSizeMb` 4, corte a 10 s (8 s internos), crecimiento de memoria residente máximo 384 MB, archivo máximo 20 MB, 10 páginas.
+- `resourceLimits` no cuenta los ArrayBuffer, por eso el vigilante. Es de todo el proceso: cualquier carga del proceso (otra lectura, subidas, exportación) puede hacer fallar una lectura legítima con 503, y su corte es poco preciso.
+- En la subida un fallo de lectura devuelve 201 con `parse_error` (el documento ya está guardado), no 503/413/422.
+- Frecuencia: 10/min por usuario en cada ruta (`upload`, `analyze`, `extract`). **Revisable por el propietario**: subir 13 nóminas seguidas o abrir más de 10 revisiones en un minuto da 429.
+- Sin respaldo por IP: las tres rutas exigen sesión y el 401 llega antes de leer el cuerpo.
+- Cuentas y turnos en memoria de cada instancia: antes de desplegar hace falta un almacén compartido.
+
+### React #418
+- Observado: en el payload RSC, elementos HTML con un hijo aplazado (`$L…`): el `<div>` de las cuatro capas y su lista, y el hijo de `<body>`. La pila de componentes del error terminaba en ese `<div>`. Solo fallaban Historial y Permiso (19 de 80 recorridos).
+- Hipótesis: la versión de React incluida en Next 15.5.29 (19.2.0-canary) pierde el cursor de hidratación si el trozo aplazado aún no está disponible.
+- No había fechas, importes ni lecturas del navegador implicados.
+- Pendiente, distinto del #418 y anterior a este sprint: el inicio de sesión se queda a veces en `/es/login` pese a la respuesta 303. En 300 intentos alternados: 1 sin los cambios, 1 con ellos.
+- La guarda es `tests/e2e/hydration.spec.ts` (condición determinista sobre el payload). El arreglo del provider depende del orden de serialización de las props: revisar al actualizar Next.

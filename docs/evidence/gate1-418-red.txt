@@ -1,0 +1,19 @@
+EXIT 1
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 5
+
+    - Array []
+    + Array [
+    +   "body.min-h-screen",
+    +   "div.mt-8 grid grid-cols-1 gap",
+    +   "ul.list-disc pl-5",
+    + ]
+
+      76 |   for (const path of ["/es", "/es/documents", "/es/export", "/es/profile", "/de", "/en/profile"]) {
+      77 |     const response = await page.goto(path);
+    > 78 |     expect(deferredChildren(await response!.text()), path).toEqual([]);
+
+CON CORRECCION: tests/e2e/hydration.spec.ts --repeat-each=3 -> 3 passed

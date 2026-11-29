@@ -15,6 +15,7 @@ import { CONSENT_TEXT_VERSION } from "@/services/extraction/consent";
 import { planBulk } from "@/services/review/bulk";
 import { FIELD_NAMES, type ExtractedField, type ExtractionResult } from "@/services/extraction/types";
 import { DocumentViewer } from "./document-viewer";
+import { PARSE_CODES } from "./parse-codes";
 import { StatusBadge } from "./status-badge";
 import { useHydrated } from "./use-hydrated";
 
@@ -50,6 +51,7 @@ export function ReviewScreen({
   const [consent, setConsent] = useState(false);
   const t = useTranslations("review");
   const values = useTranslations("history.values");
+  const parse = useTranslations("parse");
   const [fields, setFields] = useState<ExtractedField[]>([]);
   const [form, setForm] = useState<Record<string, string>>({
     employer_name: document.employer_name,
@@ -60,7 +62,8 @@ export function ReviewScreen({
     period_end: document.period_end ?? "",
   });
   const [active, setActive] = useState<ExtractedField | null>(null);
-  const [extractError, setExtractError] = useState(false);
+  /** Código del fallo de lectura, o "generic". */
+  const [extractError, setExtractError] = useState("");
   const [scanned, setScanned] = useState(false);
   const [actionError, setActionError] = useState<ActionResult["error"]>("");
   const [busy, startTransition] = useTransition();
@@ -68,7 +71,7 @@ export function ReviewScreen({
   const frozen = document.verification_status !== "pending";
 
   async function extract() {
-    setExtractError(false);
+    setExtractError("");
     const res = await fetch(`/api/documents/${document.id}/extract`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -76,7 +79,10 @@ export function ReviewScreen({
     });
     // cada envío requiere marcar de nuevo
     setConsent(false);
-    if (!res.ok) return setExtractError(true);
+    if (!res.ok) {
+      const { error: code } = (await res.json().catch(() => ({}))) as { error?: string };
+      return setExtractError(PARSE_CODES.includes(code ?? "") ? code! : "generic");
+    }
     const result = (await res.json()) as ExtractionResult;
     setScanned(result.warning === "no_text_layer");
     setLines((result.lines ?? []).map((line) => line.fields));
@@ -148,7 +154,9 @@ export function ReviewScreen({
             {t("extract")}
           </button>
           <p className="hint">{t(extractionBlocked ? "medical_blocked" : "proposal_notice")}</p>
-          {extractError && <p role="alert" className="text-red-700">{t("errors.extract")}</p>}
+          {extractError && (
+            <p role="alert" className="text-red-700">{extractError === "generic" ? t("errors.extract") : parse(extractError)}</p>
+          )}
           {scanned && <p role="alert" data-testid="scanned-warning" className="badge-warn mt-2 rounded-md border p-2 text-sm">{t("scanned")}</p>}
 
           {lines.length > 0 && (

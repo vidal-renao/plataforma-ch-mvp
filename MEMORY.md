@@ -48,7 +48,13 @@ Fase 3: 274 unitarios, 196 pgTAP, 20 de API/RLS local, 31 E2E (26 principales, 2
 
 ## Antes de Gate 1 (añadido en Fase 3)
 - [x] Probar el parser local con documentos reales (Gate 0, 2026-11-28).
-- [ ] (1) Aislar el parser PDF en un `worker_thread` con límites de tiempo y memoria, y aplicar rate limiting.
+- [x] (1) Parser PDF aislado en `worker_thread` con límites y rate limiting (2026-11-29). Auditoría independiente (subagente Opus, 2026-11-29): sin críticos; 2 altos y 4 medios. `npm run verify` salida 0: 352 unitarios, 222 pgTAP, 20 API/RLS, 35 E2E (27 + 2 + 6).
+- [ ] **BLOQUEADOR Gate 1:** un proceso hijo dedicado por lectura, con memoria medida y limitada por lectura y permisos restringidos (auditoría A1, M1, M2).
+- [ ] **BLOQUEADOR Gate 1:** control de abuso avanzado: presupuesto de CPU de parser por usuario y límite por IP/subred; con registro abierto, pocas cuentas monopolizan el lector (A2).
+- [ ] Bajos de la misma auditoría: limitador cuadrático con >1000 usuarios activos; "ocupado" se anuncia como límite de frecuencia; análisis y subida comparten turno; sin cuota de almacenamiento; tests débiles o sin cubrir.
+- [ ] Antes de desplegar: rate limit y turnos en almacén compartido (hoy en memoria por instancia); comprobar el trazado del worker y de pdf.js en el entorno de destino.
+- [ ] Decidir si 10 peticiones por minuto bastan para subir nóminas en lote.
+- [ ] Inicio de sesión que se queda a veces en `/es/login` (anterior al sprint, ~1 de 300 en igualdad de condiciones; causa sin investigar). Hace fallar E2E de forma intermitente.
 - [ ] (2) Decidir si el vínculo manual de contrato debe contar como prueba ALV, tras validar con los documentos reales del Gate 0 (hoy no cuenta).
 
 ## Gate 0 y Mejoras Fase 3.1 (docs/tasks/phase-3-gate0-fixes.md)
@@ -56,8 +62,8 @@ Fase 3: 274 unitarios, 196 pgTAP, 20 de API/RLS local, 31 E2E (26 principales, 2
 - [x] T3.7–T3.10 implementadas con TDD en `main` (2026-11-28), solo local, sin despliegue. **Gate 0 completado.**
 - [x] Parser contrastado en local con los PDF reales (solo lectura; las fixtures del repo son inventadas). Varios PDF son escaneados sin capa de texto y se introducen a mano.
 - [x] Auditoría independiente (subagente Opus) del commit de la fase (2026-11-28): 2 hallazgos altos (cierre por Kündigung, bloqueo del PDF) y 3 medios (reviewer, fixtures, misión posterior) corregidos con test previo. **Correcciones no reauditadas.**
-- [ ] Hallazgos bajos abiertos: una carta `pending` no cierra (B2); un contrato directo indefinido anterior a una misión se ignora (B3); la herencia desde el contrato elegido no filtra por estado y la carta puede usar direcciones de documentos pendientes (B6); complejidad cuadrática del motor (B10); mover el render PDF a un worker.
-- [ ] React #418 en el Historial (anterior a la fase, sin causa identificada; no se reprodujo con mensaje legible en `next dev`).
+- [ ] Hallazgos bajos abiertos: una carta `pending` no cierra (B2); un contrato directo indefinido anterior a una misión se ignora (B3); la herencia desde el contrato elegido no filtra por estado y la carta puede usar direcciones de documentos pendientes (B6); complejidad cuadrática del motor (B10); mover el render PDF (exportación) a un worker.
+- [x] React #418 en Historial y Permiso (2026-11-29): elementos HTML con hijos aplazados en el payload RSC; ver `docs/plan/decisions-phase-3.md` y `docs/evidence/gate1-418-green.txt`.
 - Verificación final (`npm run verify`, salida 0, tras las correcciones de la auditoría): 324 unitarios, 222 pgTAP, 20 API/RLS, 32 E2E (26 + 2 + 4), typecheck y lint sin errores.
 - [ ] E2E intermitentes (varias ejecuciones previas fallaron): React #418 en `row-actions.spec.ts` (también en `5ac90ff`: 2 de 40); cierre de proceso en Windows (códigos 127 / 3221226505); `review.spec.ts` una vez (30/30 al repetir; se añadió la espera de hidratación a "Confirmar apunte"). Causas sin investigar.
 - Decisiones y límites: `docs/plan/decisions-phase-3.md`. Verificación: `docs/evidence/phase3.1-final-verification.txt`.

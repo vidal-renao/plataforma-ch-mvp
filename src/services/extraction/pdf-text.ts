@@ -1,7 +1,13 @@
 /**
- * Texto de un PDF con su posición, usando pdf.js en Node. Sin red: recibe los bytes y no se configura
- * ninguna URL de fuentes ni de mapas de caracteres. Un PDF escaneado (solo imagen) no produce filas.
+ * Texto de un PDF con su posición. El análisis (CPU y memoria, sobre un archivo no fiable) corre en un
+ * `worker_thread` nuevo por documento, con montón limitado, corte por tiempo y vigilancia de memoria.
+ * Es protección de RECURSOS del proceso, NO un sandbox ni una barrera de seguridad: el worker comparte proceso
+ * y puede leer archivos, abrir conexiones y lanzar procesos.
+ * Un PDF escaneado (solo imagen) no produce filas.
  */
+import path from "node:path";
+import { Worker, type ResourceLimits } from "node:worker_threads";
+
 export interface TextRow {
   page: number;
   /** Fila completa de izquierda a derecha. */
@@ -12,94 +18,93 @@ export interface TextRow {
   box: { x: number; y: number; w: number; h: number };
 }
 
-const MAX_PAGES = 10;
-const MAX_ITEMS = 5_000;
-const MAX_ITEM_TEXT = 200;
-const MAX_ROW_TEXT = 400;
-/** Presupuesto de lectura: se comprueba entre bloques; al agotarse el documento se trata como ilegible. */
-const MAX_MS = 5_000;
-const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(min, n));
+/** `overloaded` y `timeout` son temporales (recursos); el resto describe el documento. */
+export type PdfErrorKind = "timeout" | "overloaded" | "memory" | "invalid" | "encrypted" | "failed";
 
-interface TextItem {
-  str?: string;
-  transform: number[];
-  width: number;
-  height: number;
+/** Solo la categoría: ni mensajes de la librería ni contenido del documento. */
+export class PdfParseError extends Error {
+  constructor(readonly kind: PdfErrorKind) {
+    super(`pdf parse error: ${kind}`);
+    this.name = "PdfParseError";
+  }
 }
 
-interface Item {
-  text: string;
-  x: number;
-  /** Línea base en coordenadas de pantalla (crece hacia abajo). */
-  y: number;
-  width: number;
-  height: number;
+export const MAX_PDF_BYTES = 20 * 1024 * 1024;
+export const PARSER_LIMITS = {
+  timeoutMs: 10_000,
+  /** Montón de V8 del worker. */
+  resourceLimits: { maxOldGenerationSizeMb: 128, maxYoungGenerationSizeMb: 32, stackSizeMb: 4 } as ResourceLimits,
+  /**
+   * `resourceLimits` no cuenta los ArrayBuffer (donde se descomprime un PDF): se vigila además el crecimiento
+   * de la memoria residente del proceso mientras el worker trabaja.
+   */
+  maxRssGrowthMb: 384,
+};
+const WATCH_MS = 50;
+
+export interface ParseOptions {
+  /** Solo para tests. */
+  script?: string;
+  timeoutMs?: number;
+  resourceLimits?: ResourceLimits;
+  maxRssGrowthMb?: number;
 }
 
-export async function readPdfRows(bytes: Uint8Array): Promise<TextRow[]> {
-  // sin empaquetar: empaquetado, pdf.js no encuentra su worker (Node lo resuelve desde node_modules)
-  const pdfjs: typeof import("pdfjs-dist/legacy/build/pdf.mjs") = await import(/* webpackIgnore: true */ "pdfjs-dist/legacy/build/pdf.mjs");
-  // copia: pdf.js se queda con el buffer
-  const options = { data: Uint8Array.from(bytes), disableFontFace: true, useSystemFonts: false, isEvalSupported: false, verbosity: 0 };
-  const task = pdfjs.getDocument(options);
-  const deadline = Date.now() + MAX_MS;
-  try {
-    const pdf = await task.promise;
-    const rows: TextRow[] = [];
-    for (let number = 1; number <= Math.min(pdf.numPages, MAX_PAGES); number++) {
-      const page = await pdf.getPage(number);
-      const viewport = page.getViewport({ scale: 1 });
-      // por bloques, para dejar de leer al llegar al tope en vez de materializar toda la página
-      const reader = page.streamTextContent().getReader();
-      const content: unknown[] = [];
-      while (content.length < MAX_ITEMS) {
-        if (Date.now() > deadline) throw new Error("pdf too slow to read");
-        const { done, value } = await reader.read();
-        if (done) break;
-        content.push(...(value as { items: unknown[] }).items);
-      }
-      if (content.length >= MAX_ITEMS) await reader.cancel(new Error("enough text")).catch(() => {});
-      const items: Item[] = (content.slice(0, MAX_ITEMS) as TextItem[]).flatMap((item) => {
-        if (typeof item.str !== "string" || !item.str.trim()) return [];
-        const [, , , , e, f] = item.transform as number[];
-        const [x, y] = viewport.convertToViewportPoint(e!, f!) as [number, number];
-        return [{ text: item.str.trim().slice(0, MAX_ITEM_TEXT), x, y, width: item.width, height: item.height || 10 }];
+// ruta desde la raíz del proyecto: el worker no se empaqueta (ver `outputFileTracingIncludes`)
+const workerScript = () => path.join(process.cwd(), "src", "services", "extraction", "pdf-worker.mjs");
+
+export function readPdfRows(bytes: Uint8Array, options: ParseOptions = {}): Promise<TextRow[]> {
+  if (bytes.byteLength > MAX_PDF_BYTES) return Promise.reject(new PdfParseError("memory"));
+  if (String.fromCharCode(...bytes.subarray(0, 5)) !== "%PDF-") return Promise.reject(new PdfParseError("invalid"));
+  const limits = { ...PARSER_LIMITS, ...options };
+  // copia que se transfiere al worker: el original del llamante queda intacto
+  const copy = new Uint8Array(bytes);
+
+  return new Promise<TextRow[]>((resolve, reject) => {
+    let worker: Worker;
+    try {
+      worker = new Worker(options.script ?? workerScript(), {
+        workerData: { bytes: copy },
+        transferList: [copy.buffer],
+        resourceLimits: limits.resourceLimits,
+        // no hereda las variables de entorno (los archivos del disco siguen siendo legibles) ni escribe en el registro
+        env: {},
+        execArgv: [],
+        stdout: true,
+        stderr: true,
       });
-      rows.push(...toRows(items, number, viewport.width, viewport.height));
+    } catch {
+      return reject(new PdfParseError("failed"));
     }
-    return rows;
-  } finally {
-    await task.destroy();
-  }
-}
+    worker.stdout.resume();
+    worker.stderr.resume();
 
-/** Agrupa por línea base; un hueco mayor que ~1,5 caracteres separa columnas. */
-function toRows(items: Item[], page: number, width: number, height: number): TextRow[] {
-  const groups: Item[][] = [];
-  for (const item of [...items].sort((a, b) => a.y - b.y || a.x - b.x)) {
-    const last = groups.at(-1);
-    if (last && Math.abs(item.y - last[0]!.y) <= item.height / 2) last.push(item);
-    else groups.push([item]);
-  }
-  return groups.map((group) => {
-    group.sort((a, b) => a.x - b.x);
-    const cells: string[] = [];
-    let end = -Infinity;
-    for (const item of group) {
-      if (item.x - end > item.height * 1.5) cells.push(item.text);
-      else cells[cells.length - 1] += ` ${item.text}`;
-      end = item.x + item.width;
-    }
-    const left = Math.min(...group.map((i) => i.x));
-    const right = Math.max(...group.map((i) => i.x + i.width));
-    const size = Math.max(...group.map((i) => i.height));
-    const x = clamp(left / width, 0, 0.999);
-    const y = clamp((group[0]!.y - size) / height, 0, 0.999);
-    return {
-      page,
-      text: cells.join(" ").slice(0, MAX_ROW_TEXT),
-      cells: cells.map((c) => c.slice(0, MAX_ROW_TEXT)),
-      box: { x, y, w: clamp((right - left) / width, 0.001, 1 - x), h: clamp((size * 1.3) / height, 0.001, 1 - y) },
+    let settled = false;
+    const finish = (outcome: TextRow[] | PdfErrorKind) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      clearInterval(watch);
+      worker.removeAllListeners();
+      // un error tardío durante el cierre no debe quedar sin manejar
+      worker.on("error", () => {});
+      void worker.terminate();
+      if (typeof outcome === "string") reject(new PdfParseError(outcome));
+      else resolve(outcome);
     };
+
+    const baseline = process.memoryUsage.rss();
+    const timer = setTimeout(() => finish("timeout"), limits.timeoutMs);
+    const watch = setInterval(() => {
+      // mide TODO el proceso: el crecimiento puede ser carga ajena, así que no se culpa al documento
+      if (process.memoryUsage.rss() - baseline > limits.maxRssGrowthMb * 1024 * 1024) finish("overloaded");
+    }, WATCH_MS);
+
+    worker.on("message", (message: { ok: boolean; rows?: TextRow[]; kind?: PdfErrorKind }) =>
+      finish(message.ok ? message.rows! : message.kind!),
+    );
+    worker.on("error", (error: NodeJS.ErrnoException) => finish(error.code === "ERR_WORKER_OUT_OF_MEMORY" ? "memory" : "failed"));
+    // salir sin haber respondido es un fallo, sea cual sea el código
+    worker.on("exit", () => finish("failed"));
   });
 }

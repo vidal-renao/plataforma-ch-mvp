@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { DocumentSchema, OPEN_ENDABLE_TYPES } from "@/domain/schemas";
+import { PARSE_CODES } from "./parse-codes";
 import type { ExtractionResult } from "@/services/extraction/types";
 import { useHydrated } from "./use-hydrated";
 
@@ -27,6 +28,7 @@ export interface ContractChoice {
 export function UploadForm({ contracts }: { contracts: ContractChoice[] }) {
   const t = useTranslations("documents");
   const items = useTranslations("guidance.items");
+  const parse = useTranslations("parse");
   const router = useRouter();
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -58,7 +60,12 @@ export function UploadForm({ contracts }: { contracts: ContractChoice[] }) {
     const body = new FormData();
     body.set("file", file);
     const res = await fetch("/api/documents/analyze", { method: "POST", body }).catch(() => null);
-    if (!res?.ok || latest.current !== file) return;
+    if (latest.current !== file) return;
+    if (!res?.ok) {
+      const { error: code } = ((await res?.json().catch(() => null)) ?? {}) as { error?: string };
+      if (PARSE_CODES.includes(code ?? "")) setNotice(parse(code!));
+      return;
+    }
     const result = (await res.json()) as ExtractionResult;
     const found: Record<string, unknown> = Object.fromEntries(result.fields.map((f) => [f.field_name, f.value]));
     found.doc_type = result.doc_type;
@@ -93,16 +100,17 @@ export function UploadForm({ contracts }: { contracts: ContractChoice[] }) {
     if (!res.ok) {
       const known = ["duplicate", "unsupported", "too_large", "invalid"];
       const body = (await res.json().catch(() => ({}))) as { error?: string };
-      setError(t(`errors.${known.includes(body.error ?? "") ? body.error! : "generic"}`));
+      if (body.error === "rate_limited") setError(parse("rate_limited"));
+      else setError(t(`errors.${known.includes(body.error ?? "") ? body.error! : "generic"}`));
       return;
     }
-    const { proposed } = (await res.json()) as { proposed?: number };
+    const { proposed, parse_error } = (await res.json()) as { proposed?: number; parse_error?: string };
     form.reset();
     setDocType(DocumentSchema.shape.doc_type.options[0]!);
     setOpenEnded(false);
     touched.current.clear();
     latest.current = null;
-    setNotice(proposed ? t("proposed", { count: proposed }) : "");
+    setNotice(parse_error ? parse(parse_error) : proposed ? t("proposed", { count: proposed }) : "");
     router.refresh();
   }
 

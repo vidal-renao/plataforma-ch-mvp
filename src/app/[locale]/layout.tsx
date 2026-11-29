@@ -1,9 +1,10 @@
 import { notFound } from "next/navigation";
-import { hasLocale, NextIntlClientProvider } from "next-intl";
-import { getTranslations, setRequestLocale } from "next-intl/server";
+import { hasLocale } from "next-intl";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
+import { IntlProvider } from "@/components/intl-provider";
 import { SiteNav } from "@/components/site-nav";
-import { routing } from "@/i18n/routing";
+import { routing, TIME_ZONE } from "@/i18n/routing";
 import { serverClient } from "@/lib/supabase/server";
 import { signOut } from "./login/actions";
 import "../globals.css";
@@ -21,10 +22,8 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const t = await getTranslations("app");
   const { data } = await (await serverClient()).auth.getUser();
 
-  return (
-    <html lang={locale}>
-      <body className="min-h-screen">
-        <NextIntlClientProvider>
+  const shell = (
+    <>
           <header className="border-t-4 border-b border-t-brand-700 border-b-slate-200 bg-white">
             <div className="mx-auto flex max-w-5xl flex-wrap items-start justify-between gap-2 px-4 py-3">
               <div className="min-w-0">
@@ -49,7 +48,15 @@ export default async function LocaleLayout({ children, params }: { children: Rea
             />
           </header>
           <main className="mx-auto max-w-5xl px-4 py-6">{children}</main>
-        </NextIntlClientProvider>
+    </>
+  );
+  // el orden de las claves es el de serialización: los hijos antes que el catálogo
+  const intl = { children: shell, locale, messages: await getMessages(), timeZone: TIME_ZONE };
+
+  return (
+    <html lang={locale}>
+      <body className="min-h-screen">
+        <IntlProvider {...intl} />
       </body>
     </html>
   );

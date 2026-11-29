@@ -1,0 +1,6 @@
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+TypeError: Cannot convert undefined or null to object
+      Tests  1 failed | 8 passed (9)
+Nota: rate-limit.ts se escribio antes de ejecutar el test en rojo; solo fallaba la comprobacion de mensajes.
+aislamiento por usuario, en rojo: ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+aislamiento por usuario, en rojo:       Tests  1 failed | 9 passed (10)

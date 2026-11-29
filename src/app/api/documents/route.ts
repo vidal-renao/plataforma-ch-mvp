@@ -1,7 +1,9 @@
 import { fail } from "@/lib/api";
 import { adminClient } from "@/lib/supabase/admin";
 import { loadDataset } from "@/lib/data";
+import { BusyError, withParserSlot } from "@/lib/rate-limit";
 import { fileRequest, localParsing } from "@/lib/upload-request";
+import { parseFailure } from "@/services/extraction/failure";
 import { localExtractor } from "@/services/extraction/local-parser";
 import { insertProposals, proposalsFrom } from "@/services/ingestion/auto-propose";
 import { inheritFromContracts } from "@/services/ingestion/inherit";
@@ -10,7 +12,7 @@ import { uploadDocument } from "@/services/ingestion/upload";
 import { DuplicateDocumentError, UnsupportedFileError } from "@/services/verification/confirm-document";
 
 export async function POST(request: Request) {
-  const checked = await fileRequest(request);
+  const checked = await fileRequest(request, "upload");
   if (checked instanceof Response) return checked;
   const { session, form, file } = checked;
   const fields = Object.fromEntries([...form.entries()].filter(([key]) => key !== "file"));
@@ -39,15 +41,20 @@ export async function POST(request: Request) {
 
   // T3.2: propuestas automáticas de las nóminas. Un fallo aquí no invalida la subida.
   let proposed = 0;
+  let parseError: string | undefined;
   if (localParsing() && metadata.data.doc_type === "lohnabrechnung") {
     try {
       const head = new Uint8Array(bytes.slice(0, 5));
       const mime = new TextDecoder().decode(head) === "%PDF-" ? "application/pdf" : "other";
-      const extraction = await localExtractor.extract({ bytes: new Uint8Array(bytes), mime, docType: "lohnabrechnung" });
+      const extraction = await withParserSlot(session.user.id, () =>
+        localExtractor.extract({ bytes: new Uint8Array(bytes), mime, docType: "lohnabrechnung" }),
+      );
       proposed = await insertProposals(session.supabase, session.user.id, result.id, proposalsFrom(extraction));
-    } catch {
+    } catch (error) {
+      // el documento ya está guardado: nunca se devuelve error, solo el motivo de que no haya propuestas
       proposed = 0;
+      parseError = error instanceof BusyError ? "busy" : parseFailure(error).code;
     }
   }
-  return Response.json({ ...result, proposed }, { status: 201 });
+  return Response.json({ ...result, proposed, ...(parseError ? { parse_error: parseError } : {}) }, { status: 201 });
 }

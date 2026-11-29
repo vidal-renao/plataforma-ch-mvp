@@ -1,5 +1,11 @@
 # Changelog
 
+## Sprint Pre-Gate 1 (2026-11-29, sin publicar)
+- EARS-SEC-002: el PDF se lee en un `worker_thread` nuevo por documento (montón 128/32 MB, corte a 10 s, vigilancia de memoria). Es protección de recursos del proceso, no un sandbox de seguridad.
+- EARS-SEC-002: 10 peticiones por minuto, usuario y ruta de lectura; 2 lecturas simultáneas y 1 por usuario; 429 con `Retry-After`.
+- EARS-DOC-002: errores de lectura tipados sin detalles internos (503 si faltan recursos o se agota el tiempo; 413/422 si es el documento), con aviso en DE/EN/ES; un PDF corrupto ya no devuelve una propuesta vacía.
+- React #418 en Historial y Permiso corregido: las listas grandes son Client Components que reciben datos; el provider serializa los hijos antes que los mensajes; zona horaria fija `Europe/Zurich`.
+
 ## Fase 3.1 — Correcciones de la auditoría (2026-11-28)
 - EARS-LEG-002: la Kündigung, los vínculos y los contratos registrados después solo pueden acortar una vigencia; un Einsatzvertrag indefinido termina al empezar la siguiente misión y no cubre otra empresa de destino.
 - EARS-SEC-002: el reviewer no recibe los datos del solicitante; topes de longitud y no vacío en la base; confirmación masiva atómica (`consolidate_entries`); migración `20261128010000_gate0_audit.sql`.
