@@ -4,6 +4,8 @@
  */
 export const PARSE_RATE = { limit: 10, windowMs: 60_000 };
 const PARSE_SLOTS = { max: 2, maxQueue: 8, waitMs: 5_000 };
+/** La subida ya guardó el documento y no es interactiva: espera lo que dura una lectura entera. */
+export const UPLOAD_WAIT_MS = 20_000;
 /** Por usuario: una lectura en marcha y dos esperando; el otro turno queda para los demás. */
 const USER_SLOTS = { max: 1, maxQueue: 2, waitMs: 5_000 };
 const PRUNE_ABOVE = 1_000;
@@ -40,7 +42,7 @@ export class BusyError extends Error {
 export function createSemaphore({ max, maxQueue, waitMs }: { max: number; maxQueue: number; waitMs: number }) {
   let active = 0;
   const queue: (() => void)[] = [];
-  const acquire = () =>
+  const acquire = (wait: number) =>
     new Promise<void>((resolve, reject) => {
       if (active < max) {
         active++;
@@ -54,7 +56,7 @@ export function createSemaphore({ max, maxQueue, waitMs }: { max: number; maxQue
       const timer = setTimeout(() => {
         queue.splice(queue.indexOf(turn), 1);
         reject(new BusyError());
-      }, waitMs);
+      }, wait);
       queue.push(turn);
     });
   const release = () => {
@@ -65,8 +67,9 @@ export function createSemaphore({ max, maxQueue, waitMs }: { max: number; maxQue
   };
   return {
     idle: () => active === 0 && queue.length === 0,
-    async run<T>(task: () => Promise<T>): Promise<T> {
-      await acquire();
+    /** `wait` sustituye al plazo de espera por turno de esta llamada. */
+    async run<T>(task: () => Promise<T>, wait: number = waitMs): Promise<T> {
+      await acquire(wait);
       try {
         return await task();
       } finally {
@@ -89,6 +92,9 @@ const state = () => (shared.parserLimits ??= create());
 export const tooManyRequests = (retryAfter: number) =>
   Response.json({ error: "rate_limited" }, { status: 429, headers: { "Retry-After": String(retryAfter) } });
 
+/** Sin turno libre a tiempo: es temporal y de la máquina, no del usuario (el 429 es solo de frecuencia). */
+export const parserBusy = () => Response.json({ error: "busy" }, { status: 503, headers: { "Retry-After": "5" } });
+
 /** `null` si puede seguir; si no, la respuesta 429. Cada ruta tiene su propio cupo por usuario. */
 export function rateLimit(bucket: Bucket, userId: string): Response | null {
   const result = state().limiters[bucket].take(userId);
@@ -96,12 +102,12 @@ export function rateLimit(bucket: Bucket, userId: string): Response | null {
 }
 
 /** Turno propio del usuario y, dentro de él, uno de los globales. */
-export async function withParserSlot<T>(userId: string, task: () => Promise<T>): Promise<T> {
+export async function withParserSlot<T>(userId: string, task: () => Promise<T>, options: { waitMs?: number } = {}): Promise<T> {
   const { slots, users } = state();
   const own = users.get(userId) ?? createSemaphore(USER_SLOTS);
   users.set(userId, own);
   try {
-    return await own.run(() => slots.run(task));
+    return await own.run(() => slots.run(task, options.waitMs), options.waitMs);
   } finally {
     if (own.idle()) users.delete(userId);
   }

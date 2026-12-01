@@ -1,5 +1,5 @@
 import { fail } from "@/lib/api";
-import { BusyError, tooManyRequests, withParserSlot } from "@/lib/rate-limit";
+import { BusyError, parserBusy, withParserSlot } from "@/lib/rate-limit";
 import { fileRequest, localParsing } from "@/lib/upload-request";
 import { parseFailureResponse } from "@/services/extraction/failure";
 import { localExtractor } from "@/services/extraction/local-parser";
@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   try {
     return Response.json(await withParserSlot(checked.session.user.id, () => localExtractor.extract({ bytes, mime: type.mime, docType: "otro" })));
   } catch (error) {
-    if (error instanceof BusyError) return tooManyRequests(5);
+    if (error instanceof BusyError) return parserBusy();
     // solo la categoría: sin trazas ni texto del documento
     return parseFailureResponse(error);
   }

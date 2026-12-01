@@ -1,6 +1,6 @@
 /** Sprint Pre-Gate 1 (EARS-SEC-002): frecuencia por usuario y lecturas simultáneas acotadas. */
 import { describe, expect, it } from "vitest";
-import { BusyError, createRateLimiter, createSemaphore, PARSE_RATE, tooManyRequests, withParserSlot } from "@/lib/rate-limit";
+import { BusyError, createRateLimiter, createSemaphore, parserBusy, PARSE_RATE, tooManyRequests, UPLOAD_WAIT_MS, withParserSlot } from "@/lib/rate-limit";
 import de from "../../messages/de.json";
 import en from "../../messages/en.json";
 import es from "../../messages/es.json";
@@ -106,6 +106,27 @@ describe("aislamiento entre usuarios", () => {
     open();
     await Promise.all([...mine, other]);
     expect(started).toHaveLength(4);
+  });
+});
+
+describe("saturación y espera de la subida", () => {
+  it("turno ocupado: 503 con Retry-After (el 429 es solo de frecuencia)", async () => {
+    const res = parserBusy();
+    expect(res.status).toBe(503);
+    expect(res.headers.get("retry-after")).toBe("5");
+    expect(await res.json()).toEqual({ error: "busy" });
+  });
+
+  it("una subida espera más que un análisis manual por el turno del usuario", async () => {
+    expect(UPLOAD_WAIT_MS).toBeGreaterThanOrEqual(15_000);
+    let release!: () => void;
+    const slow = withParserSlot("carla", () => new Promise<void>((resolve) => (release = resolve)));
+    // el plazo corto del análisis se agota; el largo de la subida llega a tiempo
+    await expect(withParserSlot("carla", async () => "análisis", { waitMs: 30 })).rejects.toBeInstanceOf(BusyError);
+    const upload = withParserSlot("carla", async () => "subida", { waitMs: 2_000 });
+    setTimeout(() => release(), 60);
+    await slow;
+    await expect(upload).resolves.toBe("subida");
   });
 });
 

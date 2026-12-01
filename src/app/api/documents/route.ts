@@ -1,7 +1,7 @@
 import { fail } from "@/lib/api";
 import { adminClient } from "@/lib/supabase/admin";
 import { loadDataset } from "@/lib/data";
-import { BusyError, withParserSlot } from "@/lib/rate-limit";
+import { BusyError, UPLOAD_WAIT_MS, withParserSlot } from "@/lib/rate-limit";
 import { fileRequest, localParsing } from "@/lib/upload-request";
 import { parseFailure } from "@/services/extraction/failure";
 import { localExtractor } from "@/services/extraction/local-parser";
@@ -46,8 +46,10 @@ export async function POST(request: Request) {
     try {
       const head = new Uint8Array(bytes.slice(0, 5));
       const mime = new TextDecoder().decode(head) === "%PDF-" ? "application/pdf" : "other";
-      const extraction = await withParserSlot(session.user.id, () =>
-        localExtractor.extract({ bytes: new Uint8Array(bytes), mime, docType: "lohnabrechnung" }),
+      const extraction = await withParserSlot(
+        session.user.id,
+        () => localExtractor.extract({ bytes: new Uint8Array(bytes), mime, docType: "lohnabrechnung" }),
+        { waitMs: UPLOAD_WAIT_MS },
       );
       proposed = await insertProposals(session.supabase, session.user.id, result.id, proposalsFrom(extraction));
     } catch (error) {

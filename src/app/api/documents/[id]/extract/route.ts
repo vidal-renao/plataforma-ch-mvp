@@ -1,5 +1,5 @@
 import { apiSession, fail, ownDocument, sameOrigin } from "@/lib/api";
-import { BusyError, rateLimit, tooManyRequests, withParserSlot } from "@/lib/rate-limit";
+import { BusyError, parserBusy, rateLimit, withParserSlot } from "@/lib/rate-limit";
 import { getExtractor } from "@/services/extraction";
 import {
   CONSENT_TEXT_VERSION,
@@ -51,7 +51,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   } catch (cause) {
     if (cause instanceof ConsentRequiredError) return fail(400, "consent_required");
     if (cause instanceof MedicalDocumentError) return fail(422, "medical_document");
-    if (cause instanceof BusyError) return tooManyRequests(5);
+    if (cause instanceof BusyError) return parserBusy();
     if (cause instanceof PdfParseError) return parseFailureResponse(cause);
     return fail(502, "extraction_failed");
   }
