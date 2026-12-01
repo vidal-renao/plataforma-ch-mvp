@@ -323,13 +323,12 @@
     "city": "City"
   },
   "parse": {
-    "busy": "The reader is busy. The document is saved; read it again in a few seconds.",
+    "busy": "The reader is busy. Try again in a few seconds.",
     "rate_limited": "Too many requests. Wait a minute and try again.",
     "parse_timeout": "Reading the PDF took too long. Try again or enter the values by hand.",
     "parse_memory": "The PDF is too large or complex to read. Enter the values by hand.",
     "invalid_pdf": "The PDF is damaged or invalid and cannot be read.",
     "encrypted_pdf": "The PDF is password-protected and cannot be read.",
-    "unreadable": "The PDF could not be read. Enter the values by hand.",
-    "parser_unavailable": "The reader is short of resources. Try again in a few seconds."
+    "unreadable": "The PDF could not be read. Enter the values by hand."
   }
 }

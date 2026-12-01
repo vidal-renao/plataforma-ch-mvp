@@ -1,2 +1,3 @@
-import { parentPort, workerData } from "node:worker_threads";
-parentPort.postMessage({ ok: true, rows: [{ env: Object.keys(process.env), bytes: workerData.bytes.length }] });
+export async function run(bytes) {
+  return { ok: true, rows: [{ env: Object.keys(process.env), bytes: bytes.length }] };
+}

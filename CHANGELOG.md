@@ -1,5 +1,10 @@
 # Changelog
 
+## Gate 1, bloqueador 1 — subproceso por lectura (2026-12-01, sin publicar)
+- EARS-SEC-002: cada PDF se lee en un subproceso efímero (`child_process.fork` de `pdf-child.mjs`) con modelo de permisos de Node 24 (lectura solo de arranque, vigilante, tarea y pdf.js; sin escritura ni procesos hijos), entorno vacío y montón limitado. Sustituye al `worker_thread`. **Requiere Node >= 24** (`engines` y README).
+- Vigilante dentro del hijo (hilo propio, 50 ms): corta con SIGKILL si su RSS crece más de 384 MB o pasa el plazo duro de 12 s, y deja una marca en una tubería para que el padre lo distinga de un fallo (en Windows SIGKILL llega como código 1). El padre mata al hijo en `finally` y a los 10 s.
+- Contrato: el exceso de memoria (RSS, montón, aborto) es 413 `parse_memory`; el tiempo, 503 con `Retry-After`; se elimina `overloaded`/`parser_unavailable`.
+
 ## Sprint Pre-Gate 1 (2026-11-29, sin publicar)
 - EARS-SEC-002: el PDF se lee en un `worker_thread` nuevo por documento (montón 128/32 MB, corte a 10 s, vigilancia de memoria). Es protección de recursos del proceso, no un sandbox de seguridad.
 - EARS-SEC-002: 10 peticiones por minuto, usuario y ruta de lectura; 2 lecturas simultáneas y 1 por usuario; 429 con `Retry-After`.

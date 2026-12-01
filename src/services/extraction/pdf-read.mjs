@@ -1,10 +1,9 @@
 /**
- * Lectura de un PDF DENTRO de un worker_thread (ver `pdf-text.ts`, que fija los límites). Recibe los bytes y
- * devuelve filas de texto con su posición. No necesita red ni entorno y no escribe en consola.
- * El worker limita recursos; NO es un sandbox de seguridad.
+ * Lectura de un PDF dentro del subproceso efímero (ver `pdf-text.ts` y `pdf-child.mjs`, que fijan los límites).
+ * Recibe los bytes y devuelve filas de texto con su posición, o la categoría del fallo. No necesita red ni entorno
+ * y no escribe en consola.
  * JavaScript plano a propósito: Node lo ejecuta igual con `next dev`, `next start` y Vitest, sin empaquetar.
  */
-import { parentPort, workerData } from "node:worker_threads";
 
 const MAX_PAGES = 10;
 const MAX_ITEMS = 5_000;
@@ -13,11 +12,6 @@ const MAX_ROW_TEXT = 400;
 /** Presupuesto de lectura entre bloques; el corte duro lo pone quien lanza el worker. */
 const MAX_MS = 8_000;
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
-
-// la librería no debe pedir nada: se anula `fetch` (precaución, no impide otras vías de red)
-globalThis.fetch = () => {
-  throw new Error("network is disabled");
-};
 
 class TooSlow extends Error {}
 
@@ -52,8 +46,8 @@ function toRows(items, page, width, height) {
   });
 }
 
-async function read(bytes) {
-  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+async function read(bytes, pdfjsUrl) {
+  const pdfjs = await import(pdfjsUrl);
   const task = pdfjs.getDocument({ data: bytes, disableFontFace: true, useSystemFonts: false, isEvalSupported: false, verbosity: 0 });
   const deadline = Date.now() + MAX_MS;
   try {
@@ -86,17 +80,24 @@ async function read(bytes) {
   }
 }
 
-try {
-  parentPort.postMessage({ ok: true, rows: await read(workerData.bytes) });
-} catch (error) {
-  // solo la categoría: el mensaje original puede citar el contenido
-  const kind =
-    error instanceof TooSlow
-      ? "timeout"
-      : error?.name === "PasswordException"
-        ? "encrypted"
-        : error instanceof RangeError && /allocation/i.test(error.message)
-          ? "memory"
-          : "invalid";
-  parentPort.postMessage({ ok: false, kind });
+/** @returns {Promise<{ ok: true, rows: unknown[] } | { ok: false, kind: string }>} */
+export async function run(bytes, { pdfjsUrl }) {
+  // la librería no debe pedir nada: se anula `fetch` (precaución; la red solo la impide el aislamiento del proceso)
+  globalThis.fetch = () => {
+    throw new Error("network is disabled");
+  };
+  try {
+    return { ok: true, rows: await read(bytes, pdfjsUrl) };
+  } catch (error) {
+    // solo la categoría: el mensaje original puede citar el contenido
+    const kind =
+      error instanceof TooSlow
+        ? "timeout"
+        : error?.name === "PasswordException"
+          ? "encrypted"
+          : error instanceof RangeError && /allocation/i.test(error.message)
+            ? "memory"
+            : "invalid";
+    return { ok: false, kind };
+  }
 }

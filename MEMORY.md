@@ -49,7 +49,7 @@ Fase 3: 274 unitarios, 196 pgTAP, 20 de API/RLS local, 31 E2E (26 principales, 2
 ## Antes de Gate 1 (añadido en Fase 3)
 - [x] Probar el parser local con documentos reales (Gate 0, 2026-11-28).
 - [x] (1) Parser PDF aislado en `worker_thread` con límites y rate limiting (2026-11-29). Auditoría independiente (subagente Opus, 2026-11-29): sin críticos; 2 altos y 4 medios. `npm run verify` salida 0: 352 unitarios, 222 pgTAP, 20 API/RLS, 35 E2E (27 + 2 + 6).
-- [ ] **BLOQUEADOR Gate 1:** un proceso hijo dedicado por lectura, con memoria medida y limitada por lectura y permisos restringidos (auditoría A1, M1, M2).
+- [x] Bloqueador 1 (2026-12-01): subproceso efímero por lectura (`pdf-child.mjs`) con `--permission`, entorno vacío, vigilante de RSS en el hijo y 413 por memoria. **Requiere Node >= 24.** Sin reauditar hasta la auditoría Opus de este cambio; la red del hijo no se bloquea. `npm run verify` salida 0: 356 unitarios, 222 pgTAP, 20 API/RLS, 35 E2E (`docs/evidence/gate1-child-final-verification.txt`).
 - [ ] **BLOQUEADOR Gate 1:** control de abuso avanzado: presupuesto de CPU de parser por usuario y límite por IP/subred; con registro abierto, pocas cuentas monopolizan el lector (A2).
 - [ ] Bajos de la misma auditoría: limitador cuadrático con >1000 usuarios activos; "ocupado" se anuncia como límite de frecuencia; análisis y subida comparten turno; sin cuota de almacenamiento; tests débiles o sin cubrir.
 - [ ] Antes de desplegar: rate limit y turnos en almacén compartido (hoy en memoria por instancia); comprobar el trazado del worker y de pdf.js en el entorno de destino.

@@ -323,13 +323,12 @@
     "city": "Ort"
   },
   "parse": {
-    "busy": "Der Leser ist gerade ausgelastet. Das Dokument ist gespeichert; lesen Sie es in einigen Sekunden erneut.",
+    "busy": "Der Leser ist gerade ausgelastet. Versuchen Sie es in einigen Sekunden erneut.",
     "rate_limited": "Zu viele Anfragen. Warten Sie eine Minute und versuchen Sie es erneut.",
     "parse_timeout": "Das Lesen des PDF dauerte zu lange. Versuchen Sie es erneut oder erfassen Sie die Werte von Hand.",
     "parse_memory": "Das PDF ist zu gross oder zu komplex zum Lesen. Erfassen Sie die Werte von Hand.",
     "invalid_pdf": "Das PDF ist beschädigt oder ungültig und kann nicht gelesen werden.",
     "encrypted_pdf": "Das PDF ist passwortgeschützt und kann nicht gelesen werden.",
-    "unreadable": "Das PDF konnte nicht gelesen werden. Erfassen Sie die Werte von Hand.",
-    "parser_unavailable": "Der Leser ist ausgelastet. Versuchen Sie es in einigen Sekunden erneut."
+    "unreadable": "Das PDF konnte nicht gelesen werden. Erfassen Sie die Werte von Hand."
   }
 }

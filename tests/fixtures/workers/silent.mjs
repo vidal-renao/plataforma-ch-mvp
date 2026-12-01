@@ -1,1 +1,3 @@
-process.exit(0);
+export async function run() {
+  process.exit(0);
+}

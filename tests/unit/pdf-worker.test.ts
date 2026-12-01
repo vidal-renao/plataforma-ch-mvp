@@ -1,4 +1,4 @@
-/** Sprint Pre-Gate 1 (EARS-SEC-002, DOC-002): el PDF se lee en un worker con límites duros. */
+/** Gate 1 (EARS-SEC-002, DOC-002): cada PDF se lee en un subproceso efímero con permisos, memoria y tiempo limitados. */
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { localExtractor } from "@/services/extraction/local-parser";
@@ -32,7 +32,7 @@ function encryptedPdf(): Uint8Array {
   );
 }
 
-describe("lectura a través del worker real", () => {
+describe("lectura a través del subproceso real", () => {
   it.each([
     ["tabla Basis | Ansatz", TABLE_PAYSLIP, 5],
     ["tabla semanal", WEEKLY_PAYSLIP, 8],
@@ -40,6 +40,11 @@ describe("lectura a través del worker real", () => {
     const bytes = await swissPdf(rows, { size: 8, step: 20 });
     const result = await localExtractor.extract({ bytes, mime: "application/pdf", docType: "otro" });
     expect(proposalsFrom(result)).toHaveLength(count);
+  });
+
+  it("acepta un Buffer de Node (readFile) igual que un Uint8Array", async () => {
+    const bytes = Buffer.from(await small());
+    expect((await readPdfRows(bytes)).length).toBeGreaterThan(0);
   });
 
   it("no consume los bytes del llamante", async () => {
@@ -59,46 +64,93 @@ describe("lectura a través del worker real", () => {
   });
 });
 
-describe("límites duros", () => {
-  it("timeout: el worker se corta y la llamada termina", async () => {
+/** Esperar a que un PID deje de existir (el padre lo mata en `finally`). */
+const gone = async (pid: number) => {
+  for (let i = 0; i < 40; i++) {
+    try {
+      process.kill(pid, 0);
+    } catch {
+      return true;
+    }
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  return false;
+};
+const spawned = () => {
+  const pids: number[] = [];
+  return { pids, onSpawn: (pid: number) => pids.push(pid) };
+};
+
+describe("límites duros del subproceso", () => {
+  it("timeout: el padre lo mata y la llamada termina", async () => {
     const started = Date.now();
-    expect(await kind(readPdfRows(await small(), { script: fixture("loop"), timeoutMs: 500 }))).toBe("timeout");
+    const { pids, onSpawn } = spawned();
+    expect(await kind(readPdfRows(await small(), { script: fixture("loop"), timeoutMs: 500, onSpawn }))).toBe("timeout");
     expect(Date.now() - started).toBeLessThan(5_000);
+    expect(await gone(pids[0]!)).toBe(true);
   });
 
-  it("montón agotado: no tumba el proceso", async () => {
-    const options = { script: fixture("heap"), resourceLimits: { maxOldGenerationSizeMb: 32, maxYoungGenerationSizeMb: 8 } };
-    expect(await kind(readPdfRows(await small(), options))).toBe("memory");
+  it("plazo duro del vigilante: si el padre no actúa, el hijo se corta solo y es timeout", async () => {
+    const started = Date.now();
+    const options = { script: fixture("loop"), timeoutMs: 8_000, hardDeadlineMs: 600 };
+    expect(await kind(readPdfRows(await small(), options))).toBe("timeout");
+    expect(Date.now() - started).toBeLessThan(4_000);
   });
 
-  it("memoria fuera del montón: la corta el vigilante, sin culpar al PDF (mide todo el proceso)", async () => {
-    expect(await kind(readPdfRows(await small(), { script: fixture("buffers"), maxRssGrowthMb: 200 }))).toBe("overloaded");
+  it("montón agotado: no tumba el proceso y es 'memory'", async () => {
+    expect(await kind(readPdfRows(await small(), { script: fixture("heap"), maxHeapMb: 32 }))).toBe("memory");
   });
 
-  it.each(["crash", "silent"])("worker que falla (%s)", async (name) => {
+  it("memoria fuera del montón: la corta el vigilante del hijo y es 'memory' (413)", async () => {
+    const { pids, onSpawn } = spawned();
+    expect(await kind(readPdfRows(await small(), { script: fixture("buffers"), maxRssGrowthMb: 200, onSpawn }))).toBe("memory");
+    expect(await gone(pids[0]!)).toBe(true);
+  });
+
+  it.each(["crash", "silent", "unhandled"])("hijo que falla (%s): 'failed', no se confunde con el corte del vigilante", async (name) => {
     expect(await kind(readPdfRows(await small(), { script: fixture(name) }))).toBe("failed");
   });
 
-  it("el worker no recibe variables de entorno (ni claves)", async () => {
+  it("el hijo no recibe variables de entorno (ni claves)", async () => {
+    process.env.GATE1_TEST_SECRET = "no-debe-llegar";
     const [row] = (await readPdfRows(await small(), { script: fixture("env") })) as unknown as [{ env: string[]; bytes: number }];
-    expect(row.env).toEqual([]);
+    delete process.env.GATE1_TEST_SECRET;
+    // Windows añade por su cuenta variables del sistema (rutas y usuario), nunca las del padre
+    const system = /^(HOMEDRIVE|HOMEPATH|LOGONSERVER|PATH|SYSTEMDRIVE|SYSTEMROOT|TEMP|TMP|USERDOMAIN|USERNAME|USERPROFILE|WINDIR|COMSPEC|PATHEXT|NODE_.*)$/i;
+    expect(row.env.filter((name) => !system.test(name))).toEqual([]);
+    expect(row.env).not.toContain("GATE1_TEST_SECRET");
     expect(row.bytes).toBeGreaterThan(0);
   });
 
-  it("muchas lecturas seguidas no dejan nada vivo", async () => {
+  it("el hijo no puede leer archivos del proyecto (modelo de permisos de Node 24)", async () => {
+    const [row] = (await readPdfRows(await small(), { script: fixture("reads-env-file") })) as unknown as [{ results: Record<string, string> }];
+    expect(row.results).toEqual({ pkg: "ERR_ACCESS_DENIED", env: "ERR_ACCESS_DENIED", memory: "ERR_ACCESS_DENIED" });
+  });
+
+  it("una bomba de memoria de un usuario no bloquea ni afecta a la lectura simultánea de otro", async () => {
+    const bytes = await swissPdf(TABLE_PAYSLIP, { size: 8, step: 20 });
+    const bomb = kind(readPdfRows(await small(), { script: fixture("buffers"), maxRssGrowthMb: 200 }));
+    const loop = kind(readPdfRows(await small(), { script: fixture("loop"), timeoutMs: 1_500 }));
+    const real = readPdfRows(bytes);
+    const [bombKind, loopKind, rows] = await Promise.all([bomb, loop, real]);
+    expect(bombKind).toBe("memory");
+    expect(loopKind).toBe("timeout");
+    expect(rows.length).toBeGreaterThan(3);
+  });
+
+  it("muchas lecturas seguidas no dejan ningún proceso vivo", async () => {
     const bytes = await small();
-    const before = process.getActiveResourcesInfo().filter((r) => /Timeout|Worker|MessagePort/i.test(r)).length;
-    for (let i = 0; i < 6; i++) await readPdfRows(bytes);
-    await new Promise((r) => setTimeout(r, 200));
-    const after = process.getActiveResourcesInfo().filter((r) => /Timeout|Worker|MessagePort/i.test(r)).length;
-    expect(after).toBeLessThanOrEqual(before + 1);
+    const { pids, onSpawn } = spawned();
+    for (let i = 0; i < 6; i++) await readPdfRows(bytes, { onSpawn });
+    expect(pids).toHaveLength(6);
+    expect(new Set(pids).size).toBe(6);
+    for (const pid of pids) expect(await gone(pid)).toBe(true);
   });
 });
 
 describe("respuesta HTTP sin detalles internos", () => {
   it.each([
     ["timeout", 503, "parse_timeout"],
-    ["overloaded", 503, "parser_unavailable"],
     ["memory", 413, "parse_memory"],
     ["invalid", 422, "invalid_pdf"],
     ["encrypted", 422, "encrypted_pdf"],

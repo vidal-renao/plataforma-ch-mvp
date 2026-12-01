@@ -6,8 +6,11 @@ const config: NextConfig = {
   // la ruta de exportación lee estas fuentes en ejecución
   outputFileTracingIncludes: {
     "/api/export": ["./node_modules/dejavu-fonts-ttf/ttf/DejaVuSans{,-Bold}.ttf"],
-    // el worker del parser se carga desde disco, no del paquete compilado
-    "/api/documents/**": ["./src/services/extraction/pdf-worker.mjs", "./node_modules/pdfjs-dist/legacy/build/{pdf,pdf.worker}.mjs"],
+    // el subproceso del parser se carga desde disco, no del paquete compilado
+    "/api/documents/**": [
+      "./src/services/extraction/pdf-{child,watchdog,read}.mjs",
+      "./node_modules/pdfjs-dist/legacy/build/{pdf,pdf.worker}.mjs",
+    ],
   },
   // las rutas /api fijan sus propias cabeceras
   headers: async () => [

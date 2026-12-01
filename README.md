@@ -2,6 +2,8 @@
 
 Herramienta de orientación; no es asesoría jurídica ni resolución oficial. **No desplegar sin Gate 1.**
 
+**Requiere Node.js >= 24** (el parser de PDF usa el modelo de permisos `--permission`, estable desde Node 24; el despliegue en destino debe cumplirlo).
+
 ```
 npm install
 # copiar .env.example a .env.local con los valores de: npx supabase status -o env

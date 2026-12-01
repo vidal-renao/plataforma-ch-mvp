@@ -68,3 +68,13 @@
 - No había fechas, importes ni lecturas del navegador implicados.
 - Pendiente, distinto del #418 y anterior a este sprint: el inicio de sesión se queda a veces en `/es/login` pese a la respuesta 303. En 300 intentos alternados: 1 sin los cambios, 1 con ellos.
 - La guarda es `tests/e2e/hydration.spec.ts` (condición determinista sobre el payload). El arreglo del provider depende del orden de serialización de las props: revisar al actualizar Next.
+
+## Gate 1, bloqueador 1: subproceso por lectura (2026-12-01)
+- Sustituye al `worker_thread`. Un `fork` de `pdf-child.mjs` por documento; el padre lo mata con SIGKILL en `finally`. **Requiere Node >= 24** (`engines`, README): el modelo de permisos `--permission` es estable desde esa versión; el destino debe cumplirlo.
+- Permisos del hijo: lectura solo de `pdf-child.mjs`, `pdf-watchdog.mjs`, la tarea y `node_modules/pdfjs-dist/legacy/build`; sin escritura, sin procesos hijos. Probado: no puede leer `package.json`, `.env.local` ni otros archivos del proyecto. **La red no se bloquea** (Node no la restringe): no es un sandbox completo.
+- `--allow-worker` existe solo para el vigilante (pdf.js en Node ejecuta su "worker" falso en el mismo hilo). Efecto: el código que procesa el PDF también podría crear workers, que no ganan permisos de disco.
+- Sondeo del RSS de otro PID descartado: en Windows exige lanzar `tasklist` (170-460 ms) o PowerShell (~2,4 s). El vigilante vive en el hijo (hilo propio, cada 50 ms); no lo detiene un bucle síncrono del hilo principal.
+- En Windows, `process.kill(pid, "SIGKILL")` sobre uno mismo llega al padre como código 1 sin señal, igual que una excepción. Por eso el vigilante escribe una marca (`M` memoria, `T` plazo) en la tubería 3 antes de matarse. Sin marca y sin respuesta: aborto por montón agotado (código 134 o "heap out of memory" en stderr) = `memory`; cualquier otra salida = `failed`. El arranque envía los fallos no capturados por IPC y sale con código 2.
+- Contrato: 413 `parse_memory` para exceso de RSS, montón agotado o aborto; 503 solo por tiempo (el padre a 10 s, el vigilante a 12 s si el padre desaparece). Se eliminan `overloaded` y `parser_unavailable`.
+- Límites: montón 128 MB, crecimiento de RSS 384 MB sobre el arranque del hijo. Con 2 lecturas simultáneas como máximo (turnos existentes) el peor caso son ~2 x (128 + 384) MB.
+- Sin reauditar: este cambio no ha pasado por auditoría independiente.
