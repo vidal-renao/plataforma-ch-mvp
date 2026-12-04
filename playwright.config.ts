@@ -1,4 +1,5 @@
 import { execSync } from "node:child_process";
+import { randomInt } from "node:crypto";
 import { defineConfig, devices } from "@playwright/test";
 
 // Claves del Supabase LOCAL, leídas en cada ejecución. NEXT_PUBLIC_* se incrusta al compilar.
@@ -7,13 +8,18 @@ const local = Object.fromEntries(
     (m) => [m[1]!, m[2]!],
   ),
 );
+// `next start` es un build de producción: exige la configuración de los límites de abuso (Gate 1, N2). El
+// secreto es solo de tests; la cabecera la pone el navegador de los tests (en Vercel, la del proxy).
+export const abuseEnv = {
+  TRUSTED_IP_HEADER: "x-test-client-ip",
+  ABUSE_KEY_SECRET: "e2e-only-abuse-key-secret-0000000000",
+};
 const env = {
   NEXT_PUBLIC_SUPABASE_URL: local.API_URL!,
   NEXT_PUBLIC_SUPABASE_ANON_KEY: local.ANON_KEY!,
   SUPABASE_SERVICE_ROLE_KEY: local.SERVICE_ROLE_KEY!,
   EXTRACTION_PROVIDER: "mock",
-  // Gate 1, bloqueador 2: cabecera de IP de confianza solo para probar el límite de altas (en Vercel, la suya)
-  TRUSTED_IP_HEADER: "x-test-client-ip",
+  ...abuseEnv,
 };
 Object.assign(process.env, env);
 
@@ -21,7 +27,8 @@ const PORT = 3217;
 
 export default defineConfig({
   testDir: "tests/e2e",
-  use: { baseURL: `http://localhost:${PORT}` },
+  // una IP de cliente propia de esta ejecución: sin ella el alta desde la interfaz se rechaza (N3)
+  use: { baseURL: `http://localhost:${PORT}`, extraHTTPHeaders: { "x-test-client-ip": `10.${randomInt(256)}.${randomInt(256)}.${randomInt(1, 255)}` } },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
     command: `npx next build && npx next start -p ${PORT}`,

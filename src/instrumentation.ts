@@ -1,7 +1,13 @@
-/** Al arrancar el servidor: en producción, sin la configuración de los límites de abuso no se sirve nada. */
+/**
+ * Al arrancar el servidor (despliegues y builds de producción): sin la configuración de los límites de abuso, o
+ * con el alta pública de Supabase abierta, no se sirve nada.
+ */
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
-  const { abuseConfigError } = await import("./lib/abuse-config");
-  const error = abuseConfigError(process.env);
+  const { abuseConfigError, signupClosedError, startupChecksRequired } = await import("./lib/abuse-config");
+  if (!startupChecksRequired(process.env)) return;
+  const error =
+    abuseConfigError(process.env) ??
+    (await signupClosedError(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "", process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? ""));
   if (error) throw new Error(error);
 }

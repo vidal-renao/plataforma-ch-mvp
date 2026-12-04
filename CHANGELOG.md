@@ -4,6 +4,7 @@
 - EARS-SEC-002: presupuesto de tiempo de lector por usuario, IP y subred en Postgres (`abuse_charges`, migración `20261204000000_abuse_budget.sql`, solo service_role, claves HMAC, 1 h). Reserva atómica de 15 s al entrar (`abuse_budget_take`, bloqueo por clave) y ajuste al tiempo real fuera del turno (`abuse_budget_settle`, plazo 2 s). 429 `parser_budget` con `Retry-After` exacto; la subida guarda sin análisis.
 - Registro: alta pública de Supabase cerrada (`enable_signup = false`); las cuentas las crea el servidor (`admin.createUser`) tras el límite de 5/h por IP y 20/h por subred. IP solo desde `TRUSTED_IP_HEADER`.
 - Producción exige `TRUSTED_IP_HEADER` y `ABUSE_KEY_SECRET` (>= 32): sin ellos el servidor no arranca (`src/instrumentation.ts`).
+- Re-auditoría Opus (N1-N3): la exigencia se extiende a previews de Vercel y a `next start`; el arranque comprueba que el alta pública de Supabase está cerrada; sin IP válida el alta se rechaza.
 
 ## Gate 1, bloqueador 1 — correcciones de la auditoría Opus (2026-12-01, sin publicar)
 - C1: el hijo corre con `cwd` en un directorio temporal vacío (un worker del hijo leía `.env.local`). A1: `--no-experimental-sqlite`.

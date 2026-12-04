@@ -17,7 +17,7 @@ import { adminClient } from "@/lib/supabase/admin";
 import { abuseConfigError, abuseSecret, type AbuseEnv } from "./abuse-config";
 import { clientIp, networkOf } from "./client-ip";
 
-export { abuseConfigError } from "./abuse-config";
+export { abuseConfigError, signupClosedError } from "./abuse-config";
 
 export const PARSER_BUDGET = { windowMs: 10 * 60_000, userMs: 60_000, ipMs: 180_000, netMs: 600_000 };
 /** Lo más que puede durar una lectura: plazo del padre (10 s) + gracia tras el SIGKILL (3 s) + margen. */
@@ -176,7 +176,7 @@ export async function gateParser(headers: Headers, userId: string): Promise<{ bl
   }
 }
 
-/** Altas por IP y subred: reserva atómica del intento. Almacén caído o configuración incompleta: `unavailable`. */
+/** Altas por IP y subred: reserva atómica del intento. Almacén caído, configuración incompleta o IP ilegible: `unavailable`. */
 export async function allowSignup(
   headers: Headers,
   store: BudgetStore = defaultStore(),
@@ -184,8 +184,15 @@ export async function allowSignup(
 ): Promise<"ok" | "limited" | "unavailable"> {
   try {
     if (abuseConfigError(env)) return "unavailable";
-    const limits = signupLimits(clientIp(headers, env.TRUSTED_IP_HEADER), env.TRUSTED_IP_HEADER ? abuseSecret(env) : undefined);
-    if (limits.length === 0) return "ok";
+    // sin cabecera de confianza (solo en desarrollo) no hay IP que limitar
+    if (!env.TRUSTED_IP_HEADER) return "ok";
+    const ip = clientIp(headers, env.TRUSTED_IP_HEADER);
+    // N3: cabecera configurada pero sin IP válida: cerrado, nunca un alta sin límite
+    if (!ip) {
+      console.warn("abuse budget: signup without a valid client IP; refused");
+      return "unavailable";
+    }
+    const limits = signupLimits(ip, abuseSecret(env));
     return (await store.take(limits, 1, SIGNUP_BUDGET.windowMs)).retryAfter > 0 ? "limited" : "ok";
   } catch {
     return "unavailable";

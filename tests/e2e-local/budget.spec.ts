@@ -14,7 +14,7 @@ test("presupuesto agotado: analizar 429 parser_budget con Retry-After; la nómin
     method: "POST",
     headers: { apikey: service, Authorization: `Bearer ${service}`, "Content-Type": "application/json" },
     body: JSON.stringify({
-      p_keys: [budgetKey("parse-user", account.id, service)],
+      p_keys: [budgetKey("parse-user", account.id, process.env.ABUSE_KEY_SECRET!)],
       p_limits: [PARSER_BUDGET.userMs],
       p_units: PARSER_BUDGET.userMs,
       p_window_ms: PARSER_BUDGET.windowMs,

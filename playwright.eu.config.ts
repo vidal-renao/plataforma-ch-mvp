@@ -3,7 +3,7 @@
  * extracción, las peticiones directas van sin consentimiento y el servidor arranca sin credenciales.
  */
 import { defineConfig } from "@playwright/test";
-import base from "./playwright.config";
+import base, { abuseEnv } from "./playwright.config";
 
 const PORT = 3218;
 const nowhere = "./no-aws-credentials";
@@ -22,6 +22,7 @@ export default defineConfig({
       NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL!,
       NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
       SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY!,
+      ...abuseEnv,
       EXTRACTION_PROVIDER: "bedrock-eu",
       EXTRACTION_REGION: "eu-west-1",
       EXTRACTION_MODEL: "",

@@ -1,6 +1,6 @@
 /** E2E con el proveedor predeterminado (parser local): sin envíos y sin coste. */
 import { defineConfig } from "@playwright/test";
-import base from "./playwright.config";
+import base, { abuseEnv } from "./playwright.config";
 
 const PORT = 3219;
 
@@ -18,6 +18,7 @@ export default defineConfig({
       NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL!,
       NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
       SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY!,
+      ...abuseEnv,
       EXTRACTION_PROVIDER: "local-parser",
     },
   },

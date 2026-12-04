@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import {
   abuseConfigError,
+  signupClosedError,
   allowSignup,
   budgetKey,
   createMemoryStore,
@@ -47,11 +48,28 @@ describe("claves", () => {
 describe("configuración en producción (M2, B1)", () => {
   it("en producción exige cabecera de IP y un secreto propio de al menos 32 caracteres", () => {
     expect(abuseConfigError({})).toBeNull();
-    expect(abuseConfigError({ VERCEL_ENV: "preview" })).toBeNull();
+    expect(abuseConfigError({ NODE_ENV: "development" })).toBeNull();
     expect(abuseConfigError({ VERCEL_ENV: "production", ABUSE_KEY_SECRET: SECRET })).toMatch(/TRUSTED_IP_HEADER/);
     expect(abuseConfigError({ VERCEL_ENV: "production", TRUSTED_IP_HEADER: "x-vercel-forwarded-for" })).toMatch(/ABUSE_KEY_SECRET/);
     expect(abuseConfigError({ VERCEL_ENV: "production", TRUSTED_IP_HEADER: "x-vercel-forwarded-for", ABUSE_KEY_SECRET: "corto" })).toMatch(/ABUSE_KEY_SECRET/);
     expect(abuseConfigError({ VERCEL_ENV: "production", TRUSTED_IP_HEADER: "x-vercel-forwarded-for", ABUSE_KEY_SECRET: SECRET })).toBeNull();
+  });
+
+  it("N2: también en previews de Vercel y en cualquier build de producción (next start), no solo en VERCEL_ENV=production", () => {
+    for (const env of [{ VERCEL_ENV: "preview" }, { VERCEL_ENV: "development" }, { NODE_ENV: "production" }]) {
+      expect(abuseConfigError(env)).toMatch(/TRUSTED_IP_HEADER/);
+      expect(abuseConfigError({ ...env, TRUSTED_IP_HEADER: "x-vercel-forwarded-for", ABUSE_KEY_SECRET: SECRET })).toBeNull();
+    }
+  });
+
+  it("N1: comprueba en Supabase que el alta pública está cerrada; sin respuesta clara, error", async () => {
+    const answer = (body: unknown, ok = true) => (async () => new Response(JSON.stringify(body), { status: ok ? 200 : 500 })) as typeof fetch;
+    const args = ["http://127.0.0.1:54321", "anon"] as const;
+    expect(await signupClosedError(...args, answer({ disable_signup: true }))).toBeNull();
+    expect(await signupClosedError(...args, answer({ disable_signup: false }))).toMatch(/signup/i);
+    expect(await signupClosedError(...args, answer({}))).toMatch(/signup/i);
+    expect(await signupClosedError(...args, answer({ disable_signup: true }, false))).toMatch(/signup/i);
+    expect(await signupClosedError(...args, (async () => { throw new Error("down"); }) as typeof fetch)).toMatch(/signup/i);
   });
 });
 
@@ -196,5 +214,13 @@ describe("altas por IP (el registro corre en el servidor)", () => {
     expect(await allowSignup(from("6.6.6.6"), broken, env)).toBe("unavailable");
     expect(await allowSignup(from("6.6.6.6"), createMemoryStore(), { TRUSTED_IP_HEADER: "x-vercel-forwarded-for" })).toBe("unavailable");
     expect(await allowSignup(new Headers(), createMemoryStore(), { VERCEL_ENV: "production" })).toBe("unavailable");
+  });
+
+  it("N3: con cabecera de confianza configurada pero sin IP válida, el alta se rechaza (nunca sin límite)", async () => {
+    const store = createMemoryStore();
+    for (const value of [null, "", "::1", "0.0.0.0", "fe80::1%eth0", "basura"]) {
+      const headers = new Headers(value === null ? {} : { "x-vercel-forwarded-for": value });
+      expect(await allowSignup(headers, store, env)).toBe("unavailable");
+    }
   });
 });
