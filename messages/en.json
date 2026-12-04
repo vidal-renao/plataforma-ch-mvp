@@ -170,7 +170,24 @@
     "signup": "Create account",
     "error": "Could not sign in. Check your details.",
     "limited": "Too many new accounts from this network. Try again later.",
-    "too_many": "Too many sign-in attempts. Wait a few minutes and try again."
+    "too_many": "Too many sign-in attempts. Wait a few minutes and try again.",
+    "forgot": "Forgot your password?"
+  },
+  "recovery": {
+    "title": "Reset your password",
+    "intro": "We will send you a link to set a new password. Open it in this same browser.",
+    "email": "Email",
+    "submit": "Send link",
+    "sent": "If the account exists, we have sent you a link. It expires in one hour.",
+    "limited": "Too many link requests. Try again later.",
+    "error": "The link could not be sent. Try again later.",
+    "link": "The link is invalid or has already been used. Request a new one.",
+    "back": "Back to sign in",
+    "reset_title": "New password",
+    "password": "New password (at least 10 characters)",
+    "save": "Save password",
+    "expired": "The link has expired or this session did not come from it. Request a new link.",
+    "save_error": "The password could not be saved. Try another one."
   },
   "documents": {
     "title": "Documents",

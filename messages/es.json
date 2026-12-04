@@ -170,7 +170,24 @@
     "signup": "Crear cuenta",
     "error": "No se pudo acceder. Revisa los datos.",
     "limited": "Demasiadas cuentas nuevas desde esta red. Inténtalo más tarde.",
-    "too_many": "Demasiados intentos de acceso. Espera unos minutos y vuelve a intentarlo."
+    "too_many": "Demasiados intentos de acceso. Espera unos minutos y vuelve a intentarlo.",
+    "forgot": "¿Olvidaste la contraseña?"
+  },
+  "recovery": {
+    "title": "Recuperar la contraseña",
+    "intro": "Te enviaremos un enlace para fijar una contraseña nueva. Ábrelo en este mismo navegador.",
+    "email": "Correo",
+    "submit": "Enviar enlace",
+    "sent": "Si la cuenta existe, te hemos enviado un enlace. Caduca en una hora.",
+    "limited": "Demasiadas peticiones de enlace. Inténtalo más tarde.",
+    "error": "No se pudo enviar el enlace. Inténtalo más tarde.",
+    "link": "El enlace no es válido o ya se usó. Pide otro.",
+    "back": "Volver al acceso",
+    "reset_title": "Nueva contraseña",
+    "password": "Contraseña nueva (mínimo 10 caracteres)",
+    "save": "Guardar contraseña",
+    "expired": "El enlace ha caducado o esta sesión no viene de él. Pide un enlace nuevo.",
+    "save_error": "No se pudo guardar la contraseña. Prueba con otra."
   },
   "documents": {
     "title": "Documentos",

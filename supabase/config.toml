@@ -161,7 +161,8 @@ site_url = "http://127.0.0.1:3000"
 # The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
 # external_url = ""
 # A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-additional_redirect_urls = ["https://127.0.0.1:3000"]
+# Gate 1: destino del enlace de recuperación en los servidores de E2E. En producción, solo el dominio propio.
+additional_redirect_urls = ["https://127.0.0.1:3000", "http://localhost:3217/api/auth/callback**", "http://localhost:3218/api/auth/callback**", "http://localhost:3219/api/auth/callback**"]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
 jwt_expiry = 3600
 # JWT issuer URL. If not set, defaults to auth.external_url.
@@ -228,9 +229,11 @@ double_confirm_changes = true
 # If enabled, users need to confirm their email address before signing in.
 enable_confirmations = false
 # If enabled, users will need to reauthenticate or have logged in recently to change their password.
-secure_password_change = false
+# Gate 1 (revisión Opus): cambiar la contraseña con una sesión antigua exige reautenticación
+secure_password_change = true
 # Controls the minimum amount of time that must pass before sending another signup confirmation or password reset email.
-max_frequency = "1s"
+# Gate 1: como en producción (60 s); con 1 s no se veía el oráculo de enumeración por el límite de GoTrue
+max_frequency = "60s"
 # Number of characters used in the email OTP.
 otp_length = 6
 # Number of seconds before the email OTP expires (defaults to 1 hour).

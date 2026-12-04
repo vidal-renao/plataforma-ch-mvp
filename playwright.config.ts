@@ -14,16 +14,17 @@ export const abuseEnv = {
   TRUSTED_IP_HEADER: "x-test-client-ip",
   ABUSE_KEY_SECRET: "e2e-only-abuse-key-secret-0000000000",
 };
+const PORT = 3217;
 const env = {
+  APP_ORIGIN: `http://localhost:${PORT}`,
   NEXT_PUBLIC_SUPABASE_URL: local.API_URL!,
   NEXT_PUBLIC_SUPABASE_ANON_KEY: local.ANON_KEY!,
   SUPABASE_SERVICE_ROLE_KEY: local.SERVICE_ROLE_KEY!,
   EXTRACTION_PROVIDER: "mock",
   ...abuseEnv,
 };
-Object.assign(process.env, env);
-
-const PORT = 3217;
+// MAILPIT_URL: buzón de Supabase local, para leer el email de recuperación en los tests
+Object.assign(process.env, env, { MAILPIT_URL: local.MAILPIT_URL ?? local.INBUCKET_URL });
 
 export default defineConfig({
   testDir: "tests/e2e",

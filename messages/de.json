@@ -170,7 +170,24 @@
     "signup": "Konto erstellen",
     "error": "Anmeldung nicht möglich. Bitte Angaben prüfen.",
     "limited": "Zu viele neue Konten aus diesem Netz. Versuchen Sie es später erneut.",
-    "too_many": "Zu viele Anmeldeversuche. Warten Sie einige Minuten und versuchen Sie es erneut."
+    "too_many": "Zu viele Anmeldeversuche. Warten Sie einige Minuten und versuchen Sie es erneut.",
+    "forgot": "Passwort vergessen?"
+  },
+  "recovery": {
+    "title": "Passwort zurücksetzen",
+    "intro": "Wir senden Ihnen einen Link, mit dem Sie ein neues Passwort festlegen. Öffnen Sie ihn in diesem Browser.",
+    "email": "E-Mail",
+    "submit": "Link senden",
+    "sent": "Falls das Konto existiert, haben wir Ihnen einen Link gesendet. Er ist eine Stunde gültig.",
+    "limited": "Zu viele Link-Anfragen. Versuchen Sie es später erneut.",
+    "error": "Der Link konnte nicht gesendet werden. Versuchen Sie es später erneut.",
+    "link": "Der Link ist ungültig oder wurde bereits verwendet. Fordern Sie einen neuen an.",
+    "back": "Zurück zur Anmeldung",
+    "reset_title": "Neues Passwort",
+    "password": "Neues Passwort (mindestens 10 Zeichen)",
+    "save": "Passwort speichern",
+    "expired": "Der Link ist abgelaufen oder diese Sitzung stammt nicht von ihm. Fordern Sie einen neuen Link an.",
+    "save_error": "Das Passwort konnte nicht gespeichert werden. Versuchen Sie ein anderes."
   },
   "documents": {
     "title": "Dokumente",

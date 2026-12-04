@@ -214,22 +214,56 @@ export function signinLimits(email: string, ip: string | null, key?: string): Li
   return [...limits, { key: budgetKey("signin-ip", host, key), limit: SIGNIN_BUDGET.ip }, { key: budgetKey("signin-net", net, key), limit: SIGNIN_BUDGET.net }];
 }
 
-/**
- * Reserva un intento. Sin IP válida se limita solo por cuenta (una cabecera ausente no cierra el acceso a todos);
- * almacén caído o configuración incompleta: `unavailable` (cerrado).
- */
-export async function guardSignin(
+/** Reserva un intento de una acción de cuenta; `unavailable` si no se puede comprobar (cerrado). */
+async function guardAttempt(
   headers: Headers,
-  email: string,
-  store: BudgetStore = defaultStore(),
-  env: AbuseEnv = process.env,
+  limitsFor: (ip: string | null, key: string) => Limit[],
+  windowMs: number,
+  store: BudgetStore,
+  env: AbuseEnv,
 ): Promise<{ status: "ok"; charge: BudgetCharge } | { status: "limited" | "unavailable" }> {
   try {
     if (abuseConfigError(env)) return { status: "unavailable" };
     const ip = env.TRUSTED_IP_HEADER ? clientIp(headers, env.TRUSTED_IP_HEADER) : null;
-    const { retryAfter, ids } = await store.take(signinLimits(email, ip, abuseSecret(env)), 1, SIGNIN_BUDGET.windowMs);
+    const { retryAfter, ids } = await store.take(limitsFor(ip, abuseSecret(env)), 1, windowMs);
     return retryAfter > 0 ? { status: "limited" } : { status: "ok", charge: chargeFor(store, ids, SETTLE_TIMEOUT_MS) };
   } catch {
     return { status: "unavailable" };
+  }
+}
+
+/**
+ * Reserva un intento. Sin IP válida se limita solo por cuenta (una cabecera ausente no cierra el acceso a todos);
+ * almacén caído o configuración incompleta: `unavailable` (cerrado).
+ */
+export const guardSignin = (headers: Headers, email: string, store: BudgetStore = defaultStore(), env: AbuseEnv = process.env) =>
+  guardAttempt(headers, (ip, key) => signinLimits(email, ip, key), SIGNIN_BUDGET.windowMs, store, env);
+
+/**
+ * Enlaces de recuperación: cada uno envía un email, así que se limitan por dirección (spam a un tercero) y por IP
+ * y subred (spam a muchos). Cuentan también las direcciones inexistentes: el límite no revela si la cuenta existe.
+ */
+export const RESET_BUDGET = { windowMs: 60 * 60_000, email: 3, ip: 10, net: 30 };
+
+export function resetLimits(email: string, ip: string | null, key?: string): Limit[] {
+  const limits = [{ key: budgetKey("reset-email", email.trim().toLowerCase(), key), limit: RESET_BUDGET.email }];
+  if (!ip) return limits;
+  const { host, net } = networkOf(ip);
+  return [...limits, { key: budgetKey("reset-ip", host, key), limit: RESET_BUDGET.ip }, { key: budgetKey("reset-net", net, key), limit: RESET_BUDGET.net }];
+}
+
+export const guardReset = (headers: Headers, email: string, store: BudgetStore = defaultStore(), env: AbuseEnv = process.env) =>
+  guardAttempt(headers, (ip, key) => resetLimits(email, ip, key), RESET_BUDGET.windowMs, store, env);
+
+/** Tras recuperar la contraseña, los fallos de la acción contra esa cuenta dejan de contar. */
+export async function clearSigninFailures(email: string): Promise<void> {
+  try {
+    const { error } = await adminClient()
+      .from("abuse_charges")
+      .delete()
+      .eq("key", budgetKey("signin-account", email.trim().toLowerCase()));
+    if (error) throw error;
+  } catch {
+    console.warn("recovery: sign-in failures not cleared");
   }
 }

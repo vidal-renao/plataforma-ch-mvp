@@ -1,7 +1,7 @@
 -- Gate 1: hook "Password Verification Attempt" de Supabase. Límite de fallos por cuenta DENTRO de GoTrue: cubre
 -- también POST /auth/v1/token directo (la clave anon es pública), que no pasa por la acción de servidor.
 begin;
-select plan(25);
+select plan(28);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-0000000000d1', 'd1@hook.test'),
@@ -20,6 +20,10 @@ select ok(has_sequence_privilege('supabase_auth_admin', 'public.auth_password_fa
 select ok(not has_table_privilege('service_role', 'public.auth_password_failures', 'select'), 'service_role no lee los fallos');
 select ok(not has_sequence_privilege('service_role', 'public.auth_password_failures_id_seq', 'usage'), 'service_role no usa la secuencia');
 select ok(not has_function_privilege('service_role', 'public.hook_password_verification_attempt(jsonb)', 'execute'), 'service_role no ejecuta el hook');
+-- recuperación: el servidor borra los fallos de la cuenta tras fijar la contraseña, sin leer nada más
+select ok(has_table_privilege('service_role', 'public.auth_password_failures', 'delete'), 'service_role borra fallos (recuperación)');
+select ok(has_column_privilege('service_role', 'public.auth_password_failures', 'user_id', 'select'), 'filtrando solo por cuenta');
+select ok(not has_column_privilege('service_role', 'public.auth_password_failures', 'failed_at', 'select'), 'sin leer cuándo falló');
 set local role authenticated;
 select throws_ok($$ select count(*) from public.auth_password_failures $$, '42501', null, 'authenticated no lee los fallos');
 reset role;

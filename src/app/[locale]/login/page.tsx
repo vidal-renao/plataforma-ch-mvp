@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { authenticate } from "./actions";
 
@@ -30,6 +31,7 @@ export default async function LoginPage({
         <button name="intent" value="signin" className="btn-primary">{t("signin")}</button>
         <button name="intent" value="signup" className="btn">{t("signup")}</button>
       </form>
+      <Link href={`/${locale}/forgot`} className="mt-3 inline-block underline">{t("forgot")}</Link>
     </section>
   );
 }

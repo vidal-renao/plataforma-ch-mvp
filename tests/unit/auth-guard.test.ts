@@ -14,6 +14,14 @@ describe("EARS-SEC-002 — rutas protegidas", () => {
     expect(loginRedirect(`/${l}/login`, true)).toBe(`/${l}`);
   });
 
+  it("recuperación: pedir el enlace es público; fijar la contraseña exige la sesión del enlace", () => {
+    expect(loginRedirect("/es/forgot", false)).toBeNull();
+    expect(loginRedirect("/es/forgot", true)).toBe("/es");
+    expect(loginRedirect("/es/reset", false)).toBe("/es/login");
+    expect(loginRedirect("/es/reset", true)).toBeNull();
+    expect(loginRedirect("/es/forgot-x", false)).toBe("/es/login");
+  });
+
   it("un prefijo parecido a login no es público", () => {
     expect(loginRedirect("/es/login-x", false)).toBe("/es/login");
     expect(loginRedirect("/es/export/login", false)).toBe("/es/login");
