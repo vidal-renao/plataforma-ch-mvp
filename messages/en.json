@@ -329,6 +329,7 @@
     "parse_memory": "The PDF is too large or complex to read. Enter the values by hand.",
     "invalid_pdf": "The PDF is damaged or invalid and cannot be read.",
     "encrypted_pdf": "The PDF is password-protected and cannot be read.",
-    "unreadable": "The PDF could not be read. Enter the values by hand."
+    "unreadable": "The PDF could not be read. Enter the values by hand.",
+    "parser_unavailable": "The reader is temporarily unavailable. Try again in a few seconds."
   }
 }

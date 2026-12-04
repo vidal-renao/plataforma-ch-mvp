@@ -86,6 +86,12 @@ export async function run(bytes, { pdfjsUrl }) {
   globalThis.fetch = () => {
     throw new Error("network is disabled");
   };
+  // sin la librería (paquete incompleto) no es un fallo del documento
+  try {
+    await import(pdfjsUrl);
+  } catch {
+    return { ok: false, kind: "unavailable" };
+  }
   try {
     return { ok: true, rows: await read(bytes, pdfjsUrl) };
   } catch (error) {

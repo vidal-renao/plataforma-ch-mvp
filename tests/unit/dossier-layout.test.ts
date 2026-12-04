@@ -84,7 +84,8 @@ describe("T3.10 — maquetación", { timeout: 30_000 }, () => {
         if (data) expect(rows.some((r) => r.includes(de.dossier.columns.accrual))).toBe(true);
       }
     }
-  });
+    // 7 lecturas reales, cada una en su propio proceso (~1 s en Windows): con carga ajena el plazo por defecto no basta
+  }, 120_000);
 
   it("la carta va rellenada: remitente, destinatario con dirección y fecha de hoy", async () => {
     const all = await pages(await renderDossierPdf(model(), de));

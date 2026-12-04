@@ -13,7 +13,7 @@ export default defineConfig({
     command: `npx next build && npx next start -p ${PORT}`,
     url: `http://localhost:${PORT}/de/login`,
     reuseExistingServer: false,
-    timeout: 240_000,
+    timeout: 600_000,
     env: {
       NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL!,
       NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,

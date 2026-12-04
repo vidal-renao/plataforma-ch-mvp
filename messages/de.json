@@ -329,6 +329,7 @@
     "parse_memory": "Das PDF ist zu gross oder zu komplex zum Lesen. Erfassen Sie die Werte von Hand.",
     "invalid_pdf": "Das PDF ist beschädigt oder ungültig und kann nicht gelesen werden.",
     "encrypted_pdf": "Das PDF ist passwortgeschützt und kann nicht gelesen werden.",
-    "unreadable": "Das PDF konnte nicht gelesen werden. Erfassen Sie die Werte von Hand."
+    "unreadable": "Das PDF konnte nicht gelesen werden. Erfassen Sie die Werte von Hand.",
+    "parser_unavailable": "Der Leser ist gerade nicht verfügbar. Versuchen Sie es in einigen Sekunden erneut."
   }
 }

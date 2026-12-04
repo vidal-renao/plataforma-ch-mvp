@@ -24,9 +24,17 @@ new Worker(new URL("./pdf-watchdog.mjs", import.meta.url), {
   workerData: { maxRssGrowthMb: Number(maxRssGrowthMb), hardDeadlineMs: Number(hardDeadlineMs) },
 });
 
+// el padre distingue "no llegó a arrancar" (configuración, 503) de un fallo de la lectura (422)
+process.send({ ready: true });
+
 process.once("message", async ({ bytes }) => {
+  let run;
   try {
-    const { run } = await import(pathToFileURL(task).href);
+    ({ run } = await import(pathToFileURL(task).href));
+  } catch {
+    return reply({ ok: false, kind: "unavailable" });
+  }
+  try {
     reply(await run(bytes, { pdfjsUrl }));
   } catch {
     fail();

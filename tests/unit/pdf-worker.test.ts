@@ -1,8 +1,10 @@
 /** Gate 1 (EARS-SEC-002, DOC-002): cada PDF se lee en un subproceso efímero con permisos, memoria y tiempo limitados. */
+import { existsSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { localExtractor } from "@/services/extraction/local-parser";
-import { MAX_PDF_BYTES, PdfParseError, readPdfRows, type PdfErrorKind } from "@/services/extraction/pdf-text";
+import { classifyExit, MAX_PDF_BYTES, PdfParseError, readPdfRows, type PdfErrorKind } from "@/services/extraction/pdf-text";
 import { proposalsFrom } from "@/services/ingestion/auto-propose";
 import { parseFailure, parseFailureResponse } from "@/services/extraction/failure";
 import { TABLE_PAYSLIP, WEEKLY_PAYSLIP } from "../fixtures/swiss-gav";
@@ -111,20 +113,42 @@ describe("límites duros del subproceso", () => {
     expect(await kind(readPdfRows(await small(), { script: fixture(name) }))).toBe("failed");
   });
 
+  /** Los fixtures de datos llevan su resultado serializado en `text` de la primera fila. */
+  const data = async (name: string, options: Parameters<typeof readPdfRows>[1] = {}) =>
+    JSON.parse((await readPdfRows(await small(), { script: fixture(name), ...options }))[0]!.text) as Record<string, unknown>;
+
   it("el hijo no recibe variables de entorno (ni claves)", async () => {
     process.env.GATE1_TEST_SECRET = "no-debe-llegar";
-    const [row] = (await readPdfRows(await small(), { script: fixture("env") })) as unknown as [{ env: string[]; bytes: number }];
+    const row = (await data("env")) as { env: string[]; bytes: number };
     delete process.env.GATE1_TEST_SECRET;
-    // Windows añade por su cuenta variables del sistema (rutas y usuario), nunca las del padre
-    const system = /^(HOMEDRIVE|HOMEPATH|LOGONSERVER|PATH|SYSTEMDRIVE|SYSTEMROOT|TEMP|TMP|USERDOMAIN|USERNAME|USERPROFILE|WINDIR|COMSPEC|PATHEXT|NODE_.*)$/i;
-    expect(row.env.filter((name) => !system.test(name))).toEqual([]);
-    expect(row.env).not.toContain("GATE1_TEST_SECRET");
+    // lo único que llega es lo que Windows añade por su cuenta (rutas y usuario): lista exacta (B2)
+    const system = new Set(["HOMEDRIVE", "HOMEPATH", "LOGONSERVER", "PATH", "SYSTEMDRIVE", "SYSTEMROOT", "TEMP", "USERDOMAIN", "USERNAME", "USERPROFILE", "WINDIR"]);
+    expect(row.env.filter((name) => !system.has(name.toUpperCase()))).toEqual([]);
     expect(row.bytes).toBeGreaterThan(0);
   });
 
   it("el hijo no puede leer archivos del proyecto (modelo de permisos de Node 24)", async () => {
-    const [row] = (await readPdfRows(await small(), { script: fixture("reads-env-file") })) as unknown as [{ results: Record<string, string> }];
-    expect(row.results).toEqual({ pkg: "ERR_ACCESS_DENIED", env: "ERR_ACCESS_DENIED", memory: "ERR_ACCESS_DENIED" });
+    expect(await data("reads-env-file")).toEqual({ pkg: "ERR_ACCESS_DENIED", env: "ERR_ACCESS_DENIED", memory: "ERR_ACCESS_DENIED" });
+  });
+
+  it("C1: un worker creado por el hijo tampoco lee .env.local ni el proyecto (cwd vacío y dedicado)", async () => {
+    const result = await data("worker-escape");
+    expect(result).toEqual({ env: "ERR_ACCESS_DENIED", pkg: "ERR_ACCESS_DENIED", relative: expect.any(String), list: "ERR_ACCESS_DENIED", cwdList: expect.any(String) });
+    // la ruta relativa y el listado del cwd no devuelven nunca contenido del proyecto
+    expect(result.relative).not.toBe("READ");
+  });
+
+  it("C1: el hijo corre en un directorio temporal propio y vacío, que desaparece al terminar", async () => {
+    const first = (await data("cwd")) as { cwd: string };
+    const second = (await data("cwd")) as { cwd: string };
+    expect(first.cwd.startsWith(os.tmpdir())).toBe(true);
+    expect(first.cwd).not.toBe(process.cwd());
+    expect(first.cwd).not.toBe(second.cwd);
+    expect(existsSync(first.cwd)).toBe(false);
+  });
+
+  it("A1: node:sqlite no se puede cargar en el hijo", async () => {
+    expect(await data("sqlite")).toEqual({ sqlite: "ERR_UNKNOWN_BUILTIN_MODULE" });
   });
 
   it("una bomba de memoria de un usuario no bloquea ni afecta a la lectura simultánea de otro", async () => {
@@ -141,16 +165,62 @@ describe("límites duros del subproceso", () => {
   it("muchas lecturas seguidas no dejan ningún proceso vivo", async () => {
     const bytes = await small();
     const { pids, onSpawn } = spawned();
-    for (let i = 0; i < 6; i++) await readPdfRows(bytes, { onSpawn });
+    for (let i = 0; i < 6; i++) {
+      await readPdfRows(bytes, { onSpawn });
+      // la lectura solo termina con su hijo ya muerto (Windows puede reutilizar PID, por eso no se compara unicidad)
+      expect(() => process.kill(pids[i]!, 0)).toThrow();
+    }
     expect(pids).toHaveLength(6);
-    expect(new Set(pids).size).toBe(6);
-    for (const pid of pids) expect(await gone(pid)).toBe(true);
+  });
+});
+
+describe("M1: fallos de configuración son temporales (503), no del documento", () => {
+  it("el hijo ni arranca (opción desconocida, como Node sin --permission)", async () => {
+    expect(await kind(readPdfRows(await small(), { extraExecArgv: ["--opcion-que-no-existe"] }))).toBe("unavailable");
+  });
+
+  it("la tarea no se puede cargar (archivo ausente del paquete)", async () => {
+    expect(await kind(readPdfRows(await small(), { script: fixture("no-existe") }))).toBe("unavailable");
+  });
+});
+
+describe("M4: la respuesta del hijo se valida", () => {
+  it.each(["bad-shape", "bad-kind", "huge-rows", "double-message"])("%s → failed controlado", async (name) => {
+    expect(await kind(readPdfRows(await small(), { script: fixture(name) }))).toBe("failed");
+  });
+});
+
+describe("M3: el turno se libera con el hijo ya muerto", () => {
+  it("al rechazar por timeout o memoria, el PID ya no existe en ese mismo instante", async () => {
+    for (const [name, options] of [["loop", { timeoutMs: 400 }], ["buffers", { maxRssGrowthMb: 200 }]] as const) {
+      const { pids, onSpawn } = spawned();
+      await kind(readPdfRows(await small(), { script: fixture(name), onSpawn, ...options }));
+      expect(() => process.kill(pids[0]!, 0)).toThrow();
+    }
+  });
+});
+
+describe("clasificación de la salida (M1, M2)", () => {
+  const base = { ready: true, timedOut: false, mark: "", code: 1 as number | null, signal: null as string | null, stderr: "" };
+  it.each([
+    ["marca de memoria", { mark: "M" }, "memory"],
+    ["marca de plazo", { mark: "T" }, "timeout"],
+    ["el padre venció el plazo", { timedOut: true }, "timeout"],
+    ["aborto en Linux (SIGABRT)", { code: null, signal: "SIGABRT" }, "memory"],
+    ["aborto en Windows (134)", { code: 134 }, "memory"],
+    ["montón agotado en stderr", { stderr: "FATAL ERROR: Reached heap limit Allocation failed" }, "memory"],
+    ["salió sin responder y sin marca", { code: 0 }, "failed"],
+    ["murió por señal sin marca (OOM killer)", { code: null, signal: "SIGKILL" }, "unavailable"],
+    ["murió antes de arrancar", { ready: false, code: 9 }, "unavailable"],
+  ] as const)("%s → %s", (_, over, expected) => {
+    expect(classifyExit({ ...base, ...over })).toBe(expected);
   });
 });
 
 describe("respuesta HTTP sin detalles internos", () => {
   it.each([
     ["timeout", 503, "parse_timeout"],
+    ["unavailable", 503, "parser_unavailable"],
     ["memory", 413, "parse_memory"],
     ["invalid", 422, "invalid_pdf"],
     ["encrypted", 422, "encrypted_pdf"],

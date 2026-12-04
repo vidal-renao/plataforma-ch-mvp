@@ -4,6 +4,8 @@ import { PdfParseError, type PdfErrorKind } from "./pdf-text";
 const RESPONSES: Record<PdfErrorKind, { status: number; code: string }> = {
   // temporal: se puede reintentar
   timeout: { status: 503, code: "parse_timeout" },
+  // la máquina o la configuración, no el documento (Node antiguo, falta un archivo, sin recursos para lanzar el hijo)
+  unavailable: { status: 503, code: "parser_unavailable" },
   // propios del documento (el hijo es de una sola lectura: el exceso de memoria es atribuible a él)
   memory: { status: 413, code: "parse_memory" },
   invalid: { status: 422, code: "invalid_pdf" },

@@ -1,5 +1,10 @@
 # Changelog
 
+## Gate 1, bloqueador 1 — correcciones de la auditoría Opus (2026-12-01, sin publicar)
+- C1: el hijo corre con `cwd` en un directorio temporal vacío (un worker del hijo leía `.env.local`). A1: `--no-experimental-sqlite`.
+- M1: `unavailable` (503 `parser_unavailable`) para fallos de arranque o de configuración. M2/M3: decisión en `close`, SIGABRT = memoria, turno liberado con el hijo muerto. M4: respuesta del hijo validada con Zod, un solo mensaje.
+- Riesgos residuales aceptados y documentados: señales entre procesos del mismo usuario (A2) y red del hijo.
+
 ## Gate 1, bloqueador 1 — subproceso por lectura (2026-12-01, sin publicar)
 - EARS-SEC-002: turno de lectura ocupado = 503 con `Retry-After` (429 solo para la frecuencia); la subida espera hasta 20 s por turno frente a 5 s del análisis.
 - EARS-SEC-002: cada PDF se lee en un subproceso efímero (`child_process.fork` de `pdf-child.mjs`) con modelo de permisos de Node 24 (lectura solo de arranque, vigilante, tarea y pdf.js; sin escritura ni procesos hijos), entorno vacío y montón limitado. Sustituye al `worker_thread`. **Requiere Node >= 24** (`engines` y README).
