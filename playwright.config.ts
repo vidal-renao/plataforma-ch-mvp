@@ -12,6 +12,8 @@ const env = {
   NEXT_PUBLIC_SUPABASE_ANON_KEY: local.ANON_KEY!,
   SUPABASE_SERVICE_ROLE_KEY: local.SERVICE_ROLE_KEY!,
   EXTRACTION_PROVIDER: "mock",
+  // Gate 1, bloqueador 2: cabecera de IP de confianza solo para probar el límite de altas (en Vercel, la suya)
+  TRUSTED_IP_HEADER: "x-test-client-ip",
 };
 Object.assign(process.env, env);
 

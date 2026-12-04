@@ -11,11 +11,12 @@ export default async function LoginPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("auth");
+  const { error } = await searchParams;
 
   return (
     <section className="card mx-auto max-w-sm">
       <h1>{t("title")}</h1>
-      {(await searchParams).error && <p role="alert" className="mt-2 text-red-700">{t("error")}</p>}
+      {error && <p role="alert" className="mt-2 text-red-700">{t(error === "limited" ? "limited" : "error")}</p>}
       <form action={authenticate} className="mt-3 grid gap-3">
         <input type="hidden" name="locale" value={locale} />
         <label>

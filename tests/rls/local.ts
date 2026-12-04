@@ -25,10 +25,19 @@ export const call = (path: string, token: string, init: RequestInit = {}) =>
   });
 
 export async function signUp(): Promise<Session> {
-  const res = await call("/auth/v1/signup", anon, {
+  // el alta pública está cerrada (Gate 1, M4): la cuenta la crea service_role, como en el servidor
+  const email = `${randomUUID()}@example.test`;
+  const password = randomUUID();
+  const created = await call("/auth/v1/admin/users", serviceKey, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email: `${randomUUID()}@example.test`, password: randomUUID() }),
+    body: JSON.stringify({ email, password, email_confirm: true }),
+  });
+  if (!created.ok) throw new Error(`admin create: ${created.status}`);
+  const res = await call("/auth/v1/token?grant_type=password", anon, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
   });
   const body = (await res.json()) as { access_token: string; user: { id: string } };
   return { token: body.access_token, id: body.user.id };

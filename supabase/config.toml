@@ -174,7 +174,9 @@ enable_refresh_token_rotation = true
 # Requires enable_refresh_token_rotation = true.
 refresh_token_reuse_interval = 10
 # Allow/disallow new user signups to your project.
-enable_signup = true
+# Gate 1 (bloqueador 2, M4): cerrado. Las cuentas solo las crea el servidor (`admin.createUser`) tras el límite
+# de altas por IP; si estuviera abierto, cualquiera podría saltárselo llamando a /auth/v1/signup directamente.
+enable_signup = false
 # Allow/disallow anonymous sign-ins to your project.
 enable_anonymous_sign_ins = false
 # Allow/disallow testing manual linking of accounts

@@ -29,7 +29,9 @@ export interface Account {
 export async function createAccount(): Promise<Account & { token: string }> {
   const email = `${randomUUID()}@example.test`;
   const password = randomUUID();
-  const res = await send("/auth/v1/signup", process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, "POST", { email, password });
+  // el alta pública está cerrada (Gate 1, M4): la cuenta la crea service_role, como en el servidor
+  await send("/auth/v1/admin/users", process.env.SUPABASE_SERVICE_ROLE_KEY!, "POST", { email, password, email_confirm: true });
+  const res = await send("/auth/v1/token?grant_type=password", process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, "POST", { email, password });
   const body = (await res.json()) as { access_token: string; user: { id: string } };
   return { email, password, id: body.user.id, token: body.access_token };
 }

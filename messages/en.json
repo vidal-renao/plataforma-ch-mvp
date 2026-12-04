@@ -168,7 +168,8 @@
     "password": "Password (at least 10 characters)",
     "signin": "Sign in",
     "signup": "Create account",
-    "error": "Could not sign in. Check your details."
+    "error": "Could not sign in. Check your details.",
+    "limited": "Too many new accounts from this network. Try again later."
   },
   "documents": {
     "title": "Documents",
@@ -330,6 +331,7 @@
     "invalid_pdf": "The PDF is damaged or invalid and cannot be read.",
     "encrypted_pdf": "The PDF is password-protected and cannot be read.",
     "unreadable": "The PDF could not be read. Enter the values by hand.",
-    "parser_unavailable": "The reader is temporarily unavailable. Try again in a few seconds."
+    "parser_unavailable": "The reader is temporarily unavailable. Try again in a few seconds.",
+    "parser_budget": "You have used up your reading allowance for now. Try again in a few minutes or enter the values by hand."
   }
 }

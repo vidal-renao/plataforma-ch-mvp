@@ -4,6 +4,7 @@ export const PARSE_CODES: readonly string[] = [
   "rate_limited",
   "parse_timeout",
   "parser_unavailable",
+  "parser_budget",
   "parse_memory",
   "invalid_pdf",
   "encrypted_pdf",

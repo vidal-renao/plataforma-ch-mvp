@@ -1,7 +1,10 @@
 /**
- * Frecuencia por usuario y lecturas de PDF simultáneas, EN MEMORIA del proceso. Con varias instancias (o
- * serverless) cada una lleva su cuenta: antes de desplegar hace falta un almacén compartido.
+ * Frecuencia por usuario y lecturas de PDF simultáneas, EN MEMORIA del proceso (cada instancia lleva su cuenta).
+ * El límite que sí se comparte entre instancias es el presupuesto de tiempo de lector (`parser-budget.ts`),
+ * cobrado aquí al soltar el turno.
  */
+import type { BudgetCharge } from "./parser-budget";
+
 export const PARSE_RATE = { limit: 10, windowMs: 60_000 };
 const PARSE_SLOTS = { max: 2, maxQueue: 8, waitMs: 5_000 };
 /** La subida ya guardó el documento y no es interactiva: espera lo que dura una lectura entera. */
@@ -101,14 +104,33 @@ export function rateLimit(bucket: Bucket, userId: string): Response | null {
   return result.ok ? null : tooManyRequests(result.retryAfter);
 }
 
-/** Turno propio del usuario y, dentro de él, uno de los globales. */
-export async function withParserSlot<T>(userId: string, task: () => Promise<T>, options: { waitMs?: number } = {}): Promise<T> {
+/**
+ * Turno propio del usuario y, dentro de él, uno de los globales. Con `charge`, la reserva del presupuesto se
+ * ajusta al tiempo ocupado en el turno global (0 si no llegó a leer), con cualquier resultado, FUERA del turno:
+ * un almacén lento no retiene el lector.
+ */
+export async function withParserSlot<T>(
+  userId: string,
+  task: () => Promise<T>,
+  options: { waitMs?: number; charge?: BudgetCharge; now?: () => number } = {},
+): Promise<T> {
   const { slots, users } = state();
   const own = users.get(userId) ?? createSemaphore(USER_SLOTS);
   users.set(userId, own);
+  const now = options.now ?? Date.now;
+  let elapsed = 0;
+  const timed = async () => {
+    const started = now();
+    try {
+      return await task();
+    } finally {
+      elapsed = Math.max(1, now() - started);
+    }
+  };
   try {
-    return await own.run(() => slots.run(task, options.waitMs), options.waitMs);
+    return await own.run(() => slots.run(timed, options.waitMs), options.waitMs);
   } finally {
     if (own.idle()) users.delete(userId);
+    await options.charge?.settle(elapsed);
   }
 }

@@ -168,7 +168,8 @@
     "password": "Contraseña (mínimo 10 caracteres)",
     "signin": "Iniciar sesión",
     "signup": "Crear cuenta",
-    "error": "No se pudo acceder. Revisa los datos."
+    "error": "No se pudo acceder. Revisa los datos.",
+    "limited": "Demasiadas cuentas nuevas desde esta red. Inténtalo más tarde."
   },
   "documents": {
     "title": "Documentos",
@@ -330,6 +331,7 @@
     "invalid_pdf": "El PDF está dañado o no es válido y no se puede leer.",
     "encrypted_pdf": "El PDF está protegido con contraseña y no se puede leer.",
     "unreadable": "No se pudo leer el PDF. Introduce los valores a mano.",
-    "parser_unavailable": "El lector no está disponible ahora. Inténtalo de nuevo en unos segundos."
+    "parser_unavailable": "El lector no está disponible ahora. Inténtalo de nuevo en unos segundos.",
+    "parser_budget": "Has agotado por ahora tu cupo de lectura. Inténtalo dentro de unos minutos o introduce los valores a mano."
   }
 }

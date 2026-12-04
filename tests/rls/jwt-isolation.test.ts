@@ -5,6 +5,7 @@
 import { execSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
+import { signUp } from "./local";
 
 const env = Object.fromEntries(
   [...execSync("npx supabase status -o env", { stdio: ["ignore", "pipe", "ignore"] }).toString().matchAll(/^(\w+)="(.*)"/gm)].map(
@@ -20,16 +21,6 @@ const call = (path: string, token: string, init: RequestInit = {}) =>
     ...init,
     headers: { apikey: anon, Authorization: `Bearer ${token}`, ...(init.headers ?? {}) },
   });
-
-async function signUp() {
-  const res = await call("/auth/v1/signup", anon, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email: `${randomUUID()}@example.test`, password: randomUUID() }),
-  });
-  const body = (await res.json()) as { access_token: string; user: { id: string } };
-  return { token: body.access_token, id: body.user.id };
-}
 
 describe("EARS-SEC-002 — aislamiento con JWT reales", () => {
   let a: { token: string; id: string };

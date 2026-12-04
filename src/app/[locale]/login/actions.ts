@@ -1,8 +1,11 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { routing } from "@/i18n/routing";
+import { allowSignup } from "@/lib/parser-budget";
+import { adminClient } from "@/lib/supabase/admin";
 import { serverClient } from "@/lib/supabase/server";
 
 const Form = z.object({
@@ -19,11 +22,17 @@ export async function authenticate(formData: FormData) {
   const fail = `/${locale}/login?error=1`;
   if (!parsed.success) redirect(fail);
   const { intent, email, password } = parsed.data;
+  if (intent === "signup") {
+    // Gate 1, bloqueador 2: límite de altas por IP y subred ANTES de crear nada. El alta pública de Supabase está
+    // cerrada (`enable_signup = false`): solo este camino crea cuentas, así que el límite no se puede saltar.
+    const allowed = await allowSignup(await headers());
+    if (allowed === "limited") redirect(`/${locale}/login?error=limited`);
+    if (allowed !== "ok") redirect(fail);
+    const { error } = await adminClient().auth.admin.createUser({ email, password, email_confirm: true });
+    if (error) redirect(fail);
+  }
   const supabase = await serverClient();
-  const { data, error } =
-    intent === "signup"
-      ? await supabase.auth.signUp({ email, password })
-      : await supabase.auth.signInWithPassword({ email, password });
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error || !data.session) redirect(fail);
   redirect(`/${locale}`);
 }

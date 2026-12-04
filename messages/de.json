@@ -168,7 +168,8 @@
     "password": "Passwort (mind. 10 Zeichen)",
     "signin": "Anmelden",
     "signup": "Konto erstellen",
-    "error": "Anmeldung nicht möglich. Bitte Angaben prüfen."
+    "error": "Anmeldung nicht möglich. Bitte Angaben prüfen.",
+    "limited": "Zu viele neue Konten aus diesem Netz. Versuchen Sie es später erneut."
   },
   "documents": {
     "title": "Dokumente",
@@ -330,6 +331,7 @@
     "invalid_pdf": "Das PDF ist beschädigt oder ungültig und kann nicht gelesen werden.",
     "encrypted_pdf": "Das PDF ist passwortgeschützt und kann nicht gelesen werden.",
     "unreadable": "Das PDF konnte nicht gelesen werden. Erfassen Sie die Werte von Hand.",
-    "parser_unavailable": "Der Leser ist gerade nicht verfügbar. Versuchen Sie es in einigen Sekunden erneut."
+    "parser_unavailable": "Der Leser ist gerade nicht verfügbar. Versuchen Sie es in einigen Sekunden erneut.",
+    "parser_budget": "Sie haben Ihr Lesekontingent für den Moment aufgebraucht. Versuchen Sie es in einigen Minuten erneut oder geben Sie die Werte von Hand ein."
   }
 }

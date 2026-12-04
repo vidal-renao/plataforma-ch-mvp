@@ -133,7 +133,7 @@ describe("saturación y espera de la subida", () => {
 describe("mensajes", () => {
   it("todos los códigos en DE/EN/ES", () => {
     for (const m of [de, en, es]) {
-      expect(Object.keys(m.parse).sort()).toEqual(["busy", "encrypted_pdf", "invalid_pdf", "parse_memory", "parse_timeout", "parser_unavailable", "rate_limited", "unreadable"]);
+      expect(Object.keys(m.parse).sort()).toEqual(["busy", "encrypted_pdf", "invalid_pdf", "parse_memory", "parse_timeout", "parser_budget", "parser_unavailable", "rate_limited", "unreadable"]);
     }
   });
 });
