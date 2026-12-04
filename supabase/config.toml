@@ -216,11 +216,12 @@ token_verifications = 30
 # Number of Web3 logins that can be made in a 5 minute interval per IP address.
 web3 = 30
 
-# Configure one of the supported captcha providers: `hcaptcha`, `turnstile`.
-# [auth.captcha]
-# enabled = true
-# provider = "hcaptcha"
-# secret = ""
+# Gate 1: captcha (Cloudflare Turnstile) en los endpoints públicos de Auth. En local, la clave secreta de PRUEBA de
+# Cloudflare (pública, siempre acepta su token de prueba); en el proyecto remoto, la real (Auth > Bot protection).
+[auth.captcha]
+enabled = true
+provider = "turnstile"
+secret = "1x0000000000000000000000000000000AA"
 
 [auth.email]
 # Allow/disallow new user signups via email to your project.

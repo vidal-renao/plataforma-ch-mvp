@@ -4,7 +4,7 @@
  */
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
-import { createAccount, signIn } from "./helpers";
+import { CAPTCHA, captchaReady, createAccount, signIn } from "./helpers";
 
 const api = () => process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const mailpit = () => process.env.MAILPIT_URL!;
@@ -13,7 +13,8 @@ const tokenAttempt = (email: string, password: string) =>
   fetch(`${api()}/auth/v1/token?grant_type=password`, {
     method: "POST",
     headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
+    // con captcha válido: lo que se prueba es el hook
+    body: JSON.stringify({ email, password, ...CAPTCHA }),
   });
 
 /** Enlace del último email de recuperación recibido por esa dirección (Mailpit de Supabase local). */
@@ -38,6 +39,7 @@ async function requestLink(page: Page, email: string) {
   await page.getByRole("link", { name: "¿Olvidaste la contraseña?" }).click();
   await expect(page).toHaveURL("/es/forgot");
   await page.locator('input[name="email"]').fill(email);
+  await captchaReady(page);
   await page.getByRole("button", { name: "Enviar enlace" }).click();
   await expect(page.getByRole("status").filter({ hasText: "Si la cuenta existe" })).toBeVisible();
 }

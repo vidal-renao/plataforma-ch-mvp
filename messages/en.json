@@ -171,7 +171,10 @@
     "error": "Could not sign in. Check your details.",
     "limited": "Too many new accounts from this network. Try again later.",
     "too_many": "Too many sign-in attempts. Wait a few minutes and try again.",
-    "forgot": "Forgot your password?"
+    "forgot": "Forgot your password?",
+    "created": "Account created. Please sign in.",
+    "captcha": "We could not verify that you are not a robot. Please try again.",
+    "captcha_notice": "Abuse protection: Cloudflare Turnstile receives your IP address and technical browser data."
   },
   "recovery": {
     "title": "Reset your password",
@@ -187,7 +190,8 @@
     "password": "New password (at least 10 characters)",
     "save": "Save password",
     "expired": "The link has expired or this session did not come from it. Request a new link.",
-    "save_error": "The password could not be saved. Try another one."
+    "save_error": "The password could not be saved. Try another one.",
+    "captcha": "We could not verify that you are not a robot. Please try again."
   },
   "documents": {
     "title": "Documents",

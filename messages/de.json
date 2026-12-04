@@ -171,7 +171,10 @@
     "error": "Anmeldung nicht möglich. Bitte Angaben prüfen.",
     "limited": "Zu viele neue Konten aus diesem Netz. Versuchen Sie es später erneut.",
     "too_many": "Zu viele Anmeldeversuche. Warten Sie einige Minuten und versuchen Sie es erneut.",
-    "forgot": "Passwort vergessen?"
+    "forgot": "Passwort vergessen?",
+    "created": "Konto erstellt. Bitte melden Sie sich an.",
+    "captcha": "Wir konnten nicht bestätigen, dass Sie kein Roboter sind. Bitte versuchen Sie es erneut.",
+    "captcha_notice": "Schutz vor Missbrauch: Cloudflare Turnstile erhält Ihre IP-Adresse und technische Browserdaten."
   },
   "recovery": {
     "title": "Passwort zurücksetzen",
@@ -187,7 +190,8 @@
     "password": "Neues Passwort (mindestens 10 Zeichen)",
     "save": "Passwort speichern",
     "expired": "Der Link ist abgelaufen oder diese Sitzung stammt nicht von ihm. Fordern Sie einen neuen Link an.",
-    "save_error": "Das Passwort konnte nicht gespeichert werden. Versuchen Sie ein anderes."
+    "save_error": "Das Passwort konnte nicht gespeichert werden. Versuchen Sie ein anderes.",
+    "captcha": "Wir konnten nicht bestätigen, dass Sie kein Roboter sind. Bitte versuchen Sie es erneut."
   },
   "documents": {
     "title": "Dokumente",

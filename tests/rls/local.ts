@@ -24,6 +24,9 @@ export const call = (path: string, token: string, init: RequestInit = {}) =>
     headers: { apikey: anon, Authorization: `Bearer ${token}`, ...(init.headers ?? {}) },
   });
 
+/** Token de prueba de Cloudflare Turnstile: con la clave secreta de prueba (Supabase local) siempre pasa. */
+export const CAPTCHA = { gotrue_meta_security: { captcha_token: "XXXX.DUMMY.TOKEN.XXXX" } };
+
 export async function signUp(): Promise<Session> {
   // el alta pública está cerrada (Gate 1, M4): la cuenta la crea service_role, como en el servidor
   const email = `${randomUUID()}@example.test`;
@@ -37,7 +40,7 @@ export async function signUp(): Promise<Session> {
   const res = await call("/auth/v1/token?grant_type=password", anon, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ email, password, ...CAPTCHA }),
   });
   const body = (await res.json()) as { access_token: string; user: { id: string } };
   return { token: body.access_token, id: body.user.id };

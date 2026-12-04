@@ -4,7 +4,7 @@
  */
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { anon, call, serviceKey } from "./local";
+import { anon, call, CAPTCHA, serviceKey } from "./local";
 
 async function account() {
   const email = `${randomUUID()}@example.test`;
@@ -21,7 +21,8 @@ const token = (email: string, password: string) =>
   call("/auth/v1/token?grant_type=password", anon, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email, password }),
+    // con captcha válido: lo que se prueba es el hook, no el captcha
+    body: JSON.stringify({ email, password, ...CAPTCHA }),
   });
 
 describe("hook de verificación de contraseña", () => {

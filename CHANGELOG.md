@@ -9,6 +9,7 @@
 - Hook de Supabase "Password Verification Attempt": 50 fallos por cuenta en 15 min bloquean también `POST /auth/v1/token` directo (migración `20261205000000_password_hook.sql`).
 - Recuperación de contraseña por email (`/forgot`, `/reset`, `/api/auth/callback`, PKCE): límite por dirección, IP y subred; solo una sesión reciente del enlace fija la contraseña; levanta los bloqueos de fuerza bruta y cierra las demás sesiones. Textos DE/EN/ES.
 - Vida de los tokens: access token de 15 min (`jwt_expiry = 900`) y enlace del email de 30 min (`otp_expiry = 1800`).
+- Captcha Cloudflare Turnstile en inicio de sesión, registro y recuperación: exigido por Supabase Auth en sus endpoints públicos y comprobado por el servidor en el registro; tras registrarse se inicia sesión. Claves obligatorias fuera de `next dev`.
 
 ## Gate 1, bloqueador 1 — correcciones de la auditoría Opus (2026-12-01, sin publicar)
 - C1: el hijo corre con `cwd` en un directorio temporal vacío (un worker del hijo leía `.env.local`). A1: `--no-experimental-sqlite`.

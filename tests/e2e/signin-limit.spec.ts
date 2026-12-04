@@ -2,7 +2,7 @@
 import { randomInt, randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { SIGNIN_BUDGET } from "../../src/lib/parser-budget";
-import { createAccount } from "./helpers";
+import { captchaReady, createAccount } from "./helpers";
 
 test("a partir del intento fallido 21 desde la misma IP: mensaje de límite, también con la contraseña correcta", async ({ browser, baseURL }) => {
   test.setTimeout(120_000);
@@ -15,6 +15,7 @@ test("a partir del intento fallido 21 desde la misma IP: mensaje de límite, tam
     await page.goto("/es/login");
     await page.locator('input[name="email"]').fill(email);
     await page.locator('input[name="password"]').fill(password);
+    await captchaReady(page);
     await page.locator('button[value="signin"]').click();
     // filtrado por texto: Next.js tiene además un anunciador de rutas vacío con role="alert"
     const alert = page.getByRole("alert").filter({ hasText: /No se pudo acceder|Demasiados intentos/ });

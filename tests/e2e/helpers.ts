@@ -20,6 +20,14 @@ async function send(path: string, token: string, method: string, body: unknown, 
   return res;
 }
 
+/** Token de prueba de Turnstile para llamadas directas a Supabase Auth (clave secreta de prueba en local). */
+export const CAPTCHA = { gotrue_meta_security: { captcha_token: "XXXX.DUMMY.TOKEN.XXXX" } };
+
+/** Espera a que el widget de Turnstile (clave de prueba) deje su token en el formulario. */
+export async function captchaReady(page: Page) {
+  await expect(page.locator('input[name="cf-turnstile-response"]')).toHaveValue(/.+/, { timeout: 15_000 });
+}
+
 export interface Account {
   email: string;
   password: string;
@@ -31,7 +39,7 @@ export async function createAccount(): Promise<Account & { token: string }> {
   const password = randomUUID();
   // el alta pública está cerrada (Gate 1, M4): la cuenta la crea service_role, como en el servidor
   await send("/auth/v1/admin/users", process.env.SUPABASE_SERVICE_ROLE_KEY!, "POST", { email, password, email_confirm: true });
-  const res = await send("/auth/v1/token?grant_type=password", process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, "POST", { email, password });
+  const res = await send("/auth/v1/token?grant_type=password", process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, "POST", { email, password, ...CAPTCHA });
   const body = (await res.json()) as { access_token: string; user: { id: string } };
   return { email, password, id: body.user.id, token: body.access_token };
 }
@@ -81,6 +89,7 @@ export async function signIn(page: Page, account: Account, locale = "es") {
   await page.goto(`/${locale}/login`);
   await page.locator('input[name="email"]').fill(account.email);
   await page.locator('input[name="password"]').fill(account.password);
+  await captchaReady(page);
   await page.locator('button[value="signin"]').click();
   // el acceso reserva y devuelve un intento en Postgres (límite de fuerza bruta); en frío y con la máquina
   // cargada puede pasar de 5 s

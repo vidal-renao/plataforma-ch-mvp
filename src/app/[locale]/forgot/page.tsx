@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Turnstile } from "@/components/turnstile";
 import { requestReset } from "./actions";
 
-const ERRORS = new Set(["limited", "link"]);
+const ERRORS = new Set(["limited", "link", "captcha"]);
 
 export default async function ForgotPage({
   params,
@@ -14,6 +15,8 @@ export default async function ForgotPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations("recovery");
+  const auth = await getTranslations("auth");
+  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
   const { sent, error } = await searchParams;
 
   return (
@@ -28,6 +31,7 @@ export default async function ForgotPage({
           {t("email")}
           <input name="email" type="email" autoComplete="email" required className="control" />
         </label>
+        {siteKey && <Turnstile siteKey={siteKey} notice={auth("captcha_notice")} />}
         <button className="btn-primary">{t("submit")}</button>
       </form>
       <Link href={`/${locale}/login`} className="mt-3 inline-block underline">{t("back")}</Link>
