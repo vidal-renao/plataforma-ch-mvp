@@ -279,6 +279,12 @@ max_frequency = "5s"
 # Force log out if the user has been inactive longer than the specified duration.
 # inactivity_timeout = "8h"
 
+# Gate 1: límite de fallos de contraseña por cuenta dentro de GoTrue; cubre también /auth/v1/token directo.
+# En el proyecto remoto hay que activarlo a mano (Auth > Hooks) apuntando a la misma función.
+[auth.hook.password_verification_attempt]
+enabled = true
+uri = "pg-functions://postgres/public/hook_password_verification_attempt"
+
 # This hook runs before a new user is created and allows developers to reject the request based on the incoming user object.
 # [auth.hook.before_user_created]
 # enabled = true
