@@ -81,9 +81,31 @@ Obligatorias en **producción y previews** (fuera de `next dev`, si falta alguna
 
 ## H. Infraestructura y riesgos aceptados que se mitigan en destino
 
+### H0. Compatibilidad con Vercel Functions (documentación consultada el 2026-12-04)
+
+Fuentes: `vercel.com/docs/functions/limitations`, `/functions/runtimes/node-js/node-js-versions`, `/fluid-compute`,
+`/functions/runtimes/node-js`.
+
+| Requisito del código | Vercel | Estado |
+|---|---|---|
+| Node >= 24 (`engines`) | 22.x, 24.x y 26.x (26.x por defecto); `engines.node` elige la versión | ✅ |
+| Subproceso por PDF (`fork`) con `--permission` | No documentado ni prohibido ("support all Node.js APIs") | ⚠️ probar (I5) |
+| `mkdtemp` en el directorio temporal | No documentado en estas páginas | ⚠️ probar (I5) |
+| Subidas de hasta 20 MB (`MAX_BYTES`) | **Cuerpo máximo 4,5 MB**; hasta 20 MiB solo en beta (Pro, 4 GB de memoria, Fluid y `VERCEL_SUPPORT_LARGE_REQUEST_BODY=1`) | ❌ bloqueante |
+| Ver el PDF original (`/api/documents/[id]/file`, respuesta no en streaming) | **Respuesta máxima 4,5 MB** salvo streaming | ❌ bloqueante para PDF > 4,5 MB |
+| Salida de red denegada para el hijo (riesgo "red") | Sin control de salida para Functions (solo Vercel Sandbox tiene política de red) | ❌ aceptar por escrito |
+| Espacio de PID propio (riesgo A2) | No configurable | ❌ aceptar por escrito |
+| Memoria: Next + 2 lecturas (~0,5 GB cada una como máximo) | 2 GB por defecto, 4 GB en Pro | ✅ con margen justo |
+| Turnos y frecuencia por proceso | Fluid (por defecto) comparte instancia entre peticiones concurrentes: el turno por proceso sigue valiendo; varias instancias multiplican el límite (H2) | ⚠️ |
+| Descriptores de archivo | 1024 compartidos entre ejecuciones concurrentes | ✅ (2 lecturas x 4 tuberías) |
+
+- [ ] **H0a. Tamaño de subida**: elegir una opción: (1) bajar `MAX_BYTES` a 4 MB (simple; un escaneado grande se rechaza con 413 y mensaje claro), (2) subida directa del navegador a Supabase Storage con URL firmada y análisis descargando de Storage (como ya hace `extract`), o (3) beta de 20 MiB de Vercel (Pro + 4 GB).
+- [ ] **H0b. Ver el original**: servir `/api/documents/[id]/file` en streaming o con una URL firmada de Storage de vida corta.
+- [ ] **H0c. Probar en una preview** (sin datos reales) que el `fork` con `--permission` y el `mkdtemp` funcionan: I5. Si fallan, el parser responde 503 `parser_unavailable` (no hay fallo silencioso).
+
 - [ ] **H1. Rastreo de archivos**: el paquete incluye `src/services/extraction/*.mjs` y `pdfjs-dist/legacy/build` (`outputFileTracingIncludes`). Comprobar con I5 que el parser funciona desplegado.
 - [ ] **H2. Frecuencia y turnos del parser en memoria por instancia** (`src/lib/rate-limit.ts`): con varias instancias, el límite de 10/min por usuario se multiplica. El presupuesto de tiempo de lector sí es compartido (Postgres). Decidir si se acepta para el MVP o se mueve a un almacén compartido.
-- [ ] **H3. Subproceso del parser** (riesgos A2 y red): idealmente contenedor con espacio de PID propio y salida de red denegada. En Vercel Functions no parece configurable (comprobar): **aceptar por escrito o elegir otro destino**.
+- [ ] **H3. Subproceso del parser** (riesgos A2 y red): idealmente contenedor con espacio de PID propio y salida de red denegada. En Vercel Functions no es configurable (ver H0): **aceptar por escrito, elegir otro destino o mover solo la lectura a un aislamiento con red denegada** (p. ej. Vercel Sandbox; comprobar antes su región UE, coste y latencia).
 - [ ] **H4. CSP**: si se endurece, añadir `https://challenges.cloudflare.com` a `script-src` y `frame-src`.
 - [ ] **H5. Bedrock UE**: no configurar credenciales AWS antes del Gate 1; luego verificar modelo, región única `eu-west-1` y entrada PDF.
 
@@ -93,7 +115,7 @@ Obligatorias en **producción y previews** (fuera de `next dev`, si falta alguna
 - [ ] **I2. Alta**: crear cuenta → "Cuenta creada. Inicia sesión." → iniciar sesión.
 - [ ] **I3. Hook**: 50 fallos de contraseña en una cuenta de prueba (desde la web: cada intento resuelve el captcha) → la contraseña correcta también se rechaza → tras recuperar la contraseña (I4) se entra.
 - [ ] **I4. Recuperación**: pedir enlace → llega por el SMTP propio → abre `<APP_ORIGIN>/api/auth/callback` → nueva contraseña → las demás sesiones se cierran.
-- [ ] **I5. Parser**: subir un PDF de nómina inventado (`tests/fixtures/`) → se analiza sin 503.
+- [ ] **I5. Parser**: subir un PDF de nómina inventado (`tests/fixtures/`) → se analiza sin 503 (confirma `fork`, `--permission` y `mkdtemp` en Vercel). Subir uno de más de 4,5 MB → mensaje claro, no un error de plataforma.
 - [ ] **I6. Captcha directo**: `POST /auth/v1/token?grant_type=password` sin `captcha_token` → `captcha_failed`.
 - [ ] **I7. Límite de altas**: varias altas seguidas desde la misma IP → mensaje de límite.
 
