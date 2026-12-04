@@ -16,7 +16,7 @@ export default async function LoginPage({
   return (
     <section className="card mx-auto max-w-sm">
       <h1>{t("title")}</h1>
-      {error && <p role="alert" className="mt-2 text-red-700">{t(error === "limited" ? "limited" : "error")}</p>}
+      {error && <p role="alert" className="mt-2 text-red-700">{t(error === "limited" || error === "too_many" ? error : "error")}</p>}
       <form action={authenticate} className="mt-3 grid gap-3">
         <input type="hidden" name="locale" value={locale} />
         <label>

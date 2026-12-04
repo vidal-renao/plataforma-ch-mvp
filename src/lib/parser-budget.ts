@@ -198,3 +198,38 @@ export async function allowSignup(
     return "unavailable";
   }
 }
+
+/**
+ * Intentos de inicio de sesión (fuerza bruta). La acción de servidor llama a Supabase desde el servidor, así que
+ * el límite por IP de Supabase ve la IP del servidor, no la del cliente. Por cuenta (frena la fuerza bruta
+ * distribuida; alto para que bloquear a otro cueste), por IP y por subred. Un acceso correcto devuelve su intento
+ * (`settle(0)`): solo cuentan los fallos. Cifras revisables.
+ */
+export const SIGNIN_BUDGET = { windowMs: 15 * 60_000, account: 50, ip: 20, net: 100 };
+
+export function signinLimits(email: string, ip: string | null, key?: string): Limit[] {
+  const limits = [{ key: budgetKey("signin-account", email.trim().toLowerCase(), key), limit: SIGNIN_BUDGET.account }];
+  if (!ip) return limits;
+  const { host, net } = networkOf(ip);
+  return [...limits, { key: budgetKey("signin-ip", host, key), limit: SIGNIN_BUDGET.ip }, { key: budgetKey("signin-net", net, key), limit: SIGNIN_BUDGET.net }];
+}
+
+/**
+ * Reserva un intento. Sin IP válida se limita solo por cuenta (una cabecera ausente no cierra el acceso a todos);
+ * almacén caído o configuración incompleta: `unavailable` (cerrado).
+ */
+export async function guardSignin(
+  headers: Headers,
+  email: string,
+  store: BudgetStore = defaultStore(),
+  env: AbuseEnv = process.env,
+): Promise<{ status: "ok"; charge: BudgetCharge } | { status: "limited" | "unavailable" }> {
+  try {
+    if (abuseConfigError(env)) return { status: "unavailable" };
+    const ip = env.TRUSTED_IP_HEADER ? clientIp(headers, env.TRUSTED_IP_HEADER) : null;
+    const { retryAfter, ids } = await store.take(signinLimits(email, ip, abuseSecret(env)), 1, SIGNIN_BUDGET.windowMs);
+    return retryAfter > 0 ? { status: "limited" } : { status: "ok", charge: chargeFor(store, ids, SETTLE_TIMEOUT_MS) };
+  } catch {
+    return { status: "unavailable" };
+  }
+}

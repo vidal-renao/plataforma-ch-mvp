@@ -169,7 +169,8 @@
     "signin": "Anmelden",
     "signup": "Konto erstellen",
     "error": "Anmeldung nicht möglich. Bitte Angaben prüfen.",
-    "limited": "Zu viele neue Konten aus diesem Netz. Versuchen Sie es später erneut."
+    "limited": "Zu viele neue Konten aus diesem Netz. Versuchen Sie es später erneut.",
+    "too_many": "Zu viele Anmeldeversuche. Warten Sie einige Minuten und versuchen Sie es erneut."
   },
   "documents": {
     "title": "Dokumente",

@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { routing } from "@/i18n/routing";
-import { allowSignup } from "@/lib/parser-budget";
+import { allowSignup, guardSignin } from "@/lib/parser-budget";
 import { adminClient } from "@/lib/supabase/admin";
 import { serverClient } from "@/lib/supabase/server";
 
@@ -31,9 +31,16 @@ export async function authenticate(formData: FormData) {
     const { error } = await adminClient().auth.admin.createUser({ email, password, email_confirm: true });
     if (error) redirect(fail);
   }
+  // fuerza bruta: Supabase solo ve la IP del servidor; límite propio por cuenta, IP y subred (la cuenta recién
+  // creada ya pasó el límite de altas)
+  const guard = intent === "signin" ? await guardSignin(await headers(), email) : null;
+  if (guard?.status === "limited") redirect(`/${locale}/login?error=too_many`);
+  if (guard && guard.status !== "ok") redirect(fail);
   const supabase = await serverClient();
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error || !data.session) redirect(fail);
+  // acceso correcto: el intento no cuenta
+  if (guard?.status === "ok") await guard.charge.settle(0);
   redirect(`/${locale}`);
 }
 

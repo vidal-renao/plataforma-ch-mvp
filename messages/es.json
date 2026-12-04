@@ -169,7 +169,8 @@
     "signin": "Iniciar sesión",
     "signup": "Crear cuenta",
     "error": "No se pudo acceder. Revisa los datos.",
-    "limited": "Demasiadas cuentas nuevas desde esta red. Inténtalo más tarde."
+    "limited": "Demasiadas cuentas nuevas desde esta red. Inténtalo más tarde.",
+    "too_many": "Demasiados intentos de acceso. Espera unos minutos y vuelve a intentarlo."
   },
   "documents": {
     "title": "Documentos",

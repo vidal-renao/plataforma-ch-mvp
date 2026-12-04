@@ -82,7 +82,9 @@ export async function signIn(page: Page, account: Account, locale = "es") {
   await page.locator('input[name="email"]').fill(account.email);
   await page.locator('input[name="password"]').fill(account.password);
   await page.locator('button[value="signin"]').click();
-  await expect(page.getByTestId("sign-out")).toBeVisible();
+  // el acceso reserva y devuelve un intento en Postgres (límite de fuerza bruta); en frío y con la máquina
+  // cargada puede pasar de 5 s
+  await expect(page.getByTestId("sign-out")).toBeVisible({ timeout: 15_000 });
 }
 
 /** PDF anónimo real, distinto en cada llamada. */

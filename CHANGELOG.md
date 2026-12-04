@@ -5,6 +5,7 @@
 - Registro: alta pública de Supabase cerrada (`enable_signup = false`); las cuentas las crea el servidor (`admin.createUser`) tras el límite de 5/h por IP y 20/h por subred. IP solo desde `TRUSTED_IP_HEADER`.
 - Producción exige `TRUSTED_IP_HEADER` y `ABUSE_KEY_SECRET` (>= 32): sin ellos el servidor no arranca (`src/instrumentation.ts`).
 - Re-auditoría Opus (N1-N3): la exigencia se extiende a previews de Vercel y a `next start`; el arranque comprueba que el alta pública de Supabase está cerrada; sin IP válida el alta se rechaza.
+- Inicio de sesión: límite propio de intentos fallidos (15 min: 50 por cuenta, 20 por IP, 100 por subred), porque Supabase solo ve la IP del servidor; mensaje `too_many` en DE/EN/ES.
 
 ## Gate 1, bloqueador 1 — correcciones de la auditoría Opus (2026-12-01, sin publicar)
 - C1: el hijo corre con `cwd` en un directorio temporal vacío (un worker del hijo leía `.env.local`). A1: `--no-experimental-sqlite`.

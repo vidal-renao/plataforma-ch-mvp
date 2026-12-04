@@ -169,7 +169,8 @@
     "signin": "Sign in",
     "signup": "Create account",
     "error": "Could not sign in. Check your details.",
-    "limited": "Too many new accounts from this network. Try again later."
+    "limited": "Too many new accounts from this network. Try again later.",
+    "too_many": "Too many sign-in attempts. Wait a few minutes and try again."
   },
   "documents": {
     "title": "Documents",
