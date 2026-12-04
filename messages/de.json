@@ -178,7 +178,7 @@
     "intro": "Wir senden Ihnen einen Link, mit dem Sie ein neues Passwort festlegen. Öffnen Sie ihn in diesem Browser.",
     "email": "E-Mail",
     "submit": "Link senden",
-    "sent": "Falls das Konto existiert, haben wir Ihnen einen Link gesendet. Er ist eine Stunde gültig.",
+    "sent": "Falls das Konto existiert, haben wir Ihnen einen Link gesendet. Er ist 30 Minuten gültig.",
     "limited": "Zu viele Link-Anfragen. Versuchen Sie es später erneut.",
     "error": "Der Link konnte nicht gesendet werden. Versuchen Sie es später erneut.",
     "link": "Der Link ist ungültig oder wurde bereits verwendet. Fordern Sie einen neuen an.",

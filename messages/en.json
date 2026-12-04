@@ -178,7 +178,7 @@
     "intro": "We will send you a link to set a new password. Open it in this same browser.",
     "email": "Email",
     "submit": "Send link",
-    "sent": "If the account exists, we have sent you a link. It expires in one hour.",
+    "sent": "If the account exists, we have sent you a link. It expires in 30 minutes.",
     "limited": "Too many link requests. Try again later.",
     "error": "The link could not be sent. Try again later.",
     "link": "The link is invalid or has already been used. Request a new one.",

@@ -178,7 +178,7 @@
     "intro": "Te enviaremos un enlace para fijar una contraseña nueva. Ábrelo en este mismo navegador.",
     "email": "Correo",
     "submit": "Enviar enlace",
-    "sent": "Si la cuenta existe, te hemos enviado un enlace. Caduca en una hora.",
+    "sent": "Si la cuenta existe, te hemos enviado un enlace. Caduca en 30 minutos.",
     "limited": "Demasiadas peticiones de enlace. Inténtalo más tarde.",
     "error": "No se pudo enviar el enlace. Inténtalo más tarde.",
     "link": "El enlace no es válido o ya se usó. Pide otro.",

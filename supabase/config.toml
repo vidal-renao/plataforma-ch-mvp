@@ -164,7 +164,9 @@ site_url = "http://127.0.0.1:3000"
 # Gate 1: destino del enlace de recuperación en los servidores de E2E. En producción, solo el dominio propio.
 additional_redirect_urls = ["https://127.0.0.1:3000", "http://localhost:3217/api/auth/callback**", "http://localhost:3218/api/auth/callback**", "http://localhost:3219/api/auth/callback**"]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
-jwt_expiry = 3600
+# Gate 1: 15 min. Tras cambiar la contraseña, los access token emitidos valen hasta caducar; el middleware los
+# renueva con el refresh token en cada navegación.
+jwt_expiry = 900
 # JWT issuer URL. If not set, defaults to auth.external_url.
 # jwt_issuer = ""
 # Path to JWT signing key. DO NOT commit your signing keys file to git.
@@ -237,7 +239,8 @@ max_frequency = "60s"
 # Number of characters used in the email OTP.
 otp_length = 6
 # Number of seconds before the email OTP expires (defaults to 1 hour).
-otp_expiry = 3600
+# Gate 1: el enlace del email (recuperación) vale 30 min.
+otp_expiry = 1800
 
 # Use a production-ready SMTP server
 # [auth.email.smtp]
