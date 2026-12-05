@@ -218,7 +218,8 @@
     "open_ended": "Unbefristeter Vertrag",
     "address": "Adresse des Arbeitgebers",
     "scanned": "Dieses PDF ist gescannt und hat keine Textebene: Es kann nicht automatisch gelesen werden. Bitte Werte von Hand erfassen.",
-    "termination_dates": "Kündigung: «Zeitraum von» = Datum des Schreibens, «Zeitraum bis» = Datum, an dem das Arbeitsverhältnis endet."
+    "termination_dates": "Kündigung: «Zeitraum von» = Datum des Schreibens, «Zeitraum bis» = Datum, an dem das Arbeitsverhältnis endet.",
+    "too_large_to_analyze": "Datei grösser als 4 MB: Sie wird nicht automatisch ausgewertet. Bitte Angaben von Hand ausfüllen; hochladen lassen sich bis zu 20 MB."
   },
   "review": {
     "title": "Dokument prüfen",

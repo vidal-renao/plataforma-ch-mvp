@@ -218,7 +218,8 @@
     "open_ended": "Open-ended contract (unbefristet)",
     "address": "Employer address",
     "scanned": "This PDF is a scan without a text layer: it cannot be read automatically. Please enter the values by hand.",
-    "termination_dates": "Termination letter: \"Period from\" = date of the letter, \"Period to\" = date the employment ends."
+    "termination_dates": "Termination letter: \"Period from\" = date of the letter, \"Period to\" = date the employment ends.",
+    "too_large_to_analyze": "File larger than 4 MB: it is not analysed automatically. Fill in the details by hand; uploads accept up to 20 MB."
   },
   "review": {
     "title": "Review document",

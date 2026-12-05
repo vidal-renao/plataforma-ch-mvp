@@ -82,9 +82,15 @@ export function createSemaphore({ max, maxQueue, waitMs }: { max: number; maxQue
   };
 }
 
-type Bucket = "upload" | "analyze" | "extract";
+/** `sign` es la firma de la subida directa (Gate 1): cada subida pasa por `sign` y `upload`. */
+type Bucket = "sign" | "upload" | "analyze" | "extract";
 const create = () => ({
-  limiters: { upload: createRateLimiter(PARSE_RATE), analyze: createRateLimiter(PARSE_RATE), extract: createRateLimiter(PARSE_RATE) },
+  limiters: {
+    sign: createRateLimiter(PARSE_RATE),
+    upload: createRateLimiter(PARSE_RATE),
+    analyze: createRateLimiter(PARSE_RATE),
+    extract: createRateLimiter(PARSE_RATE),
+  },
   slots: createSemaphore(PARSE_SLOTS),
   users: new Map<string, ReturnType<typeof createSemaphore>>(),
 });

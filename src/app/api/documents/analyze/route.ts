@@ -7,7 +7,7 @@ import { detectFileType } from "@/services/verification/file-signature";
 
 /** T3.2: lee el archivo en local para pre-rellenar el formulario. No guarda nada (ni Storage ni base de datos). */
 export async function POST(request: Request) {
-  const checked = await fileRequest(request, "analyze");
+  const checked = await fileRequest(request);
   if (checked instanceof Response) return checked;
   try {
     return await analyze(checked);

@@ -6,6 +6,9 @@ import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { DocumentSchema, OPEN_ENDABLE_TYPES } from "@/domain/schemas";
 import { PARSE_CODES } from "./parse-codes";
 import type { ExtractionResult } from "@/services/extraction/types";
+import { ANALYZE_MAX_BYTES, MAX_BYTES } from "@/services/ingestion/limits";
+import { detectFileType } from "@/services/verification/file-signature";
+import { sha256Hex } from "@/services/verification/sha256";
 import { useHydrated } from "./use-hydrated";
 
 const PREFILLED = [
@@ -57,6 +60,11 @@ export function UploadForm({ contracts }: { contracts: ContractChoice[] }) {
     setDocType(control("doc_type").value);
     if (!touched.current.has("open_ended")) setOpenEnded(false);
     if (!file) return;
+    // Gate 1: por encima del límite de Vercel no se analiza (se rellena a mano); la subida sí admite hasta 20 MB
+    if (file.size > ANALYZE_MAX_BYTES) {
+      setNotice(t("too_large_to_analyze"));
+      return;
+    }
     const body = new FormData();
     body.set("file", file);
     const res = await fetch("/api/documents/analyze", { method: "POST", body }).catch(() => null);
@@ -81,6 +89,32 @@ export function UploadForm({ contracts }: { contracts: ContractChoice[] }) {
     else if (filled) setNotice(t("prefilled", { lines: result.lines?.length ?? 0 }));
   }
 
+  /**
+   * Gate 1 (Vercel, cuerpo máximo 4,5 MB): el original va directo del navegador a Supabase Storage con una URL
+   * firmada por el servidor, que después lo verifica (hash, tipo, tamaño) y lo registra con los metadatos.
+   */
+  async function upload(data: FormData): Promise<Response> {
+    const file = data.get("file");
+    if (!(file instanceof File) || file.size === 0) return Response.json({ error: "invalid" }, { status: 400 });
+    if (file.size > MAX_BYTES) return Response.json({ error: "too_large" }, { status: 413 });
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const type = detectFileType(bytes);
+    if (!type) return Response.json({ error: "unsupported" }, { status: 415 });
+    const ref = { sha256: await sha256Hex(bytes), ext: type.ext };
+    const json = (body: unknown) => ({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+
+    const signed = await fetch("/api/documents/sign", json(ref));
+    if (!signed.ok) return signed;
+    const { signedUrl } = (await signed.json()) as { signedUrl?: string };
+    if (signedUrl) {
+      // sin cookies ni claves: solo el token de la URL; nunca sobrescribe (lo impide la firma)
+      const put = await fetch(signedUrl, { method: "PUT", headers: { "Content-Type": type.mime }, body: bytes, credentials: "omit" });
+      if (!put.ok) return Response.json({ error: "generic" }, { status: 502 });
+    }
+    const fields = Object.fromEntries([...data.entries()].filter(([key]) => key !== "file"));
+    return fetch("/api/documents", json({ ...fields, ...ref }));
+  }
+
   /** El contrato elegido rellena destino y referencia, sin pisar lo escrito por la persona. */
   function inherit(event: ChangeEvent<HTMLSelectElement>) {
     const chosen = contracts.find((c) => c.id === event.target.value);
@@ -95,13 +129,13 @@ export function UploadForm({ contracts }: { contracts: ContractChoice[] }) {
     const form = event.currentTarget;
     setBusy(true);
     setError("");
-    const res = await fetch("/api/documents", { method: "POST", body: new FormData(form) });
+    const res = await upload(new FormData(form)).catch(() => null);
     setBusy(false);
-    if (!res.ok) {
+    if (!res?.ok) {
       const known = ["duplicate", "unsupported", "too_large", "invalid"];
-      const body = (await res.json().catch(() => ({}))) as { error?: string };
-      if (body.error === "rate_limited") setError(parse("rate_limited"));
-      else setError(t(`errors.${known.includes(body.error ?? "") ? body.error! : "generic"}`));
+      const body = (await res?.json().catch(() => ({}))) as { error?: string } | undefined;
+      if (body?.error === "rate_limited") setError(parse("rate_limited"));
+      else setError(t(`errors.${known.includes(body?.error ?? "") ? body!.error! : "generic"}`));
       return;
     }
     const { proposed, parse_error } = (await res.json()) as { proposed?: number; parse_error?: string };

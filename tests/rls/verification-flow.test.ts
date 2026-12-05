@@ -1,7 +1,7 @@
 /** Flujo real contra Supabase local: subir, confirmar, hash en backend y bloqueo de duplicados. */
 import { randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
-import { confirmDocument, DuplicateDocumentError, UnsupportedFileError } from "@/services/verification/confirm-document";
+import { confirmDocument, UnsupportedFileError } from "@/services/verification/confirm-document";
 import { sha256Hex } from "@/services/verification/sha256";
 import { anon, call, serviceKey, signUp, api, type Session } from "./local";
 
@@ -18,7 +18,10 @@ describe("verificación en 3 niveles (API real)", () => {
       body,
     });
 
-  async function register(name: string, storagePath = `${user.id}/${name}`) {
+  /** Ruta como la construye el servidor: `<usuario>/<sha256 del contenido>.<ext>`. */
+  const pathOf = async (body: string, ext = "pdf") => `${user.id}/${await sha256Hex(new TextEncoder().encode(body))}.${ext}`;
+
+  async function register(name: string, storagePath = name.includes("/") ? name : `${user.id}/${name}`) {
     const res = await call("/rest/v1/documents", user.token, {
       method: "POST",
       headers: { ...json, Prefer: "return=representation" },
@@ -46,28 +49,50 @@ describe("verificación en 3 niveles (API real)", () => {
   });
 
   it("con archivo: document_backed y SHA-256 calculado en backend", async () => {
-    expect((await upload(`${user.id}/a.pdf`, pdf)).status).toBe(200);
-    const id = await register("a.pdf");
+    const path = await pathOf(pdf);
+    expect((await upload(path, pdf)).status).toBe(200);
+    const id = await register(path);
     expect(await confirm(id)).toEqual({ status: "document_backed", sha256: await sha256Hex(new TextEncoder().encode(pdf)) });
   });
 
-  it("el mismo PDF con otro nombre se bloquea y queda pendiente", async () => {
-    await upload(`${user.id}/copia.pdf`, pdf);
-    const id = await register("copia.pdf");
-    await expect(confirm(id)).rejects.toThrow(DuplicateDocumentError);
-    const rows = await (await call(`/rest/v1/documents?id=eq.${id}&select=verification_status`, user.token)).json();
-    expect(rows).toEqual([{ verification_status: "pending" }]);
-    const selfDeclare = await call(`/rest/v1/documents?id=eq.${id}`, user.token, {
-      method: "PATCH",
+  it("el mismo PDF no se registra dos veces (la ruta es única) y otra fila no puede quedar respaldada por él", async () => {
+    const res = await call("/rest/v1/documents", user.token, {
+      method: "POST",
       headers: json,
-      body: JSON.stringify({ verification_status: "self_declared" }),
+      body: JSON.stringify({
+        user_id: user.id, source_type: "pdf", storage_path: await pathOf(pdf), doc_type: "lohnabrechnung",
+        employer_name: "Test AG", canton: "BS", period_start: "2026-03-01", period_end: "2026-03-31",
+      }),
     });
-    expect(selfDeclare.ok).toBe(false);
+    expect(res.status).toBe(409);
   });
 
   it("un archivo que no es PDF, imagen ni correo no respalda nada", async () => {
-    await upload(`${user.id}/falso.pdf`, "x");
-    const id = await register("falso.pdf");
+    const path = await pathOf("x");
+    await upload(path, "x");
+    const id = await register(path);
+    await expect(confirm(id)).rejects.toThrow(UnsupportedFileError);
+  });
+
+  it("revisión Opus M2: subido y registrado por REST saltándose el servidor, con contenido que no es el de su hash: no respalda nada", async () => {
+    const path = await pathOf(`%PDF-1.4 ${randomUUID()}`);
+    await upload(path, `%PDF-1.4 ${randomUUID()}`);
+    const id = await register(path);
+    await expect(confirm(id)).rejects.toThrow(UnsupportedFileError);
+  });
+
+  it("revisión Opus M2: un nombre que no es el hash del contenido no respalda nada", async () => {
+    const body = `%PDF-1.4 ${randomUUID()}`;
+    await upload(`${user.id}/nombre-libre.pdf`, body);
+    const id = await register("nombre-libre.pdf");
+    await expect(confirm(id)).rejects.toThrow(UnsupportedFileError);
+  });
+
+  it("revisión Opus M2: la extensión del nombre debe ser la del tipo real", async () => {
+    const body = `%PDF-1.4 ${randomUUID()}`;
+    const path = await pathOf(body, "png");
+    await call(`/storage/v1/object/documents/${path}`, user.token, { method: "POST", headers: { "Content-Type": "image/png" }, body });
+    const id = await register(path);
     await expect(confirm(id)).rejects.toThrow(UnsupportedFileError);
   });
 

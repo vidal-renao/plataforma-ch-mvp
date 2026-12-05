@@ -218,7 +218,8 @@
     "open_ended": "Contrato indefinido (unbefristet)",
     "address": "Dirección del empleador",
     "scanned": "Este PDF está escaneado y no tiene capa de texto: no se puede leer automáticamente. Introduce los valores a mano.",
-    "termination_dates": "Carta de despido: «Periodo desde» = fecha de la carta; «Periodo hasta» = fecha efectiva en que termina la relación."
+    "termination_dates": "Carta de despido: «Periodo desde» = fecha de la carta; «Periodo hasta» = fecha efectiva en que termina la relación.",
+    "too_large_to_analyze": "Archivo de más de 4 MB: no se analiza automáticamente. Rellena los datos a mano; la subida admite hasta 20 MB."
   },
   "review": {
     "title": "Revisar documento",

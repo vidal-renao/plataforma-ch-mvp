@@ -2,7 +2,7 @@
  * Confirmación de un documento por su dueño. SOLO BACKEND: usa la clave service_role.
  * El hash se calcula aquí a partir del archivo almacenado; nunca lo aporta el cliente.
  */
-import { hasSupportedSignature } from "./file-signature";
+import { detectFileType } from "./file-signature";
 import { sha256Hex } from "./sha256";
 
 export class DuplicateDocumentError extends Error {
@@ -58,9 +58,18 @@ export async function confirmDocument(input: ConfirmInput): Promise<ConfirmResul
     throw new Error("invalid storage path");
   }
   const bytes = await download(`${apiUrl}/storage/v1/object/documents/${segments.map(encodeURIComponent).join("/")}`, asService);
-  if (bytes && !hasSupportedSignature(new Uint8Array(bytes))) throw new UnsupportedFileError();
-  const result: ConfirmResult = bytes
-    ? { status: "document_backed", sha256: await sha256Hex(bytes) }
+  let sha256: string | null = null;
+  if (bytes) {
+    // revisión Opus M2: un archivo solo respalda si es el que el servidor habría registrado: nombre
+    // `<usuario>/<sha256>.<ext>`, contenido con ese hash y tipo real igual a la extensión (aunque se haya subido y
+    // registrado por REST saltándose `finalizeUpload`)
+    const named = /^([0-9a-f-]{36})\/([0-9a-f]{64})\.(pdf|png|jpg|eml)$/.exec(doc.storage_path);
+    const type = detectFileType(new Uint8Array(bytes));
+    sha256 = await sha256Hex(bytes);
+    if (!named || named[1] !== userId || !type || type.ext !== named[3] || sha256 !== named[2]) throw new UnsupportedFileError();
+  }
+  const result: ConfirmResult = sha256
+    ? { status: "document_backed", sha256 }
     : { status: "self_declared", sha256: null };
 
   if (result.status === doc.verification_status) return result;

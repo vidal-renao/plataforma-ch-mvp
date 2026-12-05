@@ -1,6 +1,6 @@
 /** Siembra por la API local (mismas reglas que producción) los datos de demostración para un usuario nuevo. */
-import { randomUUID } from "node:crypto";
-import { expect, type Page } from "@playwright/test";
+import { createHash, randomUUID } from "node:crypto";
+import { expect, type APIRequestContext, type APIResponse, type Page } from "@playwright/test";
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import { demo } from "../../src/lib/demo-data";
 
@@ -102,4 +102,33 @@ export async function makePdf(): Promise<Buffer> {
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   pdf.addPage([595, 842]).drawText(`Lohnabrechnung (test) ${randomUUID()}`, { x: 50, y: 780, size: 12, font });
   return Buffer.from(await pdf.save());
+}
+
+/**
+ * Subida como la hace el navegador (Gate 1, Vercel): firma en el servidor, PUT directo a Supabase Storage y registro.
+ * Devuelve la respuesta de la firma si no es 200, o la del registro.
+ */
+export async function directUpload(
+  request: APIRequestContext,
+  body: Buffer | string,
+  fields: Record<string, string>,
+  options: { headers?: Record<string, string>; ext?: string; type?: string; sha256?: string } = {},
+): Promise<APIResponse> {
+  const bytes = Buffer.from(body);
+  const sha256 = options.sha256 ?? createHash("sha256").update(bytes).digest("hex");
+  const ext = options.ext ?? "pdf";
+  const signed = await request.post("/api/documents/sign", { headers: options.headers, data: { sha256, ext } });
+  if (signed.status() !== 200) return signed;
+  const { signedUrl } = (await signed.json()) as { signedUrl?: string };
+  if (signedUrl) {
+    const put = await fetch(signedUrl, { method: "PUT", headers: { "content-type": options.type ?? "application/pdf" }, body: bytes });
+    if (!put.ok) throw new Error(`PUT a Storage: ${put.status} ${await put.text()}`);
+  }
+  return request.post("/api/documents", { headers: options.headers, data: { sha256, ext, ...fields } });
+}
+
+/** PDF válido de más de `mb` MB (relleno tras el contenido): como un escaneado grande. */
+export async function bigPdf(mb: number): Promise<Buffer> {
+  const base = await makePdf();
+  return Buffer.concat([base, Buffer.from(`\n%${"x".repeat(mb * 1024 * 1024)}\n`)]);
 }

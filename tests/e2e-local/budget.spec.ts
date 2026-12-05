@@ -1,6 +1,6 @@
 /** Gate 1, bloqueador 2: sin presupuesto de lector, análisis 429 y subida 201 sin análisis (build de producción). */
 import { expect, test } from "@playwright/test";
-import { createAccount, signIn } from "../e2e/helpers";
+import { createAccount, directUpload, signIn } from "../e2e/helpers";
 import { PAYSLIP, swissPdf } from "../fixtures/swiss-pdf";
 import { budgetKey, PARSER_BUDGET } from "../../src/lib/parser-budget";
 
@@ -32,17 +32,12 @@ test("presupuesto agotado: analizar 429 parser_budget con Retry-After; la nómin
   expect(await analyzed.json()).toEqual({ error: "parser_budget" });
   expect(Number(analyzed.headers()["retry-after"])).toBeGreaterThan(0);
 
-  const uploaded = await page.request.post("/api/documents", {
-    headers: { origin },
-    multipart: {
-      file: { name: "x.pdf", mimeType: "application/pdf", buffer },
-      doc_type: "lohnabrechnung",
-      employer_name: "A AG",
-      canton: "BS",
-      period_start: "2026-03-01",
-      period_end: "2026-03-31",
-    },
-  });
+  const uploaded = await directUpload(
+    page.request,
+    buffer,
+    { doc_type: "lohnabrechnung", employer_name: "A AG", canton: "BS", period_start: "2026-03-01", period_end: "2026-03-31" },
+    { headers: { origin } },
+  );
   expect(uploaded.status()).toBe(201);
   expect(await uploaded.json()).toMatchObject({ proposed: 0, parse_error: "parser_budget" });
 });
