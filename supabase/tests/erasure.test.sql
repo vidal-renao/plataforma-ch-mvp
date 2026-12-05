@@ -73,8 +73,8 @@ select throws_ok($$ insert into public.documents (user_id, source_type, storage_
   'P0001', null, 'sin documentos nuevos');
 select throws_ok($$ insert into public.permit_profiles (user_id, permit_type, nationality_group, canton)
   values ('00000000-0000-4000-8000-0000000000c1', 'B', 'EU_EFTA', 'BS') $$, 'P0001', null, 'sin permisos nuevos');
-select throws_ok($$ insert into storage.objects (bucket_id, name) values ('documents', '00000000-0000-4000-8000-0000000000c1/n.pdf') $$,
-  'P0001', null, 'sin archivos nuevos');
+select throws_ok($$ insert into storage.objects (bucket_id, name) values ('documents', '00000000-0000-4000-8000-0000000000c1/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf') $$,
+  'P0001', 'account data was erased', 'sin archivos nuevos');
 select ok(exists (select 1 from public.erased_users), 'el titular ve su marca de supresión');
 
 select * from finish();

@@ -3,9 +3,8 @@
  * Requiere `npx supabase start`. Se niega a ejecutarse contra cualquier host que no sea local.
  */
 import { execSync } from "node:child_process";
-import { randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
-import { signUp } from "./local";
+import { objectName, signUp } from "./local";
 
 const env = Object.fromEntries(
   [...execSync("npx supabase status -o env", { stdio: ["ignore", "pipe", "ignore"] }).toString().matchAll(/^(\w+)="(.*)"/gm)].map(
@@ -36,7 +35,7 @@ describe("EARS-SEC-002 — aislamiento con JWT reales", () => {
   beforeAll(async () => {
     a = await signUp();
     b = await signUp();
-    path = `${a.id}/${randomUUID()}.pdf`;
+    path = `${a.id}/${objectName()}`;
     expect((await upload(a.token, path)).status).toBe(200);
     const res = await call("/rest/v1/documents", a.token, {
       method: "POST",

@@ -19,7 +19,7 @@ set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-00000000000a","r
 
 select lives_ok($$ insert into public.documents (id, user_id, source_type, storage_path, doc_type, employer_name, canton, period_start, period_end)
   values ('10000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-00000000000a', 'pdf',
-  '00000000-0000-4000-8000-00000000000a/doc.pdf', 'lohnabrechnung', 'Temporär AG', 'BS', '2026-03-01', '2026-03-31') $$, 'A crea documento');
+  '00000000-0000-4000-8000-00000000000a/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.pdf', 'lohnabrechnung', 'Temporär AG', 'BS', '2026-03-01', '2026-03-31') $$, 'A crea documento');
 select lives_ok($$ insert into public.ledger_entries (id, user_id, document_id, entry_type, accrual_start, accrual_end, settlement_date, quantity, unit)
   values ('20000000-0000-4000-8000-000000000001', '00000000-0000-4000-8000-00000000000a', '10000000-0000-4000-8000-000000000001',
   'normalstunden', '2026-03-01', '2026-03-20', '2026-04-05', 120, 'hours') $$, 'A crea apunte propuesto');
@@ -29,7 +29,7 @@ select throws_ok($$ insert into public.ledger_entries (user_id, document_id, ent
 select lives_ok($$ insert into public.permit_profiles (user_id, permit_type, nationality_group, canton)
   values ('00000000-0000-4000-8000-00000000000a', 'B', 'EU_EFTA', 'BS') $$, 'A crea permiso');
 update public.documents set verification_status = 'self_declared';
-select lives_ok($$ insert into storage.objects (bucket_id, name) values ('documents', '00000000-0000-4000-8000-00000000000a/doc.pdf') $$, 'A sube a su carpeta');
+select lives_ok($$ insert into storage.objects (bucket_id, name) values ('documents', '00000000-0000-4000-8000-00000000000a/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.pdf') $$, 'A sube a su carpeta');
 select lives_ok($$ update public.ledger_entries set status = 'confirmed' where id = '20000000-0000-4000-8000-000000000001' $$, 'A confirma');
 select is((select status from public.ledger_entries where id = '20000000-0000-4000-8000-000000000001'), 'confirmed', 'queda confirmado');
 select throws_ok($$ update public.ledger_entries set quantity = 1 where id = '20000000-0000-4000-8000-000000000001' $$, 'P0001', null, 'confirmado no se actualiza');
@@ -51,7 +51,7 @@ select is_empty($$ update public.documents set employer_name = 'x' returning 1 $
 select is_empty($$ delete from public.permit_profiles returning 1 $$, 'B no borra permisos de A');
 select throws_ok($$ insert into public.permit_profiles (user_id, permit_type, nationality_group, canton)
   values ('00000000-0000-4000-8000-00000000000a', 'C', 'EU_EFTA', 'BS') $$, '42501', null, 'B no inserta como A');
-select throws_ok($$ insert into storage.objects (bucket_id, name) values ('documents', '00000000-0000-4000-8000-00000000000a/b.pdf') $$,
+select throws_ok($$ insert into storage.objects (bucket_id, name) values ('documents', '00000000-0000-4000-8000-00000000000a/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.pdf') $$,
   '42501', null, 'B no sube a la carpeta de A');
 select throws_ok($$ insert into public.ledger_entries (user_id, document_id, entry_type, accrual_start, accrual_end, settlement_date, quantity, unit)
   values ('00000000-0000-4000-8000-00000000000b', '10000000-0000-4000-8000-000000000001', 'normalstunden', '2026-03-01', '2026-03-01', '2026-04-05', 1, 'hours') $$,
@@ -63,7 +63,7 @@ select throws_ok($$ insert into public.ledger_entries (user_id, document_id, par
   values ('00000000-0000-4000-8000-00000000000b', '10000000-0000-4000-8000-000000000002', '20000000-0000-4000-8000-000000000001', 'normalstunden', '2026-03-01', '2026-03-01', '2026-04-05', -1, 'hours') $$,
   '23503', null, 'B no enlaza al apunte de A');
 select throws_ok($$ insert into public.documents (user_id, source_type, storage_path, doc_type, employer_name, canton, period_start, period_end)
-  values ('00000000-0000-4000-8000-00000000000b', 'pdf', '00000000-0000-4000-8000-00000000000a/doc.pdf', 'otro', 'X', 'BS', '2026-03-01', '2026-03-31') $$,
+  values ('00000000-0000-4000-8000-00000000000b', 'pdf', '00000000-0000-4000-8000-00000000000a/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.pdf', 'otro', 'X', 'BS', '2026-03-01', '2026-03-31') $$,
   '23514', null, 'B no apunta a un archivo de A');
 
 select is_empty($$ update public.ledger_entries set note = 'x' returning 1 $$, 'B no actualiza apuntes de A');

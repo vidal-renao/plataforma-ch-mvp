@@ -4,6 +4,7 @@
 - EARS-DOC-001: el original va del navegador a Supabase Storage con una URL firmada (`/api/documents/sign`); el servidor lo verifica (hash, tipo, tamaño) y lo registra. Ninguna ruta de subida recibe ya el archivo en el cuerpo (límite de 4,5 MB de Vercel).
 - Ver el original en streaming desde Storage. Análisis previo hasta 4 MB (aviso en DE/EN/ES por encima).
 - Revisión Opus aplicada: el registro no borra rutas ya registradas (M1); la confirmación exige nombre = hash y tipo real (M2); originales inmutables en Storage, también ante URLs firmadas con upsert (B1, trigger).
+- B2: en Storage solo nombres `<usuario>/<sha256>.<ext>`, tope de 20 objetos sin registrar por usuario y limpieza diaria de huérfanos de más de 24 h (cron de Vercel con `CRON_SECRET`).
 
 ## Gate 1, bloqueador 2 — presupuesto de lector compartido (2026-12-04, sin publicar)
 - EARS-SEC-002: presupuesto de tiempo de lector por usuario, IP y subred en Postgres (`abuse_charges`, migración `20261204000000_abuse_budget.sql`, solo service_role, claves HMAC, 1 h). Reserva atómica de 15 s al entrar (`abuse_budget_take`, bloqueo por clave) y ajuste al tiempo real fuera del turno (`abuse_budget_settle`, plazo 2 s). 429 `parser_budget` con `Retry-After` exacto; la subida guarda sin análisis.

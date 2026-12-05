@@ -1,0 +1,5 @@
+ FAIL  tests/unit/storage-cleanup.test.ts [ tests/unit/storage-cleanup.test.ts ]
+Error: Cannot find package '@/services/ingestion/storage-cleanup' imported from C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/storage-cleanup.test.ts
+      Tests  no tests
+      Tests  no tests
+      Tests  no tests

@@ -82,10 +82,10 @@ describe("verificación en 3 niveles (API real)", () => {
   });
 
   it("revisión Opus M2: un nombre que no es el hash del contenido no respalda nada", async () => {
-    const body = `%PDF-1.4 ${randomUUID()}`;
-    await upload(`${user.id}/nombre-libre.pdf`, body);
+    // B2: Storage ya no admite el nombre libre; una fila antigua con ese nombre no tiene archivo y no respalda nada
+    expect((await upload(`${user.id}/nombre-libre.pdf`, `%PDF-1.4 ${randomUUID()}`)).ok).toBe(false);
     const id = await register("nombre-libre.pdf");
-    await expect(confirm(id)).rejects.toThrow(UnsupportedFileError);
+    expect(await confirm(id)).toEqual({ status: "self_declared", sha256: null });
   });
 
   it("revisión Opus M2: la extensión del nombre debe ser la del tipo real", async () => {

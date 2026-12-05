@@ -1,7 +1,7 @@
 /** EARS-SEC-002 (T2.2): JWT `reviewer` reales (HS256 con el secreto LOCAL) contra la API. */
 import { createHmac, randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
-import { call, jwtSecret, signUp, type Session } from "./local";
+import { call, jwtSecret, objectName, signUp, type Session } from "./local";
 
 const b64 = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
 function reviewerToken(sub: string) {
@@ -26,7 +26,7 @@ describe("acceso por caso del reviewer (API real)", () => {
     reviewer = await signUp();
     token = reviewerToken(reviewer.id);
     documentId = randomUUID();
-    path = `${owner.id}/${documentId}.pdf`;
+    path = `${owner.id}/${objectName()}`;
     await call(`/storage/v1/object/documents/${path}`, owner.token, {
       method: "POST",
       headers: { "Content-Type": "application/pdf" },

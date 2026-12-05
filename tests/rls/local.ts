@@ -1,6 +1,6 @@
 /** Acceso al Supabase LOCAL para tests. Las claves se leen en tiempo de ejecución y no se guardan. */
 import { execSync } from "node:child_process";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 
 const env = Object.fromEntries(
   [...execSync("npx supabase status -o env", { stdio: ["ignore", "pipe", "ignore"] }).toString().matchAll(/^(\w+)="(.*)"/gm)].map(
@@ -25,6 +25,9 @@ export const call = (path: string, token: string, init: RequestInit = {}) =>
   });
 
 /** Token de prueba de Cloudflare Turnstile: con la clave secreta de prueba (Supabase local) siempre pasa. */
+/** Nombre de objeto válido en el bucket `documents`: `<sha256>.<ext>` (Gate 1, revisión Opus B2). */
+export const objectName = (ext = "pdf") => `${createHash("sha256").update(randomUUID()).digest("hex")}.${ext}`;
+
 export const CAPTCHA = { gotrue_meta_security: { captcha_token: "XXXX.DUMMY.TOKEN.XXXX" } };
 
 export async function signUp(): Promise<Session> {

@@ -127,7 +127,8 @@ file_size_limit = "50MiB"
 
 # Allow connections via S3 compatible clients
 [storage.s3_protocol]
-enabled = true
+# Gate 1 (revisión Opus M2): sin uso; sus subidas multipart abandonadas no tendrían fila ni limpieza
+enabled = false
 
 # Image transformation API is available to Supabase Pro plan.
 # [storage.image_transformation]

@@ -20,13 +20,13 @@ select throws_ok($$ select public.is_erased('00000000-0000-4000-8000-0000000000b
 -- una URL firmada antes de la supresión salta RLS: lo frena un trigger
 reset role;
 select public.erase_user_data('00000000-0000-4000-8000-0000000000b7');
-select throws_ok($$ insert into storage.objects (bucket_id, name) values ('documents', '00000000-0000-4000-8000-0000000000b7/late.pdf') $$,
-  'P0001', null, 'ni saltando RLS se guarda un archivo de un suprimido');
+select throws_ok($$ insert into storage.objects (bucket_id, name) values ('documents', '00000000-0000-4000-8000-0000000000b7/cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.pdf') $$,
+  'P0001', 'account data was erased', 'ni saltando RLS se guarda un archivo de un suprimido');
 set local role service_role;
-select throws_ok($$ insert into storage.objects (bucket_id, name) values ('documents', '00000000-0000-4000-8000-0000000000b7/late2.pdf') $$,
-  'P0001', null, 'tampoco con service_role');
+select throws_ok($$ insert into storage.objects (bucket_id, name) values ('documents', '00000000-0000-4000-8000-0000000000b7/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee.pdf') $$,
+  'P0001', 'account data was erased', 'tampoco con service_role');
 reset role;
-select lives_ok($$ insert into storage.objects (bucket_id, name) values ('documents', '00000000-0000-4000-8000-0000000000ff/ok.pdf') $$, 'otros usuarios no se ven afectados');
+select lives_ok($$ insert into storage.objects (bucket_id, name) values ('documents', '00000000-0000-4000-8000-0000000000ff/ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff.pdf') $$, 'otros usuarios no se ven afectados');
 
 select * from finish();
 rollback;

@@ -13,11 +13,11 @@ set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000000e1","r
 
 insert into public.documents (id, user_id, source_type, storage_path, doc_type, employer_name, canton, period_start, period_end)
 select ('10000000-0000-4000-8000-0000000000e' || n)::uuid, '00000000-0000-4000-8000-0000000000e1', 'pdf',
-  '00000000-0000-4000-8000-0000000000e1/' || n || '.pdf', 'einsatzvertrag', 'AG', 'BS', '2026-03-01', '2026-03-31'
+  '00000000-0000-4000-8000-0000000000e1/' || repeat(n::text, 64) || '.pdf', 'einsatzvertrag', 'AG', 'BS', '2026-03-01', '2026-03-31'
 from generate_series(1, 4) n;
 insert into storage.objects (bucket_id, name) values
-  ('documents', '00000000-0000-4000-8000-0000000000e1/1.pdf'),
-  ('documents', '00000000-0000-4000-8000-0000000000e1/2.pdf');
+  ('documents', '00000000-0000-4000-8000-0000000000e1/1111111111111111111111111111111111111111111111111111111111111111.pdf'),
+  ('documents', '00000000-0000-4000-8000-0000000000e1/2222222222222222222222222222222222222222222222222222222222222222.pdf');
 insert into public.permit_profiles (id, user_id, permit_type, nationality_group, canton)
 values ('30000000-0000-4000-8000-0000000000e1', '00000000-0000-4000-8000-0000000000e1', 'B', 'THIRD_COUNTRY', 'BS');
 
@@ -114,7 +114,7 @@ select ok(not has_table_privilege('anon', 'public.documents', 'select'), 'anon s
 select ok(not pg_has_role('authenticated', 'reviewer', 'member'), 'authenticated no es miembro de reviewer');
 
 select results_eq($$ select proname::text collate "default" from pg_proc where pronamespace = 'public'::regnamespace and prosecdef order by 1 $$,
-  array['erase_user_data', 'redact_auth_trail', 'reject_erased_reviewer', 'reject_erased_storage', 'review_document', 'review_permit', 'write_audit'], 'lista cerrada de funciones SECURITY DEFINER');
+  array['documents_orphans', 'erase_user_data', 'redact_auth_trail', 'reject_document_object_abuse', 'reject_erased_reviewer', 'reject_erased_storage', 'review_document', 'review_permit', 'write_audit'], 'lista cerrada de funciones SECURITY DEFINER');
 
 select * from finish();
 rollback;

@@ -32,4 +32,8 @@ describe("vida de los tokens de Supabase Auth", () => {
     expect(setting("auth", "enable_signup")).toBe("false");
     expect(setting("auth.email", "secure_password_change")).toBe("true");
   });
+
+  it("revisión Opus M2 (Storage): protocolo S3 desactivado (sus subidas no pasarían por el tope ni la limpieza)", () => {
+    expect(setting("storage.s3_protocol", "enabled")).toBe("false");
+  });
 });

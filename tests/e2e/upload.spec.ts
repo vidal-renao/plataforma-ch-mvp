@@ -104,6 +104,14 @@ test("un PDF de 6 MB se sube desde el formulario, sin análisis previo, y se ve 
   expect((await file.body()).equals(pdf)).toBe(true);
 });
 
+test("cron de limpieza de huérfanos: solo con el secreto", async ({ request }) => {
+  expect((await request.get("/api/cron/storage-cleanup")).status()).toBe(401);
+  expect((await request.get("/api/cron/storage-cleanup", { headers: { authorization: "Bearer otro-secreto-cualquiera" } })).status()).toBe(401);
+  const ok = await request.get("/api/cron/storage-cleanup", { headers: { authorization: `Bearer ${process.env.CRON_SECRET}` } });
+  expect(ok.status()).toBe(200);
+  expect(typeof ((await ok.json()) as { removed: number }).removed).toBe("number");
+});
+
 test("el análisis previo rechaza archivos de más de 4 MB con 413", async ({ page }) => {
   await signIn(page, await createAccount());
   const res = await page.request.post("/api/documents/analyze", {
