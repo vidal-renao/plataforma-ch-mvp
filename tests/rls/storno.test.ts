@@ -1,7 +1,7 @@
 /** T3.3 (EARS-FLT-003, SEC-002): con JWT reales, el Storno no rompe la inmutabilidad ni cruza usuarios. */
 import { randomUUID } from "node:crypto";
 import { beforeAll, describe, expect, it } from "vitest";
-import { call, signUp, type Session } from "./local";
+import { call, serviceKey, signUp, type Session } from "./local";
 
 const json = (method: string, body?: unknown): RequestInit => ({
   method,
@@ -37,7 +37,7 @@ describe("EARS-FLT-003 — Storno sobre el libro append-only", () => {
     period_start: "2026-03-01",
     period_end: "2026-03-31",
   });
-  const insert = (user: Session, table: string, row: unknown) => call(`/rest/v1/${table}`, user.token, json("POST", row));
+  const insert = (user: Session, table: string, row: unknown) => call(`/rest/v1/${table}`, table === "documents" ? serviceKey : user.token, json("POST", row));
   const patch = (user: Session, id: string, body: unknown) => call(`/rest/v1/ledger_entries?id=eq.${id}`, user.token, json("PATCH", body));
   const read = async (id: string) =>
     ((await (await call(`/rest/v1/ledger_entries?id=eq.${id}`, a.token)).json()) as { quantity: number; status: string }[])[0];

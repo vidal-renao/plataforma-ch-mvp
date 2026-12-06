@@ -45,6 +45,14 @@ function fakeClient(fake: Fake) {
     },
     from: () => ({
       select: () => ({ eq: () => ({ or: () => ({ limit: async () => ({ data: fake.existing ?? [], error: null }) }) }) }),
+      // A1: el usuario ya no puede registrar documentos; si el código lo intenta, el test falla
+      insert: () => {
+        throw new Error("el cliente del usuario no debe insertar en documents");
+      },
+    }),
+  };
+  const admin = {
+    from: () => ({
       insert: (row: Record<string, unknown>) => {
         calls.inserted.push(row);
         return {
@@ -55,7 +63,7 @@ function fakeClient(fake: Fake) {
       },
     }),
   };
-  return { client: client as never, calls };
+  return { client: client as never, admin: admin as never, calls };
 }
 
 describe("referencia de subida (la manda el navegador)", () => {
@@ -100,11 +108,18 @@ describe("firma", () => {
 
 describe("registro tras la subida directa", () => {
   const run = async (fake: Fake, ref: { sha256: string; ext: "pdf" | "png" | "jpg" | "eml" }) => {
-    const { client, calls } = fakeClient(fake);
+    const { client, admin, calls } = fakeClient(fake);
     const removeObject = vi.fn(async () => {});
-    const result = finalizeUpload({ supabase: client, userId: USER, ref, metadata, removeObject });
+    const result = finalizeUpload({ supabase: client, admin, userId: USER, ref, metadata, removeObject });
     return { result, calls, removeObject };
   };
+
+  it("A1: el registro lo hace el backend (service_role) con el usuario de la sesión, nunca el cliente del usuario", async () => {
+    const sha256 = await sha256Hex(pdf);
+    const { result, calls } = await run({ blob: new Blob([pdf], { type: "application/pdf" }) }, { sha256, ext: "pdf" });
+    await result;
+    expect(calls.inserted).toHaveLength(1);
+  });
 
   it("contenido íntegro: se registra con la ruta derivada y devuelve los bytes para el análisis", async () => {
     const sha256 = await sha256Hex(pdf);

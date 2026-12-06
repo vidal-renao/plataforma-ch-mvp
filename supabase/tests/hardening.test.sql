@@ -27,9 +27,15 @@ $f$;
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000000c1","role":"authenticated"}';
 
+set local role service_role;
 select throws_ok(pg_temp.doc(9, 'v.pdf', 'verified'), 'P0001', null, 'un documento nace pendiente');
+set local role authenticated;
+set local role service_role;
 select lives_ok(pg_temp.doc(1, 'a.pdf'), 'alta pendiente');
+set local role authenticated;
+set local role service_role;
 select throws_ok(pg_temp.doc(2, 'a.pdf'), '23505', null, 'el mismo original no se registra dos veces');
+set local role authenticated;
 select throws_ok($$ update public.documents set verification_status = 'officially_verified' $$, 'P0001', null, 'sin autoverificación');
 select lives_ok($$ update public.documents set verification_status = 'self_declared' $$, 'confirmación explícita');
 select throws_ok($$ update public.documents set period_start = '2020-01-01' $$, 'P0001', null, 'datos confirmados congelados');
@@ -49,8 +55,11 @@ select lives_ok(pg_temp.entry(6, -200, 1), 'storno excesivo propuesto');
 select throws_ok(pg_temp.confirm(6), 'P0001', null, 'el neto no puede quedar negativo');
 select throws_ok(pg_temp.entry(7, 8, null, '2026-03-10', 'normalstunden', 'chf'), '23514', null, 'unidad no admitida');
 
-select ok((select bool_and(actor = '00000000-0000-4000-8000-0000000000c1' and db_role = 'authenticated' and new_data is not null)
-  from public.audit_log), 'auditoría con actor y valores');
+select ok((select bool_and(new_data is not null and case
+    -- A1: el alta de un documento la hace el backend; el dueño queda en user_id y el rol en db_role
+    when db_role = 'service_role' then table_name = 'documents' and action = 'INSERT' and user_id = '00000000-0000-4000-8000-0000000000c1'
+    else actor = '00000000-0000-4000-8000-0000000000c1' and db_role = 'authenticated' end)
+  from public.audit_log), 'auditoría con actor y valores (alta de documentos: backend, con dueño)');
 
 set local role service_role;
 select throws_ok(pg_temp.entry(8, 1, null, '2026-03-10', 'normalstunden', 'hours', 'confirmed'), 'P0001', null,

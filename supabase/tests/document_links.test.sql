@@ -10,11 +10,13 @@ insert into auth.users (id, email) values
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000000a7","role":"authenticated"}';
 
+set local role service_role;
 insert into public.documents (id, user_id, source_type, storage_path, doc_type, employer_name, canton, period_start, period_end)
 select i, '00000000-0000-4000-8000-0000000000a7', 'pdf', '00000000-0000-4000-8000-0000000000a7/' || i || '.pdf', t,
   'X AG', 'BS', '2026-03-01', '2026-03-31'
 from (values ('d0000000-0000-4000-8000-000000000001'::uuid, 'lohnabrechnung'),
              ('d0000000-0000-4000-8000-000000000002'::uuid, 'einsatzvertrag')) v(i, t);
+set local role authenticated;
 update public.documents set verification_status = 'self_declared';
 
 select lives_ok($$ insert into public.document_links (user_id, document_id, contract_document_id) values

@@ -9,8 +9,10 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000000b7","role":"authenticated"}';
 
 -- la fecha de registro la pone el servidor
+set local role service_role;
 insert into public.documents (id, user_id, source_type, storage_path, doc_type, employer_name, canton, period_start, period_end, created_at)
 values ('10000000-0000-4000-8000-0000000000b7', '00000000-0000-4000-8000-0000000000b7', 'pdf', '00000000-0000-4000-8000-0000000000b7/a.pdf', 'otro', 'AG', 'BS', '2026-03-01', '2026-03-31', '2020-01-01');
+set local role authenticated;
 insert into public.ledger_entries (id, user_id, document_id, entry_type, accrual_start, accrual_end, settlement_date, quantity, unit, created_at)
 values ('20000000-0000-4000-8000-0000000000b7', '00000000-0000-4000-8000-0000000000b7', '10000000-0000-4000-8000-0000000000b7', 'ferien', '2026-03-01', '2026-03-01', '2026-04-05', 1, 'hours', '2099-01-01');
 select is((select created_at from public.documents where id = '10000000-0000-4000-8000-0000000000b7'), now(), 'documento: fecha de registro del servidor');

@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 grant usage on schema extensions to reviewer;
-select plan(24);
+select plan(25);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-0000000000c1', 'c1@erase.test'),
@@ -34,8 +34,11 @@ select throws_ok($$ select public.erase_user_data('00000000-0000-4000-8000-00000
 set local role authenticated;
 set local app.erasure = '00000000-0000-4000-8000-0000000000c1';
 select throws_ok($$ update public.ledger_entries set note = null where id = '20000000-0000-4000-8000-0000000000c1' $$, 'P0001', null, 'authenticated con marca: libro sigue inmutable');
-select throws_ok($$ update public.documents set storage_path = '00000000-0000-4000-8000-0000000000c1/x' $$, 'P0001', null, 'authenticated con marca: ruta inmutable');
+select throws_ok($$ update public.documents set storage_path = '00000000-0000-4000-8000-0000000000c1/x' $$, '42501', null, 'authenticated con marca: ruta inmutable (privilegio de columna, A1)');
 select throws_ok($$ update public.audit_log set old_data = null $$, '42501', null, 'authenticated con marca: auditoría inmutable');
+set local role service_role;
+select throws_ok($$ update public.documents set storage_path = '00000000-0000-4000-8000-0000000000c1/x' $$, 'P0001', null, 'service_role con marca: el trigger de ruta inmutable sigue activo');
+set local role authenticated;
 set local app.erasure = '';
 reset role;
 select throws_ok($$ update public.audit_log set old_data = null, new_data = null where user_id = '00000000-0000-4000-8000-0000000000c1' $$, 'P0001', null, 'ni postgres sin marca');
@@ -68,9 +71,11 @@ select throws_ok($$ update public.ledger_entries set note = 'x' where id = '2000
 -- Un JWT aún válido no puede volver a escribir
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000000c1","role":"authenticated"}';
+set local role service_role;
 select throws_ok($$ insert into public.documents (user_id, source_type, storage_path, doc_type, employer_name, canton, period_start, period_end)
   values ('00000000-0000-4000-8000-0000000000c1', 'pdf', '00000000-0000-4000-8000-0000000000c1/n.pdf', 'otro', 'X', 'BS', '2026-03-01', '2026-03-31') $$,
   'P0001', null, 'sin documentos nuevos');
+set local role authenticated;
 select throws_ok($$ insert into public.permit_profiles (user_id, permit_type, nationality_group, canton)
   values ('00000000-0000-4000-8000-0000000000c1', 'B', 'EU_EFTA', 'BS') $$, 'P0001', null, 'sin permisos nuevos');
 select throws_ok($$ insert into storage.objects (bucket_id, name) values ('documents', '00000000-0000-4000-8000-0000000000c1/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.pdf') $$,

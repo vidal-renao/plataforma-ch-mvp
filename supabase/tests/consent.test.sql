@@ -9,8 +9,10 @@ insert into auth.users (id, email) values
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-000000000ca1","role":"authenticated"}';
+set local role service_role;
 insert into public.documents (id, user_id, source_type, storage_path, doc_type, employer_name, canton, period_start, period_end)
 values ('10000000-0000-4000-8000-000000000ca1', '00000000-0000-4000-8000-000000000ca1', 'pdf', '00000000-0000-4000-8000-000000000ca1/a.pdf', 'otro', 'AG', 'BS', '2026-03-01', '2026-03-31');
+set local role authenticated;
 
 select lives_ok($$ insert into public.extraction_consents (user_id, document_id, provider, region, consent_text_version)
   values ('00000000-0000-4000-8000-000000000ca1', '10000000-0000-4000-8000-000000000ca1', 'bedrock-eu', 'eu-west-1', 'v1') $$, 'el titular consiente');

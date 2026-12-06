@@ -22,7 +22,7 @@ describe("verificación en 3 niveles (API real)", () => {
   const pathOf = async (body: string, ext = "pdf") => `${user.id}/${await sha256Hex(new TextEncoder().encode(body))}.${ext}`;
 
   async function register(name: string, storagePath = name.includes("/") ? name : `${user.id}/${name}`) {
-    const res = await call("/rest/v1/documents", user.token, {
+    const res = await call("/rest/v1/documents", serviceKey, {
       method: "POST",
       headers: { ...json, Prefer: "return=representation" },
       body: JSON.stringify({
@@ -56,7 +56,7 @@ describe("verificación en 3 niveles (API real)", () => {
   });
 
   it("el mismo PDF no se registra dos veces (la ruta es única) y otra fila no puede quedar respaldada por él", async () => {
-    const res = await call("/rest/v1/documents", user.token, {
+    const res = await call("/rest/v1/documents", serviceKey, {
       method: "POST",
       headers: json,
       body: JSON.stringify({

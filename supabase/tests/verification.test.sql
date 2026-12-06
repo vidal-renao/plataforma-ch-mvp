@@ -11,10 +11,12 @@ insert into auth.users (id, email) values
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000000e1","role":"authenticated"}';
 
+set local role service_role;
 insert into public.documents (id, user_id, source_type, storage_path, doc_type, employer_name, canton, period_start, period_end)
 select ('10000000-0000-4000-8000-0000000000e' || n)::uuid, '00000000-0000-4000-8000-0000000000e1', 'pdf',
   '00000000-0000-4000-8000-0000000000e1/' || repeat(n::text, 64) || '.pdf', 'einsatzvertrag', 'AG', 'BS', '2026-03-01', '2026-03-31'
 from generate_series(1, 4) n;
+set local role authenticated;
 insert into storage.objects (bucket_id, name) values
   ('documents', '00000000-0000-4000-8000-0000000000e1/1111111111111111111111111111111111111111111111111111111111111111.pdf'),
   ('documents', '00000000-0000-4000-8000-0000000000e1/2222222222222222222222222222222222222222222222222222222222222222.pdf');
@@ -38,9 +40,11 @@ select throws_ok($$ insert into public.permit_profiles (user_id, permit_type, na
   values ('00000000-0000-4000-8000-0000000000e1', 'C', 'EU_EFTA', 'BS', true) $$, '42501', null, 'tampoco al insertar (reverso)');
 select throws_ok($$ insert into public.permit_profiles (user_id, permit_type, nationality_group, canton, work_authorized)
   values ('00000000-0000-4000-8000-0000000000e1', 'C', 'EU_EFTA', 'BS', true) $$, '42501', null, 'tampoco al insertar (trabajo)');
+set local role service_role;
 select throws_ok($$ insert into public.documents (user_id, source_type, storage_path, doc_type, employer_name, canton, period_start, period_end)
   values ('00000000-0000-4000-8000-0000000000e1', 'pdf', '00000000-0000-4000-8000-0000000000e1/../x.pdf', 'otro', 'X', 'BS', '2026-03-01', '2026-03-31') $$,
   '23514', null, 'ruta sin segmentos relativos');
+set local role authenticated;
 
 select throws_ok($$ update public.documents set verification_status = 'self_declared' where id = '10000000-0000-4000-8000-0000000000e2' $$,
   'P0001', null, 'con archivo adjunto no cabe autodeclarar (duplicados)');

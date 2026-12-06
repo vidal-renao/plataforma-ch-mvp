@@ -8,6 +8,7 @@
  *     las políticas RLS del bucket (solo su carpeta, usuario no suprimido) siguen decidiendo;
  *  2. al registrar (`finalizeUpload`) descarga lo subido y comprueba tamaño, tipo real, Content-Type guardado y
  *     hash. Si algo no cuadra, BORRA el objeto: lo que no se verifica no se queda.
+ *  3. solo el backend (service_role) inserta la fila en `documents` (A1): el usuario no puede registrar por REST.
  * El documento queda `pending`: pasa a `document_backed` cuando el usuario lo confirma.
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -77,14 +78,17 @@ export async function signUpload(input: {
 }
 
 export async function finalizeUpload(input: {
+  /** Cliente con la sesión del usuario: solo lee (duplicados, descarga del objeto). */
   supabase: SupabaseClient;
+  /** Solo backend (service_role): el usuario no puede insertar en `documents` (Gate 1, revisión Opus A1). */
+  admin: SupabaseClient;
   userId: string;
   ref: UploadRef;
   metadata: DocumentMetadata;
   /** Solo backend: el usuario no puede borrar originales. Retira lo subido que no supera la verificación. */
   removeObject: (path: string) => Promise<void>;
 }): Promise<{ id: string; sha256: string; bytes: Uint8Array }> {
-  const { supabase, userId, ref, metadata, removeObject } = input;
+  const { supabase, admin, userId, ref, metadata, removeObject } = input;
   const path = storagePath(userId, ref);
   // revisión Opus M1: una ruta ya registrada (quizá confirmada) nunca se descarga ni se borra desde aquí
   await assertNotRegistered(supabase, userId, ref);
@@ -105,7 +109,8 @@ export async function finalizeUpload(input: {
   if (!type || type.ext !== ref.ext || blob.type.split(";")[0] !== type.mime) return reject(new UnsupportedFileError());
   if ((await sha256Hex(bytes)) !== ref.sha256) return reject(new HashMismatchError());
 
-  const inserted = await supabase
+  // el dueño es el de la sesión, nunca un valor del cliente; la ruta la derivó el servidor
+  const inserted = await admin
     .from("documents")
     .insert({ ...metadata, user_id: userId, source_type: type.source_type, storage_path: path })
     .select("id")

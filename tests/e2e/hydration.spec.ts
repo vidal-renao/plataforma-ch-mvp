@@ -41,7 +41,7 @@ function deferredChildren(html: string): string[] {
 }
 
 /** Documentos suficientes para que una lista pintada en el servidor supere una fila. */
-async function addDocuments(token: string, userId: string, count: number) {
+async function addDocuments(userId: string, count: number) {
   const rows = Array.from({ length: count }, (_, i) => ({
     user_id: userId,
     source_type: "pdf",
@@ -54,7 +54,7 @@ async function addDocuments(token: string, userId: string, count: number) {
   }));
   const res = await fetch(`${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/documents`, {
     method: "POST",
-    headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+    headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY!}`, "Content-Type": "application/json" },
     body: JSON.stringify(rows),
   });
   expect(res.ok).toBe(true);
@@ -82,7 +82,7 @@ async function expectContent(page: Page, path: string) {
 test("ningún elemento HTML llega con hijos aplazados y la consola queda limpia", async ({ page }) => {
   const errors = watch(page);
   const account = (await seedDemoAccount()) as Awaited<ReturnType<typeof seedDemoAccount>> & { token: string };
-  await addDocuments(account.token, account.id, 60);
+  await addDocuments(account.id, 60);
   await signIn(page, account);
   for (const path of ["/es", "/es/documents", "/es/export", "/es/profile", "/de", "/en/profile"]) {
     const response = await page.goto(path);

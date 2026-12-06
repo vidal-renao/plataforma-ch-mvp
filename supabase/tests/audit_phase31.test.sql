@@ -9,9 +9,11 @@ select ('00000000-0000-4000-8000-000000000' || s)::uuid, s || '@audit31.test' fr
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000003a1","role":"authenticated"}';
+set local role service_role;
 insert into public.documents (id, user_id, source_type, storage_path, doc_type, employer_name, canton, period_start, period_end)
 values ('10000000-0000-4000-8000-0000000003a1', '00000000-0000-4000-8000-0000000003a1', 'pdf',
   '00000000-0000-4000-8000-0000000003a1/a.pdf', 'lohnabrechnung', 'A AG', 'BS', '2026-03-01', '2026-03-31');
+set local role authenticated;
 insert into public.permit_profiles (id, user_id, permit_type, nationality_group, canton, applicant_name, address_line, postal_code, city)
 values ('30000000-0000-4000-8000-0000000003a1', '00000000-0000-4000-8000-0000000003a1', 'B', 'EU_EFTA', 'BS',
   'Muster Person', 'Musterweg 1', '9999', 'Musterdorf');

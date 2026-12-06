@@ -19,7 +19,7 @@ const orphans = (token: string, olderThan = 0) =>
     body: JSON.stringify({ p_older_than_s: olderThan, p_limit: 1000 }),
   });
 async function register(s: Session, name: string) {
-  const res = await call("/rest/v1/documents", s.token, {
+  const res = await call("/rest/v1/documents", serviceKey, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({

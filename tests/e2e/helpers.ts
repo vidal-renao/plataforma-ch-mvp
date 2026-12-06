@@ -57,7 +57,8 @@ export async function seedDemoAccount(): Promise<Account> {
     void content_sha256;
     // nombre como los del servidor (Gate 1, revisión Opus B2): `<usuario>/<sha256>.pdf`
     const storage_path = `${user_id}/${createHash("sha256").update(randomUUID()).digest("hex")}.pdf`;
-    await send("/rest/v1/documents", token, "POST", {
+    // A1: solo el backend registra documentos
+    await send("/rest/v1/documents", service, "POST", {
       ...rest, id: id(d.id), user_id, storage_path, contract_document_id: id(d.contract_document_id),
     });
     const row = `/rest/v1/documents?id=eq.${id(d.id)}`;

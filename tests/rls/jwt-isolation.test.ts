@@ -4,7 +4,7 @@
  */
 import { execSync } from "node:child_process";
 import { beforeAll, describe, expect, it } from "vitest";
-import { objectName, signUp } from "./local";
+import { objectName, serviceKey, signUp } from "./local";
 
 const env = Object.fromEntries(
   [...execSync("npx supabase status -o env", { stdio: ["ignore", "pipe", "ignore"] }).toString().matchAll(/^(\w+)="(.*)"/gm)].map(
@@ -37,7 +37,7 @@ describe("EARS-SEC-002 — aislamiento con JWT reales", () => {
     b = await signUp();
     path = `${a.id}/${objectName()}`;
     expect((await upload(a.token, path)).status).toBe(200);
-    const res = await call("/rest/v1/documents", a.token, {
+    const res = await call("/rest/v1/documents", serviceKey, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

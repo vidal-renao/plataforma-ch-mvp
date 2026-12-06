@@ -12,16 +12,20 @@ insert into auth.audit_log_entries (id, payload, ip_address) values
 
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-4000-8000-0000000000d1","role":"authenticated"}';
+set local role service_role;
 insert into public.documents (id, user_id, source_type, storage_path, doc_type, employer_name, canton, period_start, period_end)
 values ('10000000-0000-4000-8000-0000000000d1', '00000000-0000-4000-8000-0000000000d1', 'pdf', '00000000-0000-4000-8000-0000000000d1/a.pdf', 'otro', 'AG', 'BS', '2026-03-01', '2026-03-31');
+set local role authenticated;
 
 -- M2: toda inserción toma un cerrojo compartido por usuario
 select ok(exists (select 1 from pg_locks where locktype = 'advisory' and mode = 'ShareLock' and pid = pg_backend_pid()), 'cerrojo compartido al insertar');
 
 -- M3: nadie puede ocupar la ruta que usará la supresión
+set local role service_role;
 select throws_ok($$ insert into public.documents (user_id, source_type, storage_path, doc_type, employer_name, canton, period_start, period_end)
   values ('00000000-0000-4000-8000-0000000000d1', 'pdf', '00000000-0000-4000-8000-0000000000d1/erased/10000000-0000-4000-8000-0000000000d1', 'otro', 'AG', 'BS', '2026-03-01', '2026-03-31') $$,
   '23514', null, 'ruta reservada');
+set local role authenticated;
 
 -- L4: borrar un permiso revoca la concesión pero conserva el rastro
 insert into public.permit_profiles (id, user_id, permit_type, nationality_group, canton)

@@ -35,6 +35,7 @@ export async function POST(request: Request) {
   try {
     result = await finalizeUpload({
       supabase: session.supabase,
+      admin: adminClient(),
       userId: session.user.id,
       ref: ref.data,
       metadata: { ...metadata.data, ...inherited },
