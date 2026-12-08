@@ -1,0 +1,8 @@
+# Nada local ni de pruebas generadas sube a Vercel. Las variables se configuran en el panel o con `vercel env add`.
+.env*
+!.env.example
+test-results/
+playwright-report/
+docs/evidence/
+muestras/
+.claude/
