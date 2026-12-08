@@ -118,7 +118,7 @@ select ok(not has_table_privilege('anon', 'public.documents', 'select'), 'anon s
 select ok(not pg_has_role('authenticated', 'reviewer', 'member'), 'authenticated no es miembro de reviewer');
 
 select results_eq($$ select proname::text collate "default" from pg_proc where pronamespace = 'public'::regnamespace and prosecdef order by 1 $$,
-  array['documents_orphans', 'erase_user_data', 'redact_auth_trail', 'reject_document_object_abuse', 'reject_erased_reviewer', 'reject_erased_storage', 'review_document', 'review_permit', 'write_audit'], 'lista cerrada de funciones SECURITY DEFINER');
+  array['documents_claim_orphans', 'documents_release_claims', 'erase_user_data', 'redact_auth_trail', 'reject_claimed_document_object', 'reject_document_object_abuse', 'reject_erased_reviewer', 'reject_erased_storage', 'reject_registered_object_delete', 'review_document', 'review_permit', 'write_audit'], 'lista cerrada de funciones SECURITY DEFINER');
 
 select * from finish();
 rollback;

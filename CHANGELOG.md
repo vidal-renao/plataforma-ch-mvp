@@ -5,6 +5,7 @@
 - Ver el original en streaming desde Storage. Análisis previo hasta 4 MB (aviso en DE/EN/ES por encima).
 - Revisión Opus aplicada: el registro no borra rutas ya registradas (M1); la confirmación exige nombre = hash y tipo real (M2); originales inmutables en Storage, también ante URLs firmadas con upsert (B1, trigger).
 - B2: en Storage solo nombres `<usuario>/<sha256>.<ext>`, tope de 20 objetos sin registrar por usuario y limpieza diaria de huérfanos de más de 24 h (cron de Vercel con `CRON_SECRET`).
+- M3: el cron de limpieza reclama los objetos en la base de datos antes de borrarlos (mismo bloqueo por usuario que el alta de documentos): un registro ya no puede colarse y dejar un documento sin archivo (migración `20261206030000_orphan_claims.sql`).
 - A1: solo el backend (service_role) registra documentos; `authenticated` ya no inserta en `documents` ni cambia `storage_path`, `source_type`, `user_id`, `id` ni `created_at` (migración `20261206020000_documents_server_registration.sql`). `finalizeUpload` inserta con el cliente admin y el `user_id` de la sesión.
 
 ## Gate 1, bloqueador 2 — presupuesto de lector compartido (2026-12-04, sin publicar)

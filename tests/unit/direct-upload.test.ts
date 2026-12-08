@@ -26,7 +26,7 @@ interface Fake {
   existing?: unknown[];
   sign?: { data: { signedUrl: string } | null; error: { message: string } | null };
   blob?: Blob | null;
-  insertError?: { code: string } | null;
+  insertError?: { code: string; message?: string } | null;
 }
 function fakeClient(fake: Fake) {
   const calls = { signed: [] as string[], downloaded: [] as string[], inserted: [] as Record<string, unknown>[] };
@@ -194,6 +194,16 @@ describe("registro tras la subida directa", () => {
       { sha256, ext: "pdf" },
     );
     await expect(result).rejects.toBeInstanceOf(DuplicateDocumentError);
+    expect(removeObject).not.toHaveBeenCalled();
+  });
+
+  it("M3: el objeto está reclamado por la limpieza (se va a borrar): se pide subirlo de nuevo, sin borrar nada", async () => {
+    const sha256 = await sha256Hex(pdf);
+    const { result, removeObject } = await run(
+      { blob: new Blob([pdf], { type: "application/pdf" }), insertError: { code: "P0001", message: "document object is being removed" } },
+      { sha256, ext: "pdf" },
+    );
+    await expect(result).rejects.toBeInstanceOf(NotUploadedError);
     expect(removeObject).not.toHaveBeenCalled();
   });
 

@@ -19,7 +19,7 @@ La app **no arranca** si faltan las variables de G o si Supabase no tiene el alt
 - [ ] **A1. Región UE Frankfurt (`eu-central-1`)** (nDSG/RGPD). La región no se cambia después: elegirla al crear el proyecto.
 - [ ] **A2. Migraciones aplicadas** (`npx supabase db push` contra el proyecto remoto). Las de Gate 1:
   `20261204000000_abuse_budget`, `20261205000000_password_hook`, `20261205010000_password_recovery`,
-  `20261206000000_documents_immutable`, `20261206010000_storage_hygiene`.
+  `20261206000000_documents_immutable`, `20261206010000_storage_hygiene`, `20261206020000_documents_server_registration`, `20261206030000_orphan_claims`.
   - Comprobar: `npx supabase migration list` muestra local = remoto.
 - [ ] **A3. Bucket `documents` privado** (lo crea la migración; confirmar `public = false` en Storage).
 - [ ] **A4. Plan con el hook "Password Verification Attempt"** (confirmado por el propietario, 2026-12-04).

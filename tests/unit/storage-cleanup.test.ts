@@ -35,7 +35,8 @@ describe("limpieza de huérfanos", () => {
     const pages = [Array.from({ length: 100 }, (_, i) => `u/${i}`), ["u/x"], []];
     const list = vi.fn(async () => pages.shift() ?? []);
     const remove = vi.fn(async (paths: string[]) => paths.length);
-    expect(await cleanupOrphans({ list, remove })).toBe(101);
+    const release = vi.fn(async () => {});
+    expect(await cleanupOrphans({ list, remove, release })).toBe(101);
     expect(list).toHaveBeenCalledWith(ORPHAN_MAX_AGE_S, 100);
     expect(remove).toHaveBeenCalledTimes(2);
   });
@@ -43,18 +44,32 @@ describe("limpieza de huérfanos", () => {
   it("se detiene tras un número máximo de lotes (no entra en bucle si un borrado no surte efecto)", async () => {
     const list = vi.fn(async () => Array.from({ length: 100 }, (_, i) => `u/${i}`));
     const remove = vi.fn(async (paths: string[]) => paths.length);
-    await cleanupOrphans({ list, remove, maxBatches: 3 });
+    const release = vi.fn(async () => {});
+    await cleanupOrphans({ list, remove, release, maxBatches: 3 });
     expect(remove).toHaveBeenCalledTimes(3);
   });
 
   it("revisión Opus B3: si un lote no borra nada, se detiene y no cuenta lo no borrado", async () => {
     const list = vi.fn(async () => Array.from({ length: 100 }, (_, i) => `u/${i}`));
     const remove = vi.fn(async () => 0);
-    expect(await cleanupOrphans({ list, remove })).toBe(0);
+    const release = vi.fn(async () => {});
+    expect(await cleanupOrphans({ list, remove, release })).toBe(0);
     expect(remove).toHaveBeenCalledOnce();
   });
 
+  it("M3: tras borrar libera las reclamaciones de ese lote; si el borrado falla, NO se liberan (se reintentan)", async () => {
+    const release = vi.fn(async () => {});
+    const pages = [["u/a", "u/b"], []];
+    await cleanupOrphans({ list: async () => pages.shift() ?? [], remove: async (p) => p.length, release });
+    expect(release).toHaveBeenCalledExactlyOnceWith(["u/a", "u/b"]);
+
+    const kept = vi.fn(async () => {});
+    await expect(cleanupOrphans({ list: async () => ["u/a"], remove: async (): Promise<number> => { throw new Error("storage"); }, release: kept })).rejects.toThrow(/storage/);
+    expect(kept).not.toHaveBeenCalled();
+  });
+
   it("un fallo al borrar se propaga (el cron lo registra y reintenta al día siguiente)", async () => {
-    await expect(cleanupOrphans({ list: async () => ["u/a"], remove: async (): Promise<number> => { throw new Error("storage"); } })).rejects.toThrow(/storage/);
+    const release = vi.fn(async () => {});
+    await expect(cleanupOrphans({ list: async () => ["u/a"], remove: async (): Promise<number> => { throw new Error("storage"); }, release })).rejects.toThrow(/storage/);
   });
 });

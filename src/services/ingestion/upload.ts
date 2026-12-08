@@ -118,6 +118,8 @@ export async function finalizeUpload(input: {
   if (inserted.error) {
     // el objeto está verificado: se conserva (otro registro concurrente lo usa, o un reintento no vuelve a subir)
     if (inserted.error.code === "23505") throw new DuplicateDocumentError();
+    // M3: la limpieza de huérfanos reclamó el objeto justo antes: se va a borrar, hay que subirlo de nuevo
+    if (/being removed/.test(inserted.error.message)) throw new NotUploadedError();
     throw new Error("document registration failed");
   }
   return { id: inserted.data.id as string, sha256: ref.sha256, bytes };

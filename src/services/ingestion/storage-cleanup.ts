@@ -1,8 +1,8 @@
 /**
  * Gate 1 (revisión Opus B2): limpieza de objetos subidos a Storage y nunca registrados (subida abandonada, intento
  * fallido o abuso). La invoca a diario un cron de Vercel (`vercel.json`) con `Authorization: Bearer <CRON_SECRET>`.
- * Un objeto que se registre justo mientras se borra queda como documento sin archivo (se confirma como
- * `self_declared`): carrera aceptada, el plazo es de 24 h.
+ * M3: los objetos se RECLAMAN en la base de datos (bajo el bloqueo del alta de documentos) antes de borrarlos, y la
+ * reclamación se libera tras el borrado: un registro no puede colarse entre el listado y el borrado.
  */
 import { timingSafeEqual } from "node:crypto";
 
@@ -20,9 +20,12 @@ export function cronAuthorized(header: string | null, secret: string | undefined
 }
 
 export async function cleanupOrphans(deps: {
+  /** Reclama y devuelve los huérfanos (y lo reclamado en una ejecución anterior que no llegó a borrarse). */
   list: (olderThanS: number, limit: number) => Promise<string[]>;
-  /** Devuelve cuántos borró de verdad. */
+  /** Devuelve cuántos borró de verdad. Si falla, las reclamaciones se conservan y se reintentan. */
   remove: (paths: string[]) => Promise<number>;
+  /** Libera las reclamaciones de un lote ya borrado. */
+  release: (paths: string[]) => Promise<void>;
   maxBatches?: number;
 }): Promise<number> {
   let removed = 0;
@@ -30,6 +33,7 @@ export async function cleanupOrphans(deps: {
     const paths = await deps.list(ORPHAN_MAX_AGE_S, BATCH);
     if (paths.length === 0) break;
     const done = await deps.remove(paths);
+    await deps.release(paths);
     removed += done;
     // revisión Opus B3: un lote que no borra nada se repetiría igual
     if (done === 0 || paths.length < BATCH) break;

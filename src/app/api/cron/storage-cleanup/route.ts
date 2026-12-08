@@ -10,7 +10,7 @@ export async function GET(request: Request) {
   try {
     const removed = await cleanupOrphans({
       list: async (olderThanS, limit) => {
-        const { data, error } = await admin.rpc("documents_orphans", { p_older_than_s: olderThanS, p_limit: limit });
+        const { data, error } = await admin.rpc("documents_claim_orphans", { p_older_than_s: olderThanS, p_limit: limit });
         if (error) throw new Error("orphan listing failed");
         return data as string[];
       },
@@ -18,6 +18,10 @@ export async function GET(request: Request) {
         const { data, error } = await admin.storage.from("documents").remove(paths);
         if (error) throw new Error("orphan removal failed");
         return data?.length ?? 0;
+      },
+      release: async (paths) => {
+        const { error } = await admin.rpc("documents_release_claims", { p_paths: paths });
+        if (error) throw new Error("claim release failed");
       },
     });
     return Response.json({ removed });
