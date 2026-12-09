@@ -49,7 +49,7 @@ AssertionError: expected '# Solo Supabase local hasta Gate 1. V…' to contain '
 + EXTRACTION_MODEL=
 + EXTRACTION_REGION=eu-west-1
 + ANTHROPIC_API_KEY=
-+
+<REDACTADO>
 
  ❯ tests/unit/extraction-eu.test.ts:52:50
      50|

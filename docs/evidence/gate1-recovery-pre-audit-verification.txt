@@ -135,8 +135,8 @@ Running 33 tests using 4 workers
       43 | }
       44 |
       45 | test("cuenta bloqueada: el enlace del email permite fijar otra contraseña y volver a entrar", async ({ page }) => {
-        at requestLink (C:\Users\Admin\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e\recovery.spec.ts:42:85)
-        at C:\Users\Admin\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e\recovery.spec.ts:81:3
+        at requestLink (C:\Users\<usuario>\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e\recovery.spec.ts:42:85)
+        at C:\Users\<usuario>\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e\recovery.spec.ts:81:3
 
     Error Context: test-results\recovery-pedir-dos-enlaces-7a66d--por-el-límite-de-Supabase--chromium\error-context.md
 

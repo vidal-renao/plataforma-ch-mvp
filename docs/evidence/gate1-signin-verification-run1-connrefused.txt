@@ -123,7 +123,7 @@ Running 29 tests using 4 workers
        9 |       await expect(page).toHaveURL(`/${locale}/login`);
       10 |       await expect(page.getByTestId("ledger-row")).toHaveCount(0);
       11 |     }
-        at C:\Users\Admin\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e\auth.spec.ts:8:18
+        at C:\Users\<usuario>\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e\auth.spec.ts:8:18
 
     Error Context: test-results\auth-EARS-SEC-002-sin-sesión-de-redirige-al-login-chromium\error-context.md
 
@@ -141,7 +141,7 @@ Running 29 tests using 4 workers
        9 |       await expect(page).toHaveURL(`/${locale}/login`);
       10 |       await expect(page.getByTestId("ledger-row")).toHaveCount(0);
       11 |     }
-        at C:\Users\Admin\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e\auth.spec.ts:8:18
+        at C:\Users\<usuario>\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e\auth.spec.ts:8:18
 
     Error Context: test-results\auth-EARS-SEC-002-sin-sesión-en-redirige-al-login-chromium\error-context.md
 
@@ -161,8 +161,8 @@ Running 29 tests using 4 workers
       82 |   await page.locator('input[name="email"]').fill(account.email);
       83 |   await page.locator('input[name="password"]').fill(account.password);
       84 |   await page.locator('button[value="signin"]').click();
-        at signIn (C:\Users\Admin\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e\helpers.ts:81:14)
-        at C:\Users\Admin\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e\design.spec.ts:13:11
+        at signIn (C:\Users\<usuario>\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e\helpers.ts:81:14)
+        at C:\Users\<usuario>\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e\design.spec.ts:13:11
 
     Error Context: test-results\design-de-sin-desbordamiento-horizontal-a-375-px-chromium\error-context.md
 
@@ -182,8 +182,8 @@ Running 29 tests using 4 workers
       82 |   await page.locator('input[name="email"]').fill(account.email);
       83 |   await page.locator('input[name="password"]').fill(account.password);
       84 |   await page.locator('button[value="signin"]').click();
-        at signIn (C:\Users\Admin\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e\helpers.ts:81:14)
-        at C:\Users\Admin\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e\design.spec.ts:13:11
+        at signIn (C:\Users\<usuario>\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e\helpers.ts:81:14)
+        at C:\Users\<usuario>\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e\design.spec.ts:13:11
 
     Error Context: test-results\design-en-sin-desbordamiento-horizontal-a-375-px-chromium\error-context.md
 
@@ -203,8 +203,8 @@ Running 29 tests using 4 workers
       82 |   await page.locator('input[name="email"]').fill(account.email);
       83 |   await page.locator('input[name="password"]').fill(account.password);
       84 |   await page.locator('button[value="signin"]').click();
-        at signIn (C:\Users\Admin\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e\helpers.ts:81:14)
-        at C:\Users\Admin\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e\export-language.spec.ts:9:9
+        at signIn (C:\Users\<usuario>\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e\helpers.ts:81:14)
+        at C:\Users\<usuario>\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e\export-language.spec.ts:9:9
 
     Error Context: test-results\export-language-navegar-en-f511d-pediente-completo-en-alemán-chromium\error-context.md
 
@@ -224,8 +224,8 @@ Running 29 tests using 4 workers
       82 |   await page.locator('input[name="email"]').fill(account.email);
       83 |   await page.locator('input[name="password"]').fill(account.password);
       84 |   await page.locator('button[value="signin"]').click();
-        at signIn (C:\Users\Admin\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e\helpers.ts:81:14)
-        at C:\Users\Admin\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e\export.spec.ts:6:9
+        at signIn (C:\Users\<usuario>\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e\helpers.ts:81:14)
+        at C:\Users\<usuario>\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e\export.spec.ts:6:9
 
     Error Context: test-results\export-EARS-SEC-001-la-des-a75ca-asta-aceptar-el-aviso-legal-chromium\error-context.md
 

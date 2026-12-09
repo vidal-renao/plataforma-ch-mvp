@@ -348,7 +348,7 @@ true
  ❯ tests/unit/parser-budget.test.ts:190:83
     188|   it("sin IP de confianza no limita (desarrollo); otra IP tiene su pro…
     189|     const store = createMemoryStore();
-    190|     expect(await allowSignup(new Headers(), store, { ABUSE_KEY_SECRET:…
+    190|     expect(await allowSignup(new Headers(), store, { ABUSE_KEY_SECRET:<REDACTADO>
        |                                                                                   ^
     191|     expect(await allowSignup(from("7.7.7.8"), store, env)).toBe("ok");
     192|   });

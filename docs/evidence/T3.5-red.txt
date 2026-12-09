@@ -25,7 +25,7 @@ Running 1 test using 1 worker
       13 |   await language.selectOption("de");
       14 |   // la interfaz sigue en español y la exención sigue siendo obligatoria
       15 |   await expect(page.locator("html")).toHaveAttribute("lang", "es");
-        at C:\Users\Admin\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e\export-language.spec.ts:12:26
+        at C:\Users\<usuario>\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e\export-language.spec.ts:12:26
 
     Error Context: test-results\export-language-navegar-en-f511d-pediente-completo-en-alemán-chromium\error-context.md
 
