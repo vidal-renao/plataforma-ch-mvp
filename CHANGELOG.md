@@ -1,5 +1,8 @@
 # Changelog
 
+## Gate 1 — porcentaje de subida (2026-12-09, sin publicar)
+- EARS-DOC-001: el formulario de documentos muestra la fase y el porcentaje al enviar el archivo para leerlo y al subirlo a Storage (`sendWithProgress`, XMLHttpRequest); la lectura y el registro en el servidor muestran una barra indeterminada. Textos DE/EN/ES.
+
 ## Gate 1 — subida directa a Storage (2026-12-05, sin publicar)
 - EARS-DOC-001: el original va del navegador a Supabase Storage con una URL firmada (`/api/documents/sign`); el servidor lo verifica (hash, tipo, tamaño) y lo registra. Ninguna ruta de subida recibe ya el archivo en el cuerpo (límite de 4,5 MB de Vercel).
 - Ver el original en streaming desde Storage. Análisis previo hasta 4 MB (aviso en DE/EN/ES por encima).

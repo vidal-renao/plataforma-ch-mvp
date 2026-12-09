@@ -120,3 +120,40 @@ test("el análisis previo rechaza archivos de más de 4 MB con 413", async ({ pa
   });
   expect(res.status()).toBe(413);
 });
+
+test("EARS-DOC-001: el formulario muestra en qué fase está la lectura y la subida", async ({ page }) => {
+  await signIn(page, await createAccount());
+  await page.goto("/es/documents");
+  // se retienen las respuestas para poder observar cada fase sin depender de la velocidad de la máquina
+  const hold = async (url: RegExp) => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    await page.route(url, async (route) => {
+      await gate;
+      await route.continue();
+    });
+    return release;
+  };
+  const releaseAnalyze = await hold(/\/api\/documents\/analyze$/);
+  const releaseRegister = await hold(/\/api\/documents$/);
+  const status = page.getByTestId("upload-progress");
+
+  await page.locator('input[name="file"]').setInputFiles({
+    name: "a.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from(`%PDF-1.4 ${randomUUID()}`),
+  });
+  await expect(status).toContainText(/leer/i);
+  releaseAnalyze();
+  await expect(status).toBeHidden();
+
+  await page.locator('input[name="employer_name"]').fill("Fases AG");
+  await page.locator('input[name="period_start"]').fill("2026-03-01");
+  await page.locator('input[name="period_end"]').fill("2026-03-31");
+  await page.getByRole("button", { name: /subir/i }).click();
+  // el original ya está en Storage (100 %); falta que el servidor lo verifique y registre
+  await expect(status).toContainText("Comprobando y registrando");
+  releaseRegister();
+  await expect(page.getByTestId("document-row")).toHaveCount(1, { timeout: 20_000 });
+  await expect(status).toBeHidden();
+});

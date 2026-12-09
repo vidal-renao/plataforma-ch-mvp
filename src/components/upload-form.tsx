@@ -7,6 +7,7 @@ import { DocumentSchema, OPEN_ENDABLE_TYPES } from "@/domain/schemas";
 import { PARSE_CODES } from "./parse-codes";
 import type { ExtractionResult } from "@/services/extraction/types";
 import { ANALYZE_MAX_BYTES, MAX_BYTES } from "@/services/ingestion/limits";
+import { sendWithProgress } from "@/services/ingestion/send-with-progress";
 import { detectFileType } from "@/services/verification/file-signature";
 import { sha256Hex } from "@/services/verification/sha256";
 import { useHydrated } from "./use-hydrated";
@@ -20,6 +21,12 @@ const PREFILLED = [
   "period_start",
   "period_end",
 ] as const;
+
+interface Progress {
+  stage: "sending_to_read" | "reading" | "preparing" | "uploading" | "processing";
+  /** Solo en las fases que transfieren bytes; en las demás la barra es indeterminada. */
+  percent?: number;
+}
 
 export interface ContractChoice {
   id: string;
@@ -37,6 +44,9 @@ export function UploadForm({ contracts }: { contracts: ContractChoice[] }) {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const ready = useHydrated();
+  /** Fase visible: la lectura previa y la subida pueden solaparse, cada una tiene la suya. */
+  const [reading, setReading] = useState<Progress | null>(null);
+  const [sending, setSending] = useState<Progress | null>(null);
   const [docType, setDocType] = useState<string>(DocumentSchema.shape.doc_type.options[0]!);
   const [openEnded, setOpenEnded] = useState(false);
   const contract = OPEN_ENDABLE_TYPES.includes(docType);
@@ -50,6 +60,7 @@ export function UploadForm({ contracts }: { contracts: ContractChoice[] }) {
     const file = event.currentTarget.files?.[0] ?? null;
     latest.current = file;
     setNotice("");
+    setReading(null);
     const control = (name: string) => form.elements.namedItem(name) as HTMLInputElement | HTMLSelectElement;
     // lo rellenado por un archivo anterior no se arrastra al siguiente
     for (const name of PREFILLED) {
@@ -67,8 +78,13 @@ export function UploadForm({ contracts }: { contracts: ContractChoice[] }) {
     }
     const body = new FormData();
     body.set("file", file);
-    const res = await fetch("/api/documents/analyze", { method: "POST", body }).catch(() => null);
+    const show = (percent: number) => {
+      if (latest.current === file) setReading(percent < 100 ? { stage: "sending_to_read", percent } : { stage: "reading" });
+    };
+    show(0);
+    const res = await sendWithProgress("/api/documents/analyze", { method: "POST", body }, show).catch(() => null);
     if (latest.current !== file) return;
+    setReading(null);
     if (!res?.ok) {
       const { error: code } = ((await res?.json().catch(() => null)) ?? {}) as { error?: string };
       if (PARSE_CODES.includes(code ?? "")) setNotice(parse(code!));
@@ -97,6 +113,7 @@ export function UploadForm({ contracts }: { contracts: ContractChoice[] }) {
     const file = data.get("file");
     if (!(file instanceof File) || file.size === 0) return Response.json({ error: "invalid" }, { status: 400 });
     if (file.size > MAX_BYTES) return Response.json({ error: "too_large" }, { status: 413 });
+    setSending({ stage: "preparing" });
     const bytes = new Uint8Array(await file.arrayBuffer());
     const type = detectFileType(bytes);
     if (!type) return Response.json({ error: "unsupported" }, { status: 415 });
@@ -108,9 +125,13 @@ export function UploadForm({ contracts }: { contracts: ContractChoice[] }) {
     const { signedUrl } = (await signed.json()) as { signedUrl?: string };
     if (signedUrl) {
       // sin cookies ni claves: solo el token de la URL; nunca sobrescribe (lo impide la firma)
-      const put = await fetch(signedUrl, { method: "PUT", headers: { "Content-Type": type.mime }, body: bytes, credentials: "omit" });
+      setSending({ stage: "uploading", percent: 0 });
+      const put = await sendWithProgress(signedUrl, { method: "PUT", headers: { "Content-Type": type.mime }, body: bytes }, (percent) =>
+        setSending({ stage: "uploading", percent }),
+      );
       if (!put.ok) return Response.json({ error: "generic" }, { status: 502 });
     }
+    setSending({ stage: "processing" });
     const fields = Object.fromEntries([...data.entries()].filter(([key]) => key !== "file"));
     return fetch("/api/documents", json({ ...fields, ...ref }));
   }
@@ -131,6 +152,7 @@ export function UploadForm({ contracts }: { contracts: ContractChoice[] }) {
     setError("");
     const res = await upload(new FormData(form)).catch(() => null);
     setBusy(false);
+    setSending(null);
     if (!res?.ok) {
       const known = ["duplicate", "unsupported", "too_large", "invalid"];
       const body = (await res?.json().catch(() => ({}))) as { error?: string } | undefined;
@@ -144,6 +166,7 @@ export function UploadForm({ contracts }: { contracts: ContractChoice[] }) {
     setOpenEnded(false);
     touched.current.clear();
     latest.current = null;
+    setReading(null);
     setNotice(parse_error ? parse(parse_error) : proposed ? t("proposed", { count: proposed }) : "");
     router.refresh();
   }
@@ -152,6 +175,8 @@ export function UploadForm({ contracts }: { contracts: ContractChoice[] }) {
     const { name } = event.target as HTMLInputElement;
     if (name !== "file") touched.current.add(name);
   };
+
+  const progress = sending ?? reading;
 
   return (
     <form
@@ -166,6 +191,12 @@ export function UploadForm({ contracts }: { contracts: ContractChoice[] }) {
         {t("file")}
         <input name="file" type="file" required accept=".pdf,.png,.jpg,.jpeg,.eml" className="control" disabled={!ready} onChange={analyze} />
       </label>
+      {progress && (
+        <div role="status" data-testid="upload-progress" className="sm:col-span-2 lg:col-span-3">
+          <span>{t(`progress.${progress.stage}`, { percent: progress.percent ?? 0 })}</span>
+          <progress className="mt-1 block w-full" max={100} value={progress.percent} aria-label={t("progress.label")} />
+        </div>
+      )}
       {notice && (
         <p role="status" data-testid="upload-notice" className="badge-info rounded-md border p-2 sm:col-span-2 lg:col-span-3">
           {notice}
