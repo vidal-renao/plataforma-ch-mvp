@@ -151,8 +151,8 @@ Running 7 tests using 4 workers
       86 | }
       87 |
       88 | /** PDF anónimo real, distinto en cada llamada. */
-        at signIn (C:\Users\Admin\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e\helpers.ts:85:46)
-        at C:\Users\Admin\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e-local\limits.spec.ts:11:3
+        at signIn (C:\Users\<usuario>\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e\helpers.ts:85:46)
+        at C:\Users\<usuario>\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e-local\limits.spec.ts:11:3
 
     Error Context: test-results\local\limits-PDF-ilegible-422-si-7cb38-subida-ya-guardada-no-falla-chromium\error-context.md
 

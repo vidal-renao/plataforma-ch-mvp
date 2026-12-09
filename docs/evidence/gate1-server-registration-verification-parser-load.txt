@@ -1,4 +1,4 @@
-﻿
+
 > plataforma-ch-mvp@0.1.0 verify
 > npm run typecheck && npm run lint && npm run test && npm run test:db && npm run test:rls && npm run test:e2e
 
@@ -276,7 +276,7 @@ Running 7 tests using 4 workers
       36 |   await page.getByRole("button", { name: "Subir" }).click();
       37 |   await expect(page.getByTestId("document-row")).toHaveCount(2);
       38 |
-        at C:\Users\Admin\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e-local\gate0.spec.ts:35:61
+        at C:\Users\<usuario>\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e-local\gate0.spec.ts:35:61
 
     Error Context: test-results\local\gate0-contrato-indefinido--f47ec--una-vez-y-cruce-automático-chromium\error-context.md
 
@@ -293,7 +293,7 @@ Running 7 tests using 4 workers
         - origin: http://localhost:3219
         - content-type: multipart/form-data; boundary=----WebKitFormBoundaryyxAFrKU2rGnxqkp8
         - content-length: 2129
-        - cookie: NEXT_LOCALE=es; sb-127-auth-token=base64-eyJhY2Nlc3NfdG9rZW4iOiJleUpoYkdjaU9pSkZVekkxTmlJc0ltdHBaQ0k2SW1JNE1USTJPV1l4TFRJeFpEZ3ROR1l5WlMxaU56RTVMV015TWpRd1lUZzBNR1E1TUNJc0luUjVjQ0k2SWtwWFZDSjkuZXlKcGMzTWlPaUpvZEhSd09pOHZNVEkzTGpBdU1DNHhPalUxTXpJeEwyRjFkR2d2ZGpFaUxDSnpkV0lpT2lKaE16Z3dNV0UxT1MweFpqZzBMVFExTVRndE9EQTRNQzAyWkRCak16QmpPRFJoTW1ZaUxDSmhkV1FpT2lKaGRYUm9aVzUwYVdOaGRHVmtJaXdpWlhod0lqb3hOemsyTlRZMk1qZ3hMQ0pwWVhRaU9qRTNPVFkxTmpVek9ERXNJbVZ0WVdsc0lqb2lOR00xWmpjd1lqa3RZekZpWVMwMFl6ZzNMVGc0TVRFdE9URTFaVGd6T1dSaVpXVXhRR1Y0WVcxd2JHVXVkR1Z6ZENJc0luQm9iMjVsSWpvaUlpd2lZWEJ3WDIxbGRHRmtZWFJoSWpwN0luQnliM1pwWkdWeUlqb2laVzFoYVd3aUxDSndjbTkyYVdSbGNuTWlPbHNpWlcxaGFXd2lYWDBzSW5WelpYSmZiV1YwWVdSaGRHRWlPbnNpWlcxaGFXeGZkbVZ5YVdacFpXUWlPblJ5ZFdWOUxDSnliMnhsSWpvaVlYVjBhR1Z1ZEdsallYUmxaQ0lzSW1GaGJDSTZJbUZoYkRFaUxDSmhiWElpT2x0N0ltMWxkR2h2WkNJNkluQmhjM04zYjNKa0lpd2lkR2x0WlhOMFlXMXdJam94TnprMk5UWTFNemd4ZlYwc0luTmxjM05wYjI1ZmFXUWlPaUkyTkRaa04yVXdNUzFrTVRWbExUUmhaakF0T1dJM1lTMWpaV0kyTTJWbU1qUXdZV0VpTENKcGMxOWhibTl1ZVcxdmRYTWlPbVpoYkhObGZRLm1Ibnltb0lxY1g5WE1DT3J0VWdNcXpRMlNycnVOXzZsRVlmTXhfTkx3eGFfYmt3dzcyQXJzU1FRaGNGLTZRNXFwanhFX0oxZFY5UXo1MXJJd2liLUF3IiwidG9rZW5fdHlwZSI6ImJlYXJlciIsImV4cGlyZXNfaW4iOjkwMCwiZXhwaXJlc19hdCI6MTc5NjU2NjI4MSwicmVmcmVzaF90b2tlbiI6ImI2NWZzdXBsdjU2eiIsInVzZXIiOnsiaWQiOiJhMzgwMWE1OS0xZjg0LTQ1MTgtODA4MC02ZDBjMzBjODRhMmYiLCJhdWQiOiJhdXRoZW50aWNhdGVkIiwicm9sZSI6ImF1dGhlbnRpY2F0ZWQiLCJlbWFpbCI6IjRjNWY3MGI5LWMxYmEtNGM4Ny04ODExLTkxNWU4MzlkYmVlMUBleGFtcGxlLnRlc3QiLCJlbWFpbF9jb25maXJtZWRfYXQiOiIyMDI2LTEyLTA2VDEzOjU2OjE2LjgxNjE2NFoiLCJwaG9uZSI6IiIsImNvbmZpcm1lZF9hdCI6IjIwMjYtMTItMDZUMTM6NTY6MTYuODE2MTY0WiIsImxhc3Rfc2lnbl9pbl9hdCI6IjIwMjYtMTItMDZUMTM6NTY6MjEuMTQwNDkxMjQ3WiIsImFwcF9tZXRhZGF0YSI6eyJwcm92aWRlciI6ImVtYWlsIiwicHJvdmlkZXJzIjpbImVtYWlsIl19LCJ1c2VyX21ldGFkYXRhIjp7ImVtYWlsX3ZlcmlmaWVkIjp0cnVlfSwiaWRlbnRpdGllcyI6W3siaWRlbnRpdHlfaWQiOiI1N2UwNDQ5MC1mYmU5LTQwM2EtYTRkYi04YTdkMWI4ZjFkOGEiLCJpZCI6ImEzODAxYTU5LTFmODQtNDUxOC04MDgwLTZkMGMzMGM4NGEyZiIsInVzZXJfaWQiOiJhMzgwMWE1OS0xZjg0LTQ1MTgtODA4MC02ZDBjMzBjODRhMmYiLCJpZGVudGl0eV9kYXRhIjp7ImVtYWlsIjoiNGM1ZjcwYjktYzFiYS00Yzg3LTg4MTEtOTE1ZTgzOWRiZWUxQGV4YW1wbGUudGVzdCIsImVtYWlsX3ZlcmlmaWVkIjpmYWxzZSwicGhvbmVfdmVyaWZpZWQiOmZhbHNlLCJzdWIiOiJhMzgwMWE1OS0xZjg0LTQ1MTgtODA4MC02ZDBjMzBjODRhMmYifSwicHJvdmlkZXIiOiJlbWFpbCIsImxhc3Rfc2lnbl9pbl9hdCI6IjIwMjYtMTItMDZUMTM6NTY6MTYuNzk4MjA3WiIsImNyZWF0ZWRfYXQiOiIyMDI2LTEyLTA2VDEzOjU2OjE2Ljc5OTEyMVoiLCJ1cGRhdGVkX2F0IjoiMjAyNi0xMi0wNlQxMzo1NjoxNi43OTkxMjFaIiwiZW1haWwiOiI0YzVmNzBiOS1jMWJhLTRjODctODgxMS05MTVlODM5ZGJlZTFAZXhhbXBsZS50ZXN0In1dLCJjcmVhdGVkX2F0IjoiMjAyNi0xMi0wNlQxMzo1NjoxNi43OTM0NjNaIiwidXBkYXRlZF9hdCI6IjIwMjYtMTItMDZUMTM6NTY6MjEuMTU1MjE1WiIsImlzX2Fub255bW91cyI6ZmFsc2V9LCJ3ZWFrX3Bhc3N3b3JkIjpudWxsfQ
+        - cookie: <REDACTADO>
 
 
       31 |   const multipart = file(Buffer.from(await swissPdf(PAYSLIP)));
@@ -303,7 +303,7 @@ Running 7 tests using 4 workers
       34 |   expect(statuses).toEqual([...Array(10).fill(200), 429]);
       35 |   const blocked = await page.request.post("/api/documents/analyze", { headers: { origin }, multipart });
       36 |   expect(Number(blocked.headers()["retry-after"])).toBeGreaterThan(0);
-        at C:\Users\Admin\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e-local\limits.spec.ts:33:66
+        at C:\Users\<usuario>\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e-local\limits.spec.ts:33:66
 
     Error Context: test-results\local\limits-a-partir-de-la-11-ª-ef015-con-Retry-After-por-usuario-chromium\error-context.md
 
@@ -330,7 +330,7 @@ Running 7 tests using 4 workers
       36 |   await expect(page.getByTestId("extraction-consent")).toHaveCount(0);
       37 |   await page.getByTestId("detected-line").nth(1).getByRole("button").click();
       38 |   await expect(page.locator('input[name="quantity"]')).toHaveValue("40");
-        at C:\Users\Admin\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e-local\local-parser.spec.ts:35:51
+        at C:\Users\<usuario>\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e-local\local-parser.spec.ts:35:51
 
     Error Context: test-results\local\local-parser-pre-rellena-p-0dd79--el-contrato-subido-después-chromium\error-context.md
 

@@ -45,7 +45,7 @@ Running 1 test using 1 worker
       44 |   await expect(page.locator('[data-testid="entry-row"][data-status="confirmed"]')).toHaveCount(8);
       45 |   await expect(page.getByTestId("entry-row")).toHaveCount(8);
       46 |   await expect(page.getByTestId("confirm-all")).toHaveCount(0);
-        at C:\Users\Admin\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e-local\gate0.spec.ts:43:41
+        at C:\Users\<usuario>\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e-local\gate0.spec.ts:43:41
 
     Error Context: test-results\local\gate0-contrato-indefinido--f47ec--una-vez-y-cruce-automático-chromium\error-context.md
 

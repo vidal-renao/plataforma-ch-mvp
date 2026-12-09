@@ -28,7 +28,7 @@ Running 2 tests using 1 worker
       77 |
       78 |   const res = await page.request.post(`/api/documents/${id}/extract`, { headers: { origin }, data: { consent: "bedrock-eu-frankfurt-v1" } });
       79 |   expect(res.status()).toBe(422);
-        at C:\Users\Admin\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e-eu\consent.spec.ts:76:45
+        at C:\Users\<usuario>\Documents\VIDAL ECOSYSTEM\plataforma-ch-mvp\tests\e2e-eu\consent.spec.ts:76:45
 
     Error Context: test-results\eu\consent-certificado-médico-0454c-imiento-se-registra-o-envía-chromium\error-context.md
 
