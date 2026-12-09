@@ -1,0 +1,93 @@
+
+ RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+
+ ❯ tests/unit/extraction-hardening.test.ts (4 tests | 4 failed) 60ms
+   ❯ el entorno no puede filtrar ni desviar el documento (2)
+     × cliente real con entorno hostil: sin registro, sin redirecciones, sin trazas, en Frankfurt 22ms
+     × cabeceras inyectadas por entorno: no se construye el cliente 17ms
+   ❯ Frankfurt sin enrutado solo-región confirmado: no se envía nada (2)
+     × ni con consentimiento válido; tampoco se registra 10ms
+     × no se registra un consentimiento de Frankfurt para otro proveedor externo 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/extraction-hardening.test.ts > el entorno no puede filtrar ni desviar el documento > cliente real con entorno hostil: sin registro, sin redirecciones, sin trazas, en Frankfurt
+TypeError: bedrockEuExtractor is not a function
+ ❯ tests/unit/extraction-hardening.test.ts:29:23
+     27|       Response.json({ type: "message", role: "assistant", stop_reason:…
+     28|     );
+     29|     const extractor = bedrockEuExtractor(env, (options) => new Anthrop…
+       |                       ^
+     30|     await extractor.extract(input);
+     31|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/unit/extraction-hardening.test.ts > el entorno no puede filtrar ni desviar el documento > cabeceras inyectadas por entorno: no se construye el cliente
+AssertionError: expected [Function] to throw error matching /ANTHROPIC_CUSTOM_HEADERS/ but got '(0 , __vite_ssr_import_2__.bedrockEuE…'
+
+- Expected:
+/ANTHROPIC_CUSTOM_HEADERS/
+
++ Received:
+"(0 , __vite_ssr_import_2__.bedrockEuExtractor) is not a function"
+
+ ❯ tests/unit/extraction-hardening.test.ts:41:52
+     39|   it("cabeceras inyectadas por entorno: no se construye el cliente", (…
+     40|     vi.stubEnv("ANTHROPIC_CUSTOM_HEADERS", "X-Forwarded-Host: evil.exa…
+     41|     expect(() => bedrockEuExtractor(env, vi.fn())).toThrow(/ANTHROPIC_…
+       |                                                    ^
+     42|   });
+     43| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/unit/extraction-hardening.test.ts > Frankfurt sin enrutado solo-región confirmado: no se envía nada > ni con consentimiento válido; tampoco se registra
+AssertionError: expected "vi.fn()" to not be called at all, but actually been called 1 times
+
+Received:
+
+  1st vi.fn() call:
+
+    Array []
+
+
+Number of calls: 1
+
+ ❯ tests/unit/extraction-hardening.test.ts:53:24
+     51|       runExtraction({ extractor: extractor(), consentVersion: CONSENT_…
+     52|     ).rejects.toThrow(RoutingUnconfirmedError);
+     53|     expect(record).not.toHaveBeenCalled();
+       |                        ^
+     54|     await expect(extractor().extract(input)).rejects.toThrow(RoutingUn…
+     55|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/unit/extraction-hardening.test.ts > Frankfurt sin enrutado solo-región confirmado: no se envía nada > no se registra un consentimiento de Frankfurt para otro proveedor externo
+AssertionError: promise resolved "undefined" instead of rejecting
+
+- Expected:
+Error {
+  "message": "rejected promise",
+}
+
++ Received:
+undefined
+
+ ❯ tests/unit/extraction-hardening.test.ts:67:6
+     65|         input,
+     66|       }),
+     67|     ).rejects.toThrow(/provider/);
+       |      ^
+     68|     expect(record).not.toHaveBeenCalled();
+     69|     expect(extract).not.toHaveBeenCalled();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  15:32:32
+   Duration  4.08s (import 93%, transform 5%, tests 2%)
+

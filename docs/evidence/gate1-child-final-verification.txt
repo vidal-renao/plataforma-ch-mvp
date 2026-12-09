@@ -1,0 +1,127 @@
+
+> plataforma-ch-mvp@0.1.0 verify
+> npm run typecheck && npm run lint && npm run test && npm run test:db && npm run test:rls && npm run test:e2e
+
+
+> plataforma-ch-mvp@0.1.0 typecheck
+> tsc --noEmit
+
+
+> plataforma-ch-mvp@0.1.0 lint
+> eslint .
+
+
+> plataforma-ch-mvp@0.1.0 test
+> vitest run
+
+
+ RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+
+
+ Test Files  33 passed (33)
+      Tests  356 passed (356)
+   Start at  22:15:17
+   Duration  35.79s (tests 58%, import 40%, transform 1%, worker 1%)
+
+    Isolate  33 workers spawned · ~1.16s startup each (spawn + environment, per file)
+             at least ~4.29s faster with isolate: false — reuses workers across files instead of one per file
+
+
+> plataforma-ch-mvp@0.1.0 test:db
+> supabase test db
+
+Connecting to local database...
+psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/audit_final.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/audit_final.test.sql ..... ok
+psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/audit_phase2.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/audit_phase2.test.sql .... ok
+psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/audit_phase31.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/audit_phase31.test.sql ... ok
+psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/case_grants.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/case_grants.test.sql ..... ok
+psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/consent.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/consent.test.sql ......... ok
+psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/document_links.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/document_links.test.sql .. ok
+psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/erasure.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/erasure.test.sql ......... ok
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/gate0.test.sql ........... ok
+psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/hardening.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/hardening.test.sql ....... ok
+psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/rls_isolation.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/rls_isolation.test.sql ... ok
+psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/verification.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/verification.test.sql .... ok
+All tests successful.
+Files=11, Tests=222,  2 wallclock secs ( 0.10 usr  0.07 sys +  0.22 cusr  0.11 csys =  0.50 CPU)
+Result: PASS
+A new version of Supabase CLI is available: v3.5.0 (currently installed v2.122.1)
+We recommend updating regularly for new features and bug fixes: https://supabase.com/docs/guides/cli/getting-started#updating-the-supabase-cli
+
+> plataforma-ch-mvp@0.1.0 test:rls
+> vitest run -c vitest.rls.config.ts
+
+
+ RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+
+
+ Test Files  5 passed (5)
+      Tests  20 passed (20)
+   Start at  22:16:00
+   Duration  14.55s (import 85%, tests 14%)
+
+
+> plataforma-ch-mvp@0.1.0 test:e2e
+> playwright test && playwright test -c playwright.eu.config.ts && playwright test -c playwright.local.config.ts
+
+
+Running 27 tests using 4 workers
+
+  ok  3 [chromium] › tests\e2e\auth.spec.ts:6:3 › EARS-SEC-002: sin sesión, de redirige al login (1.9s)
+  ok  5 [chromium] › tests\e2e\auth.spec.ts:6:3 › EARS-SEC-002: sin sesión, en redirige al login (3.9s)
+  ok  6 [chromium] › tests\e2e\auth.spec.ts:6:3 › EARS-SEC-002: sin sesión, es redirige al login (2.2s)
+  ok  4 [chromium] › tests\e2e\export.spec.ts:5:1 › EARS-SEC-001: la descarga está bloqueada hasta aceptar el aviso legal (12.8s)
+  ok  1 [chromium] › tests\e2e\design.spec.ts:11:3 › de: sin desbordamiento horizontal a 375 px (10.1s)
+  ok  2 [chromium] › tests\e2e\export-language.spec.ts:8:1 › navegar en español y descargar el expediente completo en alemán (13.8s)
+  ok  7 [chromium] › tests\e2e\auth.spec.ts:15:1 › registro, cierre y reinicio de sesión; otra cuenta no ve datos ajenos (8.4s)
+  ok  9 [chromium] › tests\e2e\design.spec.ts:11:3 › en: sin desbordamiento horizontal a 375 px (3.2s)
+  ok 10 [chromium] › tests\e2e\history.spec.ts:23:1 › EARS-FLT-001: 3+ filtros combinados y totales iguales a lo visible (2.2s)
+  ok 11 [chromium] › tests\e2e\auth.spec.ts:40:1 › credenciales erróneas: mensaje genérico (1.7s)
+  ok 13 [chromium] › tests\e2e\history.spec.ts:44:1 › EARS-LEG-005: modalidad desglosada por empleador (2.0s)
+  ok 12 [chromium] › tests\e2e\design.spec.ts:11:3 › es: sin desbordamiento horizontal a 375 px (4.4s)
+  ok  8 [chromium] › tests\e2e\full-flow.spec.ts:7:1 › flujo completo (EARS-DOC-001/002, FLT-001/002, SEC-001/002) (8.2s)
+  ok 15 [chromium] › tests\e2e\history.spec.ts:50:1 › EARS-DOC-003: cuatro capas como secciones separadas (3.2s)
+  ok 18 [chromium] › tests\e2e\history.spec.ts:59:3 › locale de carga sin claves sin traducir (4.8s)
+  ok 16 [chromium] › tests\e2e\design.spec.ts:24:1 › navegación con página activa, cambio de idioma sin perder la página e insignias por estado (6.1s)
+  ok 17 [chromium] › tests\e2e\permit.spec.ts:5:1 › alta, actualización y evaluación del permiso (8.4s)
+  ok 19 [chromium] › tests\e2e\history.spec.ts:59:3 › locale en carga sin claves sin traducir (2.9s)
+  ok 21 [chromium] › tests\e2e\permit.spec.ts:39:3 › perfil en de sin claves sin traducir (3.6s)
+  ok 22 [chromium] › tests\e2e\history.spec.ts:59:3 › locale es carga sin claves sin traducir (3.9s)
+  ok 23 [chromium] › tests\e2e\permit.spec.ts:39:3 › perfil en en sin claves sin traducir (2.4s)
+  ok 20 [chromium] › tests\e2e\review.spec.ts:5:1 › extraer, resaltar, corregir, proponer y confirmar (9.5s)
+  ok 25 [chromium] › tests\e2e\permit.spec.ts:39:3 › perfil en es sin claves sin traducir (2.2s)
+  ok 14 [chromium] › tests\e2e\hydration.spec.ts:82:1 › ningún elemento HTML llega con hijos aplazados y la consola queda limpia (19.7s)
+  ok 24 [chromium] › tests\e2e\row-actions.spec.ts:5:1 › editar, confirmar, descartar y Storno desde la tabla (4.7s)
+  ok 26 [chromium] › tests\e2e\upload.spec.ts:14:1 › subida, duplicado, cabecera falsa, origen ajeno y confirmación (2.5s)
+  ok 27 [chromium] › tests\e2e\upload.spec.ts:45:1 › sin sesión: 401; documento ajeno: 404 (2.0s)
+
+  27 passed (3.1m)
+
+Running 2 tests using 1 worker
+
+  ok 1 [chromium] › tests\e2e-eu\consent.spec.ts:27:1 › casilla de consentimiento: obligatoria, por envío y comprobada en el servidor (5.6s)
+  ok 2 [chromium] › tests\e2e-eu\consent.spec.ts:71:1 › certificado médico: sin casilla, y ni con consentimiento se registra o envía (2.8s)
+
+  2 passed (1.5m)
+
+Running 6 tests using 3 workers
+
+  ok 1 [chromium] › tests\e2e-local\limits.spec.ts:10:1 › PDF ilegible: 422 sin detalles; la subida ya guardada no falla (11.9s)
+  ok 3 [chromium] › tests\e2e-local\local-parser.spec.ts:12:1 › pre-rellena, propone todas las líneas y cruza el contrato subido después (22.9s)
+  ok 2 [chromium] › tests\e2e-local\gate0.spec.ts:15:1 › contrato indefinido, nómina de varias semanas confirmada de una vez y cruce automático (25.0s)
+  ok 5 [chromium] › tests\e2e-local\local-parser.spec.ts:61:1 › lo que escribe la persona no lo pisa el análisis; vínculo manual sobre documento confirmado (8.8s)
+  ok 4 [chromium] › tests\e2e-local\limits.spec.ts:29:1 › a partir de la 11.ª lectura en un minuto: 429 con Retry-After, por usuario (21.7s)
+  ok 6 [chromium] › tests\e2e-local\local-parser.spec.ts:86:1 › analyze exige sesión y origen propio, y no guarda nada (3.1s)
+
+  6 passed (2.2m)
+EXIT=0

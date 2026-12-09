@@ -1,0 +1,119 @@
+
+ RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+
+ ❯ tests/rls/storage-hygiene.test.ts (10 tests | 5 failed) 10234ms
+   ❯ huérfanos: reclamación atómica (M3) (6)
+     × el backend reclama los objetos sin fila más antiguos que el plazo; no los registrados 790ms
+     × un objeto reclamado ya no se puede registrar; al liberar la reclamación sí 406ms
+     × lo reclamado y no liberado (borrado fallido) se devuelve en la siguiente ejecución 331ms
+     × subir de nuevo el mismo nombre tras borrar el objeto anula la reclamación vieja 423ms
+     × carrera: reclamar y registrar a la vez nunca deja un documento registrado con el objeto reclamado 1071ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rls/storage-hygiene.test.ts > huérfanos: reclamación atómica (M3) > el backend reclama los objetos sin fila más antiguos que el plazo; no los registrados
+AssertionError: documents_claim_orphans debe existir y responder: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ claimed tests/rls/storage-hygiene.test.ts:21:70
+     19| const claimed = async (olderThan = 0) => {
+     20|   const res = await claim(serviceKey, olderThan);
+     21|   expect(res.ok, "documents_claim_orphans debe existir y responder").t…
+       |                                                                      ^
+     22|   return (await res.json()) as string[];
+     23| };
+ ❯ tests/rls/storage-hygiene.test.ts:93:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  tests/rls/storage-hygiene.test.ts > huérfanos: reclamación atómica (M3) > un objeto reclamado ya no se puede registrar; al liberar la reclamación sí
+AssertionError: documents_claim_orphans debe existir y responder: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ claimed tests/rls/storage-hygiene.test.ts:21:70
+     19| const claimed = async (olderThan = 0) => {
+     20|   const res = await claim(serviceKey, olderThan);
+     21|   expect(res.ok, "documents_claim_orphans debe existir y responder").t…
+       |                                                                      ^
+     22|   return (await res.json()) as string[];
+     23| };
+ ❯ tests/rls/storage-hygiene.test.ts:103:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  tests/rls/storage-hygiene.test.ts > huérfanos: reclamación atómica (M3) > lo reclamado y no liberado (borrado fallido) se devuelve en la siguiente ejecución
+AssertionError: documents_claim_orphans debe existir y responder: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ claimed tests/rls/storage-hygiene.test.ts:21:70
+     19| const claimed = async (olderThan = 0) => {
+     20|   const res = await claim(serviceKey, olderThan);
+     21|   expect(res.ok, "documents_claim_orphans debe existir y responder").t…
+       |                                                                      ^
+     22|   return (await res.json()) as string[];
+     23| };
+ ❯ tests/rls/storage-hygiene.test.ts:115:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  tests/rls/storage-hygiene.test.ts > huérfanos: reclamación atómica (M3) > subir de nuevo el mismo nombre tras borrar el objeto anula la reclamación vieja
+AssertionError: documents_claim_orphans debe existir y responder: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ claimed tests/rls/storage-hygiene.test.ts:21:70
+     19| const claimed = async (olderThan = 0) => {
+     20|   const res = await claim(serviceKey, olderThan);
+     21|   expect(res.ok, "documents_claim_orphans debe existir y responder").t…
+       |                                                                      ^
+     22|   return (await res.json()) as string[];
+     23| };
+ ❯ tests/rls/storage-hygiene.test.ts:124:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  tests/rls/storage-hygiene.test.ts > huérfanos: reclamación atómica (M3) > carrera: reclamar y registrar a la vez nunca deja un documento registrado con el objeto reclamado
+AssertionError: documents_claim_orphans debe existir y responder: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ claimed tests/rls/storage-hygiene.test.ts:21:70
+     19| const claimed = async (olderThan = 0) => {
+     20|   const res = await claim(serviceKey, olderThan);
+     21|   expect(res.ok, "documents_claim_orphans debe existir y responder").t…
+       |                                                                      ^
+     22|   return (await res.json()) as string[];
+     23| };
+ ❯ tests/rls/storage-hygiene.test.ts:138:39
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed | 5 passed (10)
+   Start at  15:59:07
+   Duration  20.41s (tests 53%, import 46%, transform 1%)
+

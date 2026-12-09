@@ -1,0 +1,58 @@
+
+ RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+
+ ❯ tests/unit/parser-budget.test.ts (21 tests | 3 failed) 302ms
+   ❯ configuración en producción (M2, B1) (3)
+     × N2: también en previews de Vercel y en cualquier build de producción (next start), no solo en VERCEL_ENV=production 12ms
+     × N1: comprueba en Supabase que el alta pública está cerrada; sin respuesta clara, error 2ms
+   ❯ altas por IP (el registro corre en el servidor) (4)
+     × N3: con cabecera de confianza configurada pero sin IP válida, el alta se rechaza (nunca sin límite) 12ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/parser-budget.test.ts > configuración en producción (M2, B1) > N2: también en previews de Vercel y en cualquier build de producción (next start), no solo en VERCEL_ENV=production
+TypeError: .toMatch() expects to receive a string, but got object
+ ❯ tests/unit/parser-budget.test.ts:60:37
+     58|   it("N2: también en previews de Vercel y en cualquier build de produc…
+     59|     for (const env of [{ VERCEL_ENV: "preview" }, { VERCEL_ENV: "devel…
+     60|       expect(abuseConfigError(env)).toMatch(/TRUSTED_IP_HEADER/);
+       |                                     ^
+     61|       expect(abuseConfigError({ ...env, TRUSTED_IP_HEADER: "x-vercel-f…
+     62|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  tests/unit/parser-budget.test.ts > configuración en producción (M2, B1) > N1: comprueba en Supabase que el alta pública está cerrada; sin respuesta clara, error
+TypeError: Function.prototype.apply was called on undefined, which is a undefined and not a function
+ ❯ tests/unit/parser-budget.test.ts:68:18
+     66|     const answer = (body: unknown, ok = true) => (async () => new Resp…
+     67|     const args = ["http://127.0.0.1:54321", "anon"] as const;
+     68|     expect(await signupClosedError(...args, answer({ disable_signup: t…
+       |                  ^
+     69|     expect(await signupClosedError(...args, answer({ disable_signup: f…
+     70|     expect(await signupClosedError(...args, answer({}))).toMatch(/sign…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  tests/unit/parser-budget.test.ts > altas por IP (el registro corre en el servidor) > N3: con cabecera de confianza configurada pero sin IP válida, el alta se rechaza (nunca sin límite)
+AssertionError: expected 'ok' to be 'unavailable' // Object.is equality
+
+Expected: "unavailable"
+Received: "ok"
+
+ ❯ tests/unit/parser-budget.test.ts:223:54
+    221|     for (const value of [null, "", "::1", "0.0.0.0", "fe80::1%eth0", "…
+    222|       const headers = new Headers(value === null ? {} : { "x-vercel-fo…
+    223|       expect(await allowSignup(headers, store, env)).toBe("unavailable…
+       |                                                      ^
+    224|     }
+    225|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 18 passed (21)
+   Start at  16:32:38
+   Duration  1.76s (import 58%, tests 31%, transform 9%, worker 2%)
+

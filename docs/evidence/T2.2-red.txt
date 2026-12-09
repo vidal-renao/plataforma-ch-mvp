@@ -1,0 +1,128 @@
+Connecting to local database...
+psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/case_grants.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/case_grants.test.sql:53: ERROR:  relation "public.case_review_grants" does not exist
+LINE 1:  select * from public.case_review_grants 
+                       ^
+QUERY:   select * from public.case_review_grants 
+CONTEXT:  PL/pgSQL function is_empty(text,text) line 9 at FOR over EXECUTE statement
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/case_grants.test.sql .... 
+# Failed test 1: "sin concesión: ningún documento"
+#     Unexpected records:
+#         (10000000-0000-4000-8000-0000000000a1)
+#         (10000000-0000-4000-8000-0000000000a3)
+#         (10000000-0000-4000-8000-0000000000b1)
+# Failed test 2: "sin concesión: ningún permiso"
+#     Unexpected records:
+#         (30000000-0000-4000-8000-0000000000a1)
+# Failed test 3: "sin concesión: lectura denegada"
+#       caught: 42883: function public.review_document(unknown) does not exist
+#       wanted: 42501
+# Failed test 4: "el titular concede acceso a un documento"
+#     died: 42P01: relation "public.case_review_grants" does not exist
+#         CONTEXT:
+#             PL/pgSQL function lives_ok(text,text) line 14 at EXECUTE
+# Failed test 5: "no hay autoconcesión"
+#       caught: 42P01: relation "public.case_review_grants" does not exist
+#       wanted: 23514
+# Failed test 6: "no se concede un documento ajeno"
+#       caught: 42P01: relation "public.case_review_grants" does not exist
+#       wanted: 23503
+# Failed test 7: "no se concede en nombre de otro"
+#       caught: 42P01: relation "public.case_review_grants" does not exist
+#       wanted: 42501
+# Failed test 8: "expiración máxima 30 días"
+#       caught: 42P01: relation "public.case_review_grants" does not exist
+#       wanted: 23514
+# Failed test 9: "no existe concesión sin recurso (nada global)"
+#       caught: 42P01: relation "public.case_review_grants" does not exist
+#       wanted: 23514
+# Failed test 10: "el titular no fija la fecha de consentimiento"
+#       caught: 42P01: relation "public.case_review_grants" does not exist
+#       wanted: 42501
+# Failed test 11: "authenticated no ejecuta la lectura de revisión"
+#       caught: 42883: function public.review_document(unknown) does not exist
+#       wanted: 42501
+Dubious, test returned 3 (wstat 768, 0x300)
+Failed 36/36 subtests 
+psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/hardening.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/hardening.test.sql ...... ok
+psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/rls_isolation.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/rls_isolation.test.sql .. ok
+psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/verification.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/verification.test.sql:78: ERROR:  relation "public.case_review_grants" does not exist
+LINE 1: insert into public.case_review_grants (user_id, reviewer_id,...
+                    ^
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/verification.test.sql ... 
+Dubious, test returned 3 (wstat 768, 0x300)
+Failed 20/40 subtests 
+
+Test Summary Report
+-------------------
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/case_grants.test.sql  (Wstat: 768 (exited 3) Tests: 11 Failed: 11)
+  Failed tests:  1-11
+  Non-zero exit status: 3
+  Parse errors: Bad plan.  You planned 36 tests but ran 11.
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/verification.test.sql (Wstat: 768 (exited 3) Tests: 20 Failed: 0)
+  Non-zero exit status: 3
+  Parse errors: Bad plan.  You planned 40 tests but ran 20.
+Files=4, Tests=88,  0 wallclock secs ( 0.05 usr  0.01 sys +  0.06 cusr  0.02 csys =  0.14 CPU)
+Result: FAIL
+error running container: exit 1
+
+ RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+
+ ❯ tests/rls/case-grants.test.ts (3 tests | 2 failed) 576ms
+   ❯ acceso por caso del reviewer (API real) (3)
+     × sin concesión no ve filas ni lee 37ms
+     × con concesión lee por RPC (auditado), nunca por SELECT de contenido ni Storage 18ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/rls/case-grants.test.ts > acceso por caso del reviewer (API real) > sin concesión no ve filas ni lee
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "id": "bc270134-4418-4a7e-b0b4-e1c62c59f507",
++   },
++ ]
+
+ ❯ tests/rls/case-grants.test.ts:54:78
+     52|
+     53|   it("sin concesión no ve filas ni lee", async () => {
+     54|     expect(await (await call("/rest/v1/documents?select=id", token)).j…
+       |                                                                              ^
+     55|     expect((await rpc()).ok).toBe(false);
+     56|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/rls/case-grants.test.ts > acceso por caso del reviewer (API real) > con concesión lee por RPC (auditado), nunca por SELECT de contenido ni Storage
+AssertionError: expected 404 to be 201 // Object.is equality
+
+- Expected
++ Received
+
+- 201
++ 404
+
+ ❯ tests/rls/case-grants.test.ts:70:26
+     68|       }),
+     69|     });
+     70|     expect(grant.status).toBe(201);
+       |                          ^
+     71|
+     72|     const read = await rpc();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 1 passed (3)
+   Start at  13:10:52
+   Duration  5.57s (import 88%, tests 11%, transform 1%)
+

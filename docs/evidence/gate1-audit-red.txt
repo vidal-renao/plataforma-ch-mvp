@@ -1,0 +1,207 @@
+
+ RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+
+ ❯ tests/unit/rate-limit.test.ts (12 tests | 1 failed) 610ms
+   ❯ mensajes (1)
+     × todos los códigos en DE/EN/ES 38ms
+ ❯ tests/unit/pdf-worker.test.ts (42 tests | 20 failed) 18171ms
+   ❯ límites duros del subproceso (14)
+     × el hijo no recibe variables de entorno (ni claves) 111ms
+     × el hijo no puede leer archivos del proyecto (modelo de permisos de Node 24) 109ms
+     × C1: un worker creado por el hijo tampoco lee .env.local ni el proyecto (cwd vacío y dedicado) 114ms
+     × C1: el hijo corre en un directorio temporal propio y vacío, que desaparece al terminar 116ms
+     × A1: node:sqlite no se puede cargar en el hijo 137ms
+   ❯ M1: fallos de configuración son temporales (503), no del documento (2)
+     × el hijo ni arranca (opción desconocida, como Node sin --permission) 1375ms
+     × la tarea no se puede cargar (archivo ausente del paquete) 207ms
+   ❯ M4: la respuesta del hijo se valida (4)
+     × bad-shape → failed controlado 182ms
+     × bad-kind → failed controlado 181ms
+     × huge-rows → failed controlado 245ms
+   ❯ clasificación de la salida (M1, M2) (9)
+     × marca de memoria → { mark: 'M' } 1ms
+     × marca de plazo → { mark: 'T' } 1ms
+     × el padre venció el plazo → { timedOut: true } 1ms
+     × aborto en Linux (SIGABRT) → { code: null, signal: 'SIGABRT' } 1ms
+     × aborto en Windows (134) → { code: 134 } 1ms
+     × montón agotado en stderr → { …(1) } 1ms
+     × salió sin responder y sin marca → { code: 0 } 1ms
+     × murió por señal sin marca (OOM killer) → { code: null, signal: 'SIGKILL' } 1ms
+     × murió antes de arrancar → { ready: false, code: 9 } 1ms
+   ❯ respuesta HTTP sin detalles internos (7)
+     × unavailable → 503 5ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 21 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/pdf-worker.test.ts > límites duros del subproceso > el hijo no recibe variables de entorno (ni claves)
+ FAIL  tests/unit/pdf-worker.test.ts > límites duros del subproceso > el hijo no puede leer archivos del proyecto (modelo de permisos de Node 24)
+ FAIL  tests/unit/pdf-worker.test.ts > límites duros del subproceso > C1: un worker creado por el hijo tampoco lee .env.local ni el proyecto (cwd vacío y dedicado)
+ FAIL  tests/unit/pdf-worker.test.ts > límites duros del subproceso > C1: el hijo corre en un directorio temporal propio y vacío, que desaparece al terminar
+ FAIL  tests/unit/pdf-worker.test.ts > límites duros del subproceso > A1: node:sqlite no se puede cargar en el hijo
+PdfParseError: pdf parse error: failed
+ ❯ finish src/services/extraction/pdf-text.ts:128:47
+    126|         // ya había salido
+    127|       }
+    128|       if (typeof outcome === "string") reject(new PdfParseError(outcom…
+       |                                               ^
+    129|       else resolve(outcome);
+    130|     };
+ ❯ ChildProcess.<anonymous> src/services/extraction/pdf-text.ts:139:27
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/9]⎯
+
+ FAIL  tests/unit/pdf-worker.test.ts > M1: fallos de configuración son temporales (503), no del documento > el hijo ni arranca (opción desconocida, como Node sin --permission)
+AssertionError: expected 'ok' to be 'unavailable' // Object.is equality
+
+Expected: "unavailable"
+Received: "ok"
+
+ ❯ tests/unit/pdf-worker.test.ts:177:99
+    175| describe("M1: fallos de configuración son temporales (503), no del doc…
+    176|   it("el hijo ni arranca (opción desconocida, como Node sin --permissi…
+    177|     expect(await kind(readPdfRows(await small(), { extraExecArgv: ["--…
+       |                                                                                                   ^
+    178|   });
+    179|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/9]⎯
+
+ FAIL  tests/unit/pdf-worker.test.ts > M1: fallos de configuración son temporales (503), no del documento > la tarea no se puede cargar (archivo ausente del paquete)
+AssertionError: expected 'failed' to be 'unavailable' // Object.is equality
+
+Expected: "unavailable"
+Received: "failed"
+
+ ❯ tests/unit/pdf-worker.test.ts:181:86
+    179|
+    180|   it("la tarea no se puede cargar (archivo ausente del paquete)", asyn…
+    181|     expect(await kind(readPdfRows(await small(), { script: fixture("no…
+       |                                                                                      ^
+    182|   });
+    183| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/9]⎯
+
+ FAIL  tests/unit/pdf-worker.test.ts > M4: la respuesta del hijo se valida > bad-shape → failed controlado
+AssertionError: expected 'no es una lista' to be 'failed' // Object.is equality
+
+Expected: "failed"
+Received: "no es una lista"
+
+ ❯ tests/unit/pdf-worker.test.ts:187:79
+    185| describe("M4: la respuesta del hijo se valida", () => {
+    186|   it.each(["bad-shape", "bad-kind", "huge-rows", "double-message"])("%…
+    187|     expect(await kind(readPdfRows(await small(), { script: fixture(nam…
+       |                                                                               ^
+    188|   });
+    189| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/9]⎯
+
+ FAIL  tests/unit/pdf-worker.test.ts > M4: la respuesta del hijo se valida > bad-kind → failed controlado
+AssertionError: expected 'categoria-desconocida' to be 'failed' // Object.is equality
+
+Expected: "failed"
+Received: "categoria-desconocida"
+
+ ❯ tests/unit/pdf-worker.test.ts:187:79
+    185| describe("M4: la respuesta del hijo se valida", () => {
+    186|   it.each(["bad-shape", "bad-kind", "huge-rows", "double-message"])("%…
+    187|     expect(await kind(readPdfRows(await small(), { script: fixture(nam…
+       |                                                                               ^
+    188|   });
+    189| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/9]⎯
+
+ FAIL  tests/unit/pdf-worker.test.ts > M4: la respuesta del hijo se valida > huge-rows → failed controlado
+AssertionError: expected 'ok' to be 'failed' // Object.is equality
+
+Expected: "failed"
+Received: "ok"
+
+ ❯ tests/unit/pdf-worker.test.ts:187:79
+    185| describe("M4: la respuesta del hijo se valida", () => {
+    186|   it.each(["bad-shape", "bad-kind", "huge-rows", "double-message"])("%…
+    187|     expect(await kind(readPdfRows(await small(), { script: fixture(nam…
+       |                                                                               ^
+    188|   });
+    189| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/9]⎯
+
+ FAIL  tests/unit/pdf-worker.test.ts > clasificación de la salida (M1, M2) > marca de memoria → { mark: 'M' }
+ FAIL  tests/unit/pdf-worker.test.ts > clasificación de la salida (M1, M2) > marca de plazo → { mark: 'T' }
+ FAIL  tests/unit/pdf-worker.test.ts > clasificación de la salida (M1, M2) > el padre venció el plazo → { timedOut: true }
+ FAIL  tests/unit/pdf-worker.test.ts > clasificación de la salida (M1, M2) > aborto en Linux (SIGABRT) → { code: null, signal: 'SIGABRT' }
+ FAIL  tests/unit/pdf-worker.test.ts > clasificación de la salida (M1, M2) > aborto en Windows (134) → { code: 134 }
+ FAIL  tests/unit/pdf-worker.test.ts > clasificación de la salida (M1, M2) > montón agotado en stderr → { …(1) }
+ FAIL  tests/unit/pdf-worker.test.ts > clasificación de la salida (M1, M2) > salió sin responder y sin marca → { code: 0 }
+ FAIL  tests/unit/pdf-worker.test.ts > clasificación de la salida (M1, M2) > murió por señal sin marca (OOM killer) → { code: null, signal: 'SIGKILL' }
+ FAIL  tests/unit/pdf-worker.test.ts > clasificación de la salida (M1, M2) > murió antes de arrancar → { ready: false, code: 9 }
+TypeError: classifyExit is not a function
+ ❯ tests/unit/pdf-worker.test.ts:214:12
+    212|     ["murió antes de arrancar", { ready: false, code: 9 }, "unavailabl…
+    213|   ] as const)("%s → %s", (_, over, expected) => {
+    214|     expect(classifyExit({ ...base, ...over })).toBe(expected);
+       |            ^
+    215|   });
+    216| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/9]⎯
+
+ FAIL  tests/unit/pdf-worker.test.ts > respuesta HTTP sin detalles internos > unavailable → 503
+AssertionError: expected undefined to deeply equal { status: 503, …(1) }
+
+- Expected:
+{
+  "code": "parser_unavailable",
+  "status": 503,
+}
+
++ Received:
+undefined
+
+ ❯ tests/unit/pdf-worker.test.ts:227:56
+    225|     ["failed", 422, "unreadable"],
+    226|   ] as const)("%s → %i", async (errorKind, status, code) => {
+    227|     expect(parseFailure(new PdfParseError(errorKind))).toEqual({ statu…
+       |                                                        ^
+    228|     const response = parseFailureResponse(new PdfParseError(errorKind)…
+    229|     expect(response.status).toBe(status);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/9]⎯
+
+ FAIL  tests/unit/rate-limit.test.ts > mensajes > todos los códigos en DE/EN/ES
+AssertionError: expected [ 'busy', 'encrypted_pdf', …(5) ] to deeply equal [ 'busy', 'encrypted_pdf', …(6) ]
+
+- Expected
++ Received
+
+@@ -2,9 +2,8 @@
+    "busy",
+    "encrypted_pdf",
+    "invalid_pdf",
+    "parse_memory",
+    "parse_timeout",
+-   "parser_unavailable",
+    "rate_limited",
+    "unreadable",
+  ]
+
+ ❯ tests/unit/rate-limit.test.ts:136:43
+    134|   it("todos los códigos en DE/EN/ES", () => {
+    135|     for (const m of [de, en, es]) {
+    136|       expect(Object.keys(m.parse).sort()).toEqual(["busy", "encrypted_…
+       |                                           ^
+    137|     }
+    138|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/9]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  21 failed | 33 passed (54)
+   Start at  22:49:48
+   Duration  20.55s (tests 90%, import 8%, transform 2%)
+

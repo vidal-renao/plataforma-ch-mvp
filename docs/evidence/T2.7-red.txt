@@ -1,0 +1,24 @@
+
+ RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+
+ ❯ tests/unit/review-proposal.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/review-proposal.test.ts [ tests/unit/review-proposal.test.ts ]
+Error: Cannot find package '@/services/review/proposal' imported from C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/review-proposal.test.ts
+ ❯ tests/unit/review-proposal.test.ts:2:1
+      1| import { describe, expect, it } from "vitest";
+      2| import { parseProposal } from "@/services/review/proposal";
+       | ^
+      3|
+      4| const header = { employer_name: "AG", target_company: "", period_start…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  13:48:39
+   Duration  383ms (worker 96%, environment 4%)
+

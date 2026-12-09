@@ -1,0 +1,47 @@
+Connecting to local database...
+psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/audit_phase2.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/audit_phase2.test.sql:42: ERROR:  duplicate key value violates unique constraint "documents_user_id_storage_path_key"
+DETAIL:  Key (user_id, storage_path)=(00000000-0000-4000-8000-0000000000d1, 00000000-0000-4000-8000-0000000000d1/erased/10000000-0000-4000-8000-0000000000d1) already exists.
+CONTEXT:  SQL statement "update public.documents set
+      employer_name = 'ERASED', target_company = null, mission_reference = null, doc_type = 'otro',
+      contract_type = null, storage_path = user_id::text || '/erased/' || id::text, content_sha256 = null,
+      verification_status = 'rejected', erased_at = coalesce(erased_at, now())
+    where user_id = p_user"
+PL/pgSQL function public.erase_user_data(uuid) line 17 at SQL statement
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/audit_phase2.test.sql ... 
+# Failed test 1: "cerrojo compartido al insertar"
+# Failed test 2: "ruta reservada"
+#       caught: no exception
+#       wanted: 23514
+# Failed test 4: "concesión conservada y revocada"
+#     Results differ beginning at row 1:
+#         have: (0,0)
+#         want: (1,1)
+# Failed test 6: "authenticated no limpia"
+#       caught: 42883: function public.redact_auth_trail(unknown) does not exist
+#       wanted: 42501
+# Failed test 7: "sin supresión previa no hay limpieza"
+#       caught: 42883: function public.redact_auth_trail(unknown) does not exist
+#       wanted: P0001
+Dubious, test returned 3 (wstat 768, 0x300)
+Failed 10/12 subtests 
+psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/case_grants.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/case_grants.test.sql .... ok
+psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/erasure.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/erasure.test.sql ........ ok
+psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/hardening.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/hardening.test.sql ...... ok
+psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/rls_isolation.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/rls_isolation.test.sql .. ok
+psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/verification.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/verification.test.sql ... ok
+
+Test Summary Report
+-------------------
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/audit_phase2.test.sql (Wstat: 768 (exited 3) Tests: 7 Failed: 5)
+  Failed tests:  1-2, 4, 6-7
+  Non-zero exit status: 3
+  Parse errors: Bad plan.  You planned 12 tests but ran 7.
+Files=6, Tests=163,  1 wallclock secs ( 0.11 usr  0.03 sys +  0.12 cusr  0.08 csys =  0.34 CPU)
+Result: FAIL
+error running container: exit 1

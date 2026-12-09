@@ -1,0 +1,97 @@
+
+ RUN  v3.2.7 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+
+ ✓ tests/unit/schemas.test.ts (17 tests) 136ms
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 6 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/concepts.test.ts [ tests/unit/concepts.test.ts ]
+Error: Cannot find module '@/domain/rules/concepts' imported from 'C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/concepts.test.ts'.
+
+- If you rely on tsconfig.json's "paths" to resolve modules, please install "vite-tsconfig-paths" plugin to handle module resolution.
+- Make sure you don't have relative aliases in your Vitest config. Use absolute paths instead. Read more: https://vitest.dev/guide/common-errors
+ ❯ tests/unit/concepts.test.ts:2:1
+      1| import { describe, expect, it } from "vitest";
+      2| import { aggregateConcepts } from "@/domain/rules/concepts";
+       | ^
+      3| import { LedgerEntrySchema, type LedgerEntry } from "@/domain/schemas";
+      4| import { ledgerRows, rav } from "../fixtures/map";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
+
+ FAIL  tests/unit/contract-gate.test.ts [ tests/unit/contract-gate.test.ts ]
+Error: Cannot find module '@/domain/rules/contract-gate' imported from 'C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/contract-gate.test.ts'.
+
+- If you rely on tsconfig.json's "paths" to resolve modules, please install "vite-tsconfig-paths" plugin to handle module resolution.
+- Make sure you don't have relative aliases in your Vitest config. Use absolute paths instead. Read more: https://vitest.dev/guide/common-errors
+ ❯ tests/unit/contract-gate.test.ts:2:1
+      1| import { describe, expect, it } from "vitest";
+      2| import { evaluateAlvEvidence } from "@/domain/rules/contract-gate";
+       | ^
+      3| import { DocumentSchema, LedgerEntrySchema, RuleConclusionSchema, type…
+      4| import { documentRows, ledgerRows, rav } from "../fixtures/map";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
+
+ FAIL  tests/unit/normative-guard.test.ts [ tests/unit/normative-guard.test.ts ]
+Error: Cannot find module '@/domain/rules/contract-gate' imported from 'C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/normative-guard.test.ts'.
+
+- If you rely on tsconfig.json's "paths" to resolve modules, please install "vite-tsconfig-paths" plugin to handle module resolution.
+- Make sure you don't have relative aliases in your Vitest config. Use absolute paths instead. Read more: https://vitest.dev/guide/common-errors
+ ❯ tests/unit/normative-guard.test.ts:2:1
+      1| import { describe, expect, it } from "vitest";
+      2| import { evaluateAlvEvidence } from "@/domain/rules/contract-gate";
+       | ^
+      3| import { evaluatePermit } from "@/domain/rules/permits";
+      4| import { findRuleVersion } from "@/domain/rules/registry";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
+
+ FAIL  tests/unit/period-filter.test.ts [ tests/unit/period-filter.test.ts ]
+Error: Cannot find module '@/domain/ledger/net' imported from 'C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/period-filter.test.ts'.
+
+- If you rely on tsconfig.json's "paths" to resolve modules, please install "vite-tsconfig-paths" plugin to handle module resolution.
+- Make sure you don't have relative aliases in your Vitest config. Use absolute paths instead. Read more: https://vitest.dev/guide/common-errors
+ ❯ tests/unit/period-filter.test.ts:2:1
+      1| import { describe, expect, it } from "vitest";
+      2| import { netQuantities } from "@/domain/ledger/net";
+       | ^
+      3| import { filterByAccrualPeriod } from "@/domain/ledger/period";
+      4| import { LedgerEntrySchema } from "@/domain/schemas";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
+
+ FAIL  tests/unit/permits.test.ts [ tests/unit/permits.test.ts ]
+Error: Cannot find module '@/domain/rules/permits' imported from 'C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/permits.test.ts'.
+
+- If you rely on tsconfig.json's "paths" to resolve modules, please install "vite-tsconfig-paths" plugin to handle module resolution.
+- Make sure you don't have relative aliases in your Vitest config. Use absolute paths instead. Read more: https://vitest.dev/guide/common-errors
+ ❯ tests/unit/permits.test.ts:2:1
+      1| import { describe, expect, it } from "vitest";
+      2| import { evaluatePermit } from "@/domain/rules/permits";
+       | ^
+      3| import { PermitProfileSchema, RuleConclusionSchema, type PermitProfile…
+      4| import { rav, USER_A } from "../fixtures/map";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
+
+ FAIL  tests/unit/storno.test.ts [ tests/unit/storno.test.ts ]
+Error: Cannot find module '@/domain/ledger/net' imported from 'C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/storno.test.ts'.
+
+- If you rely on tsconfig.json's "paths" to resolve modules, please install "vite-tsconfig-paths" plugin to handle module resolution.
+- Make sure you don't have relative aliases in your Vitest config. Use absolute paths instead. Read more: https://vitest.dev/guide/common-errors
+ ❯ tests/unit/storno.test.ts:2:1
+      1| import { describe, expect, it } from "vitest";
+      2| import { appendEntry, netQuantities } from "@/domain/ledger/net";
+       | ^
+      3| import { LedgerEntrySchema, type LedgerEntry } from "@/domain/schemas";
+      4| import { ledgerRows, rav } from "../fixtures/map";
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/6]⎯
+
+
+ Test Files  6 failed | 1 passed (7)
+      Tests  17 passed (17)
+   Start at  11:40:08
+   Duration  3.34s (transform 1.35s, setup 0ms, collect 1.24s, tests 136ms, environment 4ms, prepare 5.24s)
+

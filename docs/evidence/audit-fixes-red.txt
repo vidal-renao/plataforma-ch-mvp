@@ -1,0 +1,144 @@
+Connecting to local database...
+psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/hardening.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/hardening.test.sql:52: ERROR:  column "actor" does not exist
+LINE 1: select ok((select bool_and(actor = '00000000-0000-4000-8000-...
+                                   ^
+HINT:  Perhaps you meant to reference the column "audit_log.action".
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/hardening.test.sql ...... 
+# Failed test 1: "un documento nace pendiente"
+#       caught: no exception
+#       wanted: P0001
+# Failed test 3: "el mismo original no se registra dos veces"
+#       caught: no exception
+#       wanted: 23505
+# Failed test 5: "evidencia verificada congelada"
+#       caught: no exception
+#       wanted: P0001
+# Failed test 6: "no vuelve a pendiente"
+#       caught: no exception
+#       wanted: P0001
+# Failed test 9: "no se confirma con el original sin confirmar"
+#       caught: no exception
+#       wanted: P0001
+# Failed test 12: "confirma storno"
+#     died: P0001: confirmed ledger entries are append-only
+#         CONTEXT:
+#             PL/pgSQL function public.reject_ledger_mutation() line 7 at RAISE
+#             SQL statement "update public.ledger_entries set status = 'confirmed' where id = '20000000-0000-4000-8000-000000000002'"
+#             PL/pgSQL function lives_ok(text,text) line 14 at EXECUTE
+# Failed test 13: "una corrección enlaza al original, no a otra corrección"
+#       caught: no exception
+#       wanted: P0001
+# Failed test 14: "devengo dentro del original"
+#       caught: no exception
+#       wanted: P0001
+# Failed test 15: "negativo sin original"
+#       caught: no exception
+#       wanted: 23514
+# Failed test 17: "el neto no puede quedar negativo"
+#       caught: no exception
+#       wanted: P0001
+# Failed test 18: "unidad no admitida"
+#       caught: no exception
+#       wanted: 23514
+Dubious, test returned 3 (wstat 768, 0x300)
+Failed 14/21 subtests 
+psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/rls_isolation.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/rls_isolation.test.sql .. ok
+
+Test Summary Report
+-------------------
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/hardening.test.sql    (Wstat: 768 (exited 3) Tests: 18 Failed: 11)
+  Failed tests:  1, 3, 5-6, 9, 12-15, 17-18
+  Non-zero exit status: 3
+  Parse errors: Bad plan.  You planned 21 tests but ran 18.
+Files=2, Tests=49,  0 wallclock secs ( 0.04 usr  0.00 sys +  0.02 cusr  0.02 csys =  0.08 CPU)
+Result: FAIL
+error running container: exit 1
+
+ RUN  v3.2.7 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+
+ ❯ tests/unit/audit-findings.test.ts (4 tests | 4 failed) 19ms
+   × hallazgos de auditoría > EARS-FLT-003: una corrección enlaza al original y dentro de su devengo 8ms
+     → expected [Function] to throw an error
+   × hallazgos de auditoría > EARS-LEG-001: ninguna unidad admitida desaparece de las métricas 3ms
+     → expected true to be false // Object.is equality
+   × hallazgos de auditoría > EARS-LEG-004: sin fecha de evento no hay conclusión orientativa 2ms
+     → expected 'ORIENTACION' to be 'INDETERMINADO' // Object.is equality
+   × hallazgos de auditoría > EARS-LEG-004: fuera de cobertura se conservan los avisos de hecho, sin conclusión 3ms
+     → expected [] to include 'permit.expired'
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/audit-findings.test.ts > hallazgos de auditoría > EARS-FLT-003: una corrección enlaza al original y dentro de su devengo
+AssertionError: expected [Function] to throw an error
+
+- Expected: 
+null
+
++ Received: 
+undefined
+
+ ❯ tests/unit/audit-findings.test.ts:14:91
+     12|   it("EARS-FLT-003: una corrección enlaza al original y dentro de su d…
+     13|     const ledger = [original, storno];
+     14|     expect(() => appendEntry(ledger, { ...storno, id: "x", parent_entr…
+       |                                                                                           ^
+     15|     expect(() => appendEntry(ledger, { ...storno, id: "y", accrual_sta…
+     16|     expect(LedgerEntrySchema.safeParse({ ...original, quantity: -1 }).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  tests/unit/audit-findings.test.ts > hallazgos de auditoría > EARS-LEG-001: ninguna unidad admitida desaparece de las métricas
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/unit/audit-findings.test.ts:20:79
+     18| 
+     19|   it("EARS-LEG-001: ninguna unidad admitida desaparece de las métricas…
+     20|     expect(LedgerEntrySchema.safeParse({ ...original, unit: "chf" }).s…
+       |                                                                               ^
+     21|     const r = aggregateConcepts([{ ...original, entry_type: "krankenta…
+     22|     expect(r.krankentaggeld).toEqual({ hours: 0, days: 0, chf: 500 });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  tests/unit/audit-findings.test.ts > hallazgos de auditoría > EARS-LEG-004: sin fecha de evento no hay conclusión orientativa
+AssertionError: expected 'ORIENTACION' to be 'INDETERMINADO' // Object.is equality
+
+Expected: "INDETERMINADO"
+Received: "ORIENTACION"
+
+ ❯ tests/unit/audit-findings.test.ts:30:33
+     28|       status: "ORIENTACION", message_key: "m", evidence_status: "DOCUM…
+     29|     });
+     30|     expect(r.conclusion.status).toBe("INDETERMINADO");
+       |                                 ^
+     31|   });
+     32| 
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  tests/unit/audit-findings.test.ts > hallazgos de auditoría > EARS-LEG-004: fuera de cobertura se conservan los avisos de hecho, sin conclusión
+AssertionError: expected [] to include 'permit.expired'
+ ❯ tests/unit/audit-findings.test.ts:37:24
+     35|     const r = evaluatePermit(profile, "2027-02-01");
+     36|     expect(r.conclusion.status).toBe("INDETERMINADO");
+     37|     expect(r.findings).toContain("permit.expired");
+       |                        ^
+     38|   });
+     39| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed (4)
+   Start at  11:51:46
+   Duration  1.24s (transform 131ms, setup 0ms, collect 521ms, tests 19ms, environment 0ms, prepare 207ms)
+

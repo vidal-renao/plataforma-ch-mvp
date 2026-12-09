@@ -1,0 +1,69 @@
+
+ RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+
+ ❯ tests/unit/extraction-eu.test.ts (26 tests | 2 failed) 37ms
+   ❯ EARS-SEC-002 — proveedor europeo (19)
+     × sin EXTRACTION_MODEL usa Claude Sonnet 5.5 en región única 12ms
+     × el ejemplo de entorno propone el mismo modelo 7ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/extraction-eu.test.ts > EARS-SEC-002 — proveedor europeo > sin EXTRACTION_MODEL usa Claude Sonnet 5.5 en región única
+AssertionError: expected { …(5) } to match object { Object (model) }
+(6 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "model": "anthropic.claude-sonnet-5-5",
++   "model": "anthropic.claude-opus-5",
+  }
+
+ ❯ tests/unit/extraction-eu.test.ts:48:38
+     46|     const create = vi.fn().mockResolvedValue({ stop_reason: "end_turn"…
+     47|     await getExtractor(env, () => ({ messages: { create } }) as never)…
+     48|     expect(create.mock.calls[0]![0]).toMatchObject({ model: "anthropic…
+       |                                      ^
+     49|   });
+     50|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/unit/extraction-eu.test.ts > EARS-SEC-002 — proveedor europeo > el ejemplo de entorno propone el mismo modelo
+AssertionError: expected '# Solo Supabase local hasta Gate 1. V…' to contain 'EXTRACTION_MODEL=anthropic.claude-son…'
+
+- Expected
++ Received
+
+- EXTRACTION_MODEL=anthropic.claude-sonnet-5-5
++ # Solo Supabase local hasta Gate 1. Valores: npx supabase status -o env
++ NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:55321
++ NEXT_PUBLIC_SUPABASE_ANON_KEY=
++ # Solo servidor. Nunca con prefijo NEXT_PUBLIC_.
++ SUPABASE_SERVICE_ROLE_KEY=
++ # Extracción: "bedrock-eu" (Irlanda, región única, con consentimiento en la UI) o "mock" (sin envíos; es el
++ # valor si se deja vacío).
++ # "llm" está bloqueado en el código. Credenciales AWS: cadena estándar; no configurarlas antes de Gate 1.
++ EXTRACTION_PROVIDER=bedrock-eu
++ EXTRACTION_MODEL=
++ EXTRACTION_REGION=eu-west-1
++ ANTHROPIC_API_KEY=
++
+
+ ❯ tests/unit/extraction-eu.test.ts:52:50
+     50|
+     51|   it("el ejemplo de entorno propone el mismo modelo", () => {
+     52|     expect(readFileSync(".env.example", "utf8")).toContain("EXTRACTION…
+       |                                                  ^
+     53|   });
+     54|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 24 passed (26)
+   Start at  19:03:48
+   Duration  1.43s (import 88%, transform 7%, tests 3%, worker 1%)
+

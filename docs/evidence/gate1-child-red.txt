@@ -1,0 +1,138 @@
+
+ RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+
+ ❯ tests/unit/pdf-worker.test.ts (21 tests | 12 failed) 703ms
+   ❯ lectura a través del subproceso real (4)
+     × tabla Basis | Ansatz: mismas propuestas que antes 74ms
+     × tabla semanal: mismas propuestas que antes 44ms
+     × no consume los bytes del llamante 34ms
+     × PDF corrupto, cifrado, sin cabecera o demasiado grande: errores tipados 37ms
+   ❯ límites duros del subproceso (11)
+     × timeout: el padre lo mata y la llamada termina 38ms
+     × plazo duro del vigilante: si el padre no actúa, el hijo se corta solo y es timeout 38ms
+     × montón agotado: no tumba el proceso y es 'memory' 45ms
+     × memoria fuera del montón: la corta el vigilante del hijo y es 'memory' (413) 63ms
+     × el hijo no recibe variables de entorno (ni claves) 38ms
+     × el hijo no puede leer archivos del proyecto (modelo de permisos de Node 24) 45ms
+     × una bomba de memoria de un usuario no bloquea ni afecta a la lectura simultánea de otro 50ms
+     × muchas lecturas seguidas no dejan ningún proceso vivo 32ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 12 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/pdf-worker.test.ts > lectura a través del subproceso real > tabla Basis | Ansatz: mismas propuestas que antes
+ FAIL  tests/unit/pdf-worker.test.ts > lectura a través del subproceso real > tabla semanal: mismas propuestas que antes
+ FAIL  tests/unit/pdf-worker.test.ts > lectura a través del subproceso real > no consume los bytes del llamante
+ FAIL  tests/unit/pdf-worker.test.ts > límites duros del subproceso > una bomba de memoria de un usuario no bloquea ni afecta a la lectura simultánea de otro
+ FAIL  tests/unit/pdf-worker.test.ts > límites duros del subproceso > muchas lecturas seguidas no dejan ningún proceso vivo
+PdfParseError: pdf parse error: failed
+ ❯ finish src/services/extraction/pdf-text.ts:92:47
+     90|       worker.on("error", () => {});
+     91|       void worker.terminate();
+     92|       if (typeof outcome === "string") reject(new PdfParseError(outcom…
+       |                                               ^
+     93|       else resolve(outcome);
+     94|     };
+ ❯ Worker.<anonymous> src/services/extraction/pdf-text.ts:106:58
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/7]⎯
+
+ FAIL  tests/unit/pdf-worker.test.ts > lectura a través del subproceso real > PDF corrupto, cifrado, sin cabecera o demasiado grande: errores tipados
+AssertionError: expected 'failed' to be 'invalid' // Object.is equality
+
+Expected: "invalid"
+Received: "failed"
+
+ ❯ tests/unit/pdf-worker.test.ts:53:82
+     51|
+     52|   it("PDF corrupto, cifrado, sin cabecera o demasiado grande: errores …
+     53|     expect(await kind(readPdfRows(new TextEncoder().encode("%PDF-1.4 b…
+       |                                                                                  ^
+     54|     expect(await kind(readPdfRows(encryptedPdf()))).toBe("encrypted");
+     55|     expect(await kind(readPdfRows(new TextEncoder().encode("hola")))).…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/7]⎯
+
+ FAIL  tests/unit/pdf-worker.test.ts > límites duros del subproceso > timeout: el padre lo mata y la llamada termina
+AssertionError: expected 'failed' to be 'timeout' // Object.is equality
+
+Expected: "timeout"
+Received: "failed"
+
+ ❯ tests/unit/pdf-worker.test.ts:83:106
+     81|     const started = Date.now();
+     82|     const { pids, onSpawn } = spawned();
+     83|     expect(await kind(readPdfRows(await small(), { script: fixture("lo…
+       |                                                                                                          ^
+     84|     expect(Date.now() - started).toBeLessThan(5_000);
+     85|     expect(await gone(pids[0]!)).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/7]⎯
+
+ FAIL  tests/unit/pdf-worker.test.ts > límites duros del subproceso > plazo duro del vigilante: si el padre no actúa, el hijo se corta solo y es timeout
+AssertionError: expected 'failed' to be 'timeout' // Object.is equality
+
+Expected: "timeout"
+Received: "failed"
+
+ ❯ tests/unit/pdf-worker.test.ts:91:61
+     89|     const started = Date.now();
+     90|     const options = { script: fixture("loop"), timeoutMs: 8_000, hardD…
+     91|     expect(await kind(readPdfRows(await small(), options))).toBe("time…
+       |                                                             ^
+     92|     expect(Date.now() - started).toBeLessThan(4_000);
+     93|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/7]⎯
+
+ FAIL  tests/unit/pdf-worker.test.ts > límites duros del subproceso > montón agotado: no tumba el proceso y es 'memory'
+AssertionError: expected 'failed' to be 'memory' // Object.is equality
+
+Expected: "memory"
+Received: "failed"
+
+ ❯ tests/unit/pdf-worker.test.ts:96:96
+     94|
+     95|   it("montón agotado: no tumba el proceso y es 'memory'", async () => {
+     96|     expect(await kind(readPdfRows(await small(), { script: fixture("he…
+       |                                                                                                ^
+     97|   });
+     98|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/7]⎯
+
+ FAIL  tests/unit/pdf-worker.test.ts > límites duros del subproceso > memoria fuera del montón: la corta el vigilante del hijo y es 'memory' (413)
+AssertionError: expected 'failed' to be 'memory' // Object.is equality
+
+Expected: "memory"
+Received: "failed"
+
+ ❯ tests/unit/pdf-worker.test.ts:101:114
+     99|   it("memoria fuera del montón: la corta el vigilante del hijo y es 'm…
+    100|     const { pids, onSpawn } = spawned();
+    101|     expect(await kind(readPdfRows(await small(), { script: fixture("bu…
+       |                                                                                                                  ^
+    102|     expect(await gone(pids[0]!)).toBe(true);
+    103|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/7]⎯
+
+ FAIL  tests/unit/pdf-worker.test.ts > límites duros del subproceso > el hijo no recibe variables de entorno (ni claves)
+ FAIL  tests/unit/pdf-worker.test.ts > límites duros del subproceso > el hijo no puede leer archivos del proyecto (modelo de permisos de Node 24)
+PdfParseError: pdf parse error: failed
+ ❯ finish src/services/extraction/pdf-text.ts:92:47
+     90|       worker.on("error", () => {});
+     91|       void worker.terminate();
+     92|       if (typeof outcome === "string") reject(new PdfParseError(outcom…
+       |                                               ^
+     93|       else resolve(outcome);
+     94|     };
+ ❯ Worker.<anonymous> src/services/extraction/pdf-text.ts:108:29
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/7]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  12 failed | 9 passed (21)
+   Start at  21:55:59
+   Duration  1.68s (tests 49%, import 46%, transform 5%, worker 1%)
+

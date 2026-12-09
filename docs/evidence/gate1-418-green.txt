@@ -1,0 +1,12 @@
+React #418: ejecuciones tras la correccion (build de produccion, 4 en paralelo)
+
+Antes (mismo recorrido, codigo de 417bede): 19 fallos de 80 recorridos, todos con #418.
+
+1. Recorrido original x120: 115 pasan, 5 fallan por inicio de sesion o navegacion (el equipo se suspendio; tardo 1,5 h). #418: 0.
+2. row-actions x100: 88 pasan, 12 fallan por inicio de sesion / ECONNRESET. #418: 0.
+3. row-actions x100, 417bede: 90 pasan, 10 fallan; #418: 1.  Codigo nuevo: 82 pasan, 18 fallan; #418: 0.
+4. A/B alternado (~192 por lado): #418 417bede 2, nuevo 0.  Inicios de sesion colgados: 0 y 3.
+5. A/B/C alternado (300 por lado), solo inicio de sesion: cuelgues 417bede 1, nuevo 1, nuevo sin IntlProvider 2.
+
+Fallo distinto, anterior a este sprint y abierto: el inicio de sesion se queda a veces en /es/login aunque el
+servidor responde 303 (x-action-redirect /es).

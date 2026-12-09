@@ -6,6 +6,3 @@ test-results/
 playwright-report/
 .env*
 !.env.example
-
-# Logs de pruebas locales (no publicar)
-docs/evidence/

@@ -1,0 +1,25 @@
+
+ RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+
+ ❯ tests/unit/correction.test.ts (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/correction.test.ts [ tests/unit/correction.test.ts ]
+Error: Cannot find package '@/services/review/correction' imported from C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/correction.test.ts
+ ❯ tests/unit/correction.test.ts:6:1
+      4| import { LedgerEntrySchema, type LedgerEntry } from "@/domain/schemas";
+      5| import { demo } from "@/lib/demo-data";
+      6| import { buildCorrection, parseEdit } from "@/services/review/correcti…
+       | ^
+      7|
+      8| const original: LedgerEntry = { ...demo.entries[0]!, quantity: 160 };
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  21:09:24
+   Duration  765ms (worker 96%, environment 4%)
+

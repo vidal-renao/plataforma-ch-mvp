@@ -1,0 +1,12 @@
+
+ RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+
+
+ Test Files  12 passed (12)
+      Tests  99 passed (99)
+   Start at  13:06:27
+   Duration  2.75s (import 79%, transform 12%, tests 4%, worker 4%)
+
+    Isolate  12 workers spawned · ~622ms startup each (spawn + environment, per file)
+             at least ~445ms faster with isolate: false — reuses workers across files instead of one per file
+

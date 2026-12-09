@@ -1,0 +1,3 @@
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+Playwright (parser local, incluye gate0.spec.ts): 4/4 passed

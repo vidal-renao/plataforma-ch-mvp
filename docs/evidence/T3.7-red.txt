@@ -1,0 +1,224 @@
+
+ RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+
+ ❯ tests/unit/indefinite-contracts.test.ts (12 tests | 10 failed) 26ms
+   ❯ T3.7 — esquema y validación (3)
+     × sin `Periodo hasta` solo en un contrato indefinido 9ms
+     × subida: la casilla `unbefristet` hace opcional el final 3ms
+     × revisión: un contrato indefinido pendiente se puede guardar sin final 4ms
+   ❯ T3.7 — cobertura de un contrato indefinido (2)
+     × cruza y prueba las nóminas posteriores a `Periodo desde` 1ms
+   ❯ T3.7 — la Kündigung cierra el contrato vinculado (4)
+     × es un documento propio: ni contrato ni certificado del empleador 2ms
+     × con vínculo expreso, la fecha efectiva cierra ese contrato 0ms
+     × sin vínculo solo cierra si es el único indefinido del empleador 0ms
+     × una carta sin confirmar no cierra nada, y un contrato con final conserva el suyo 0ms
+   ❯ T3.7/T3.9 — misión no es empleo directo (2)
+     × el contrato de trabajo de la misma misión no marca modalidad mixta 1ms
+   ❯ T3.7 — textos (1)
+     × DE/EN/ES 1ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 10 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/indefinite-contracts.test.ts > T3.7 — esquema y validación > sin `Periodo hasta` solo en un contrato indefinido
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ tests/unit/indefinite-contracts.test.ts:40:95
+     38|
+     39|   it("sin `Periodo hasta` solo en un contrato indefinido", () => {
+     40|     expect(DocumentSchema.safeParse({ ...base, open_ended: true, perio…
+       |                                                                                               ^
+     41|     expect(DocumentSchema.safeParse({ ...base, period_end: null }).suc…
+     42|     expect(DocumentSchema.safeParse({ ...base, doc_type: "lohnabrechnu…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/10]⎯
+
+ FAIL  tests/unit/indefinite-contracts.test.ts > T3.7 — esquema y validación > subida: la casilla `unbefristet` hace opcional el final
+ZodError: [
+  {
+    "origin": "string",
+    "code": "invalid_format",
+    "format": "date",
+    "pattern": "/^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$/",
+    "path": [
+      "period_end"
+    ],
+    "message": "Invalid ISO date"
+  },
+  {
+    "code": "unrecognized_keys",
+    "keys": [
+      "open_ended"
+    ],
+    "path": [],
+    "message": "Unrecognized key: \"open_ended\""
+  },
+  {
+    "code": "custom",
+    "path": [
+      "period_end"
+    ],
+    "message": "period_end < period_start"
+  }
+]
+ ❯ tests/unit/indefinite-contracts.test.ts:49:35
+     47|
+     48|   it("subida: la casilla `unbefristet` hace opcional el final", () => {
+     49|     expect(DocumentMetadataSchema.parse({ ...form, open_ended: "on" })…
+       |                                   ^
+     50|     expect(DocumentMetadataSchema.safeParse(form).success).toBe(false);
+     51|     expect(DocumentMetadataSchema.safeParse({ ...form, doc_type: "lohn…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/10]⎯
+
+ FAIL  tests/unit/indefinite-contracts.test.ts > T3.7 — esquema y validación > revisión: un contrato indefinido pendiente se puede guardar sin final
+AssertionError: expected undefined to match object { period_end: null }
+
+- Expected:
+{
+  "period_end": null,
+}
+
++ Received:
+undefined
+
+ ❯ tests/unit/indefinite-contracts.test.ts:58:65
+     56|     const input = { employer_name: "A AG", target_company: "", period_…
+     57|     expect(parseProposal(input)).toBeNull();
+     58|     expect(parseProposal(input, { openEnded: true })?.metadata).toMatc…
+       |                                                                 ^
+     59|   });
+     60| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/10]⎯
+
+ FAIL  tests/unit/indefinite-contracts.test.ts > T3.7 — cobertura de un contrato indefinido > cruza y prueba las nóminas posteriores a `Periodo desde`
+AssertionError: expected [ 'r' ] to include 'c'
+ ❯ tests/unit/indefinite-contracts.test.ts:65:57
+     63|   it("cruza y prueba las nóminas posteriores a `Periodo desde`", () =>…
+     64|     const docs = [...proof(), open("c")];
+     65|     expect(matchContracts(slip, docs).map((d) => d.id)).toContain("c");
+       |                                                         ^
+     66|     expect(evaluate(docs).missing_documents).toEqual([]);
+     67|     expect(filterHistory({ documents: docs, entries: [entry], permit: …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/10]⎯
+
+ FAIL  tests/unit/indefinite-contracts.test.ts > T3.7 — la Kündigung cierra el contrato vinculado > es un documento propio: ni contrato ni certificado del empleador
+AssertionError: expected [ 'einsatzvertrag', …(1) ] to deeply equal [ 'arbeitgeberbescheinigung' ]
+
+- Expected
++ Received
+
+  [
++   "einsatzvertrag",
+    "arbeitgeberbescheinigung",
+  ]
+
+ ❯ tests/unit/indefinite-contracts.test.ts:82:46
+     80|     expect(isContract(notice("n", "2026-02-28"))).toBe(false);
+     81|     const docs = [slip, doc("r", "rahmenvertrag"), open("c"), notice("…
+     82|     expect(evaluate(docs).missing_documents).toEqual(["arbeitgeberbesc…
+       |                                              ^
+     83|   });
+     84|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/10]⎯
+
+ FAIL  tests/unit/indefinite-contracts.test.ts > T3.7 — la Kündigung cierra el contrato vinculado > con vínculo expreso, la fecha efectiva cierra ese contrato
+TypeError: effectiveEnd is not a function
+ ❯ tests/unit/indefinite-contracts.test.ts:88:12
+     86|     const c = open("c");
+     87|     const n = notice("n", "2026-03-13", { contract_document_id: "c" });
+     88|     expect(effectiveEnd(c, [c, n])).toBe("2026-03-13");
+       |            ^
+     89|     expect(effectiveEnd(c, [c, notice("m", "2026-03-13")], [link("m", …
+     90|     expect(evaluate([...proof(), c, n]).missing_documents).toEqual(["e…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/10]⎯
+
+ FAIL  tests/unit/indefinite-contracts.test.ts > T3.7 — la Kündigung cierra el contrato vinculado > sin vínculo solo cierra si es el único indefinido del empleador
+TypeError: effectiveEnd is not a function
+ ❯ tests/unit/indefinite-contracts.test.ts:98:12
+     96|     const [a, b] = [open("a"), open("b", "einsatzvertrag", { period_st…
+     97|     const n = notice("n", "2026-03-13");
+     98|     expect(effectiveEnd(a, [a, n])).toBe("2026-03-13");
+       |            ^
+     99|     expect(effectiveEnd(a, [a, b, n])).toBeNull();
+    100|     expect(effectiveEnd(a, [a, { ...n, employer_name: "Otra AG" }])).t…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/10]⎯
+
+ FAIL  tests/unit/indefinite-contracts.test.ts > T3.7 — la Kündigung cierra el contrato vinculado > una carta sin confirmar no cierra nada, y un contrato con final conserva el suyo
+TypeError: effectiveEnd is not a function
+ ❯ tests/unit/indefinite-contracts.test.ts:105:12
+    103|   it("una carta sin confirmar no cierra nada, y un contrato con final …
+    104|     const c = open("c");
+    105|     expect(effectiveEnd(c, [c, notice("n", "2026-03-13", { verificatio…
+       |            ^
+    106|     const fixed = doc("f", "einsatzvertrag");
+    107|     expect(effectiveEnd(fixed, [fixed, notice("n", "2026-03-13", { con…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/10]⎯
+
+ FAIL  tests/unit/indefinite-contracts.test.ts > T3.7/T3.9 — misión no es empleo directo > el contrato de trabajo de la misma misión no marca modalidad mixta
+AssertionError: expected [ 'einsatzvertrag', 'arbeitsvertrag' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "einsatzvertrag",
++   "arbeitsvertrag",
++ ]
+
+ ❯ tests/unit/indefinite-contracts.test.ts:115:33
+    113|     const docs = [...proof(), open("c"), open("u", "unbefristet")];
+    114|     const r = evaluate(docs);
+    115|     expect(r.missing_documents).toEqual([]);
+       |                                 ^
+    116|     expect(r.conclusion.assumptions).toContain("assumption.temporary_w…
+    117|     expect(r.conclusion.assumptions).not.toContain("assumption.direct_…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/10]⎯
+
+ FAIL  tests/unit/indefinite-contracts.test.ts > T3.7 — textos > DE/EN/ES
+AssertionError: expected { …(24) } to have property "termination_notice"
+ ❯ tests/unit/indefinite-contracts.test.ts:129:32
+    127|   it("DE/EN/ES", () => {
+    128|     for (const m of [de, en, es]) {
+    129|       expect(m.guidance.items).toHaveProperty("termination_notice");
+       |                                ^
+    130|       expect(m.documents).toHaveProperty("open_ended");
+    131|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/10]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  10 failed | 2 passed (12)
+   Start at  00:51:42
+   Duration  836ms (import 64%, transform 28%, tests 6%, worker 2%)
+
+#     died: 42703: column "city" of relation "permit_profiles" does not exist
+#         CONTEXT:
+#             PL/pgSQL function lives_ok(text,text) line 14 at EXECUTE
+Dubious, test returned 3 (wstat 768, 0x300)
+Failed 10/12 subtests 
+
+Test Summary Report
+-------------------
+/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/gate0.test.sql (Wstat: 768 (exited 3) Tests: 9 Failed: 7)
+  Failed tests:  1-5, 7-8
+  Non-zero exit status: 3
+  Parse errors: Bad plan.  You planned 12 tests but ran 9.
+Files=1, Tests=9,  0 wallclock secs ( 0.03 usr  0.02 sys +  0.03 cusr  0.01 csys =  0.09 CPU)
+Result: FAIL
+error running container: exit 1
