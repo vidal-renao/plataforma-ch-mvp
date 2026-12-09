@@ -1,19 +1,59 @@
 # Plataforma de Orientación Administrativa CH (MVP, Basel-Stadt)
 
-Herramienta de orientación; no es asesoría jurídica ni resolución oficial. **No desplegar sin Gate 1.**
+![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=nextdotjs)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-RLS-3ECF8E?logo=supabase&logoColor=white)
+![Playwright](https://img.shields.io/badge/Playwright-E2E-2EAD33?logo=playwright&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-tests-6E9F18?logo=vitest&logoColor=white)
+![Node](https://img.shields.io/badge/Node.js-%3E%3D24-339933?logo=nodedotjs&logoColor=white)
 
-**Requiere Node.js >= 24** (el parser de PDF usa el modelo de permisos `--permission`, estable desde Node 24; el despliegue en destino debe cumplirlo).
+> An administrative orientation tool for residents of Basel-Stadt. It is not legal advice and not an official decision.
 
-```
+**Resumen (ES):** Herramienta de orientación administrativa para Basel-Stadt, en fase MVP. Ayuda a orientarse en trámites; no es asesoría jurídica ni resolución oficial. Incluye pruebas de aislamiento RLS con JWT reales y pruebas E2E con Playwright.
+
+## Scope and disclaimer
+
+This is an **orientation tool**. It does not give legal advice and does not replace an official decision. Users should confirm any information with the responsible authority. The scope of the MVP is described in the repository specifications.
+
+## Technical highlights
+
+- **Tenant and user isolation tested with real JWTs:** `npm run test:rls` requires a local Supabase stack.
+- **Database tests:** `npx supabase test db` after `supabase db reset`.
+- **End-to-end tests:** Playwright on three dedicated ports.
+- **PDF parsing:** uses Node's permission model, which requires Node.js 24 or later.
+- **Evidence:** test results of each task are recorded in `docs/evidence/`.
+
+## Getting started
+
+Requirements: Node.js 24 or later, Docker (for the local Supabase stack).
+
+```bash
 npm install
-# copiar .env.example a .env.local con los valores de: npx supabase status -o env
+# copy .env.example to .env.local, using the values from: npx supabase status -o env
 npm run dev            # http://localhost:3000/de
-npm run test           # Vitest
+npm run test           # unit tests (Vitest)
 npm run typecheck
 npm run lint
-npx supabase start     # requiere Docker; puertos 553xx
+npx supabase start
 npx supabase db reset && npx supabase test db
-npm run test:rls       # aislamiento con JWT reales (requiere supabase start)
-npm run test:e2e       # compila y ejecuta Playwright (puertos 3217, 3218 y 3219)
-npm run verify         # batería completa (requiere supabase start)
+npm run test:rls
+npm run test:e2e
+npm run verify         # full suite (requires supabase start)
 ```
+
+## Deployment
+
+Do not deploy before **Gate 1** (internal release gate).
+
+## Security and privacy
+
+- Row-level security is tested against real JWTs, not only against mock data.
+- Do not commit `.env.local` or real Supabase keys.
+
+## Author
+
+Built by **Vidal Reñao Lopelo** · [Portfolio](https://vidal-pro-portfolio.vercel.app/en) · [LinkedIn](https://www.linkedin.com/in/vidalrenao/)
+
+## License
+
+© VIDAL ECOSYSTEM. All rights reserved.
