@@ -1,3 +1,0 @@
- Test Files  3 passed (3)
-      Tests  37 passed (37)
-pgTAP completo: 11 ficheros, 222 pruebas PASS

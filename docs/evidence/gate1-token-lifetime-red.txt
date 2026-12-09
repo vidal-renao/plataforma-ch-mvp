@@ -1,7 +1,0 @@
-     × access token de 15 min como máximo (el middleware lo renueva en cada navegación) 6ms
-     × enlace del email de 30 min como máximo 1ms
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
-      Tests  2 failed | 2 passed (4)
-     × exp - iat = 900 s 487ms
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
-      Tests  1 failed (1)

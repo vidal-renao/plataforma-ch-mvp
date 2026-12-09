@@ -1,7 +1,0 @@
-
- Test Files  1 passed (1)
-      Tests  12 passed (12)
-   Start at  00:55:50
-   Duration  528ms (import 68%, transform 22%, tests 8%, worker 2%)
-
-pgTAP gate0.test.sql: 12/12 PASS

@@ -1,6 +1,0 @@
-     × UE/AELC se apoya en el FZA, con la fuente confirmada por el propietario 12ms
-     × toda conclusión mantiene el aviso general de interpretación y cobertura 2026 11ms
-     × se cumple en las conclusiones del motor 7ms
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
- Test Files  2 failed | 9 passed (11)
-      Tests  3 failed | 86 passed (89)

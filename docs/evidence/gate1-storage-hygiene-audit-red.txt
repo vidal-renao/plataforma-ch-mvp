@@ -1,4 +1,0 @@
-     × revisión Opus B3: si un lote no borra nada, se detiene y no cuenta lo no borrado 12ms
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
-      Tests  1 failed | 7 passed (8)
-      Tests  6 passed (6)

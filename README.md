@@ -13,7 +13,7 @@
 
 ## Scope and disclaimer
 
-This is an **orientation tool**. It does not give legal advice and does not replace an official decision. Users should confirm any information with the responsible authority. `[PENDIENTE DE CONFIRMAR: lista de trámites y temas cubiertos en el MVP]`
+This is an **orientation tool**. It does not give legal advice and does not replace an official decision. Users should confirm any information with the responsible authority. The scope of the MVP is described in the repository specifications.
 
 ## Technical highlights
 
@@ -43,12 +43,11 @@ npm run verify         # full suite (requires supabase start)
 
 ## Deployment
 
-Do not deploy before **Gate 1** (internal release gate). `[PENDIENTE DE CONFIRMAR: estado del Gate 1]`
+Do not deploy before **Gate 1** (internal release gate).
 
 ## Security and privacy
 
 - Row-level security is tested against real JWTs, not only against mock data.
-- The tool is designed to avoid storing personal data beyond what the orientation requires. `[PENDIENTE DE CONFIRMAR: política de retención y datos tratados]`
 - Do not commit `.env.local` or real Supabase keys.
 
 ## Author

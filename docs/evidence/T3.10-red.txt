@@ -1,1 +1,0 @@
-T3.10 en rojo: tests/unit/dossier-layout.test.ts, 8 de 8 fallando por ausencia de implementación (volcado omitido).

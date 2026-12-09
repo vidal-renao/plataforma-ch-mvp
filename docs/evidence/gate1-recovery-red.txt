@@ -1,8 +1,0 @@
-     × recuperación: pedir el enlace es público; fijar la contraseña exige la sesión del enlace 7ms
-Error: Cannot find package '@/lib/supabase/recovery' imported from C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/recovery.test.ts
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
-AssertionError: expected '/es/login' to be null
-      Tests  1 failed | 10 passed (11)
-/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/password_hook.test.sql ... 
-/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/password_hook.test.sql (Wstat: 0 Tests: 28 Failed: 2)
-Result: FAIL

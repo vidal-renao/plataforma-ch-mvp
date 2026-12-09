@@ -1,6 +1,0 @@
-Error: Cannot find package '@/lib/turnstile' imported from C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/turnstile.test.ts
-      Tests  no tests
-     × inicio de sesión directo: sin captcha ni la contraseña correcta entra; con el token, sí 446ms
-     × enlace de recuperación directo: sin captcha, rechazado 11ms
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
-      Tests  2 failed (2)

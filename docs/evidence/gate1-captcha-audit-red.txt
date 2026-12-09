@@ -1,9 +1,0 @@
-     × en producción rechaza las claves de prueba de Cloudflare (siempre aceptan) 7ms
-     × sin token, Supabase debe responder captcha_failed (si no, Bot protection está apagado) 1ms
-     × en producción, tampoco el token de prueba (si no, la secreta es la de prueba) 1ms
-     × sin respuesta clara, error (no arranca) 1ms
-Error: Cannot find package '@/lib/auth-attempts' imported from C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/auth-attempts.test.ts
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
-TypeError: .toMatch() expects to receive a string, but got object
-TypeError: captchaEnforcedError is not a function
-      Tests  3 passed (3)

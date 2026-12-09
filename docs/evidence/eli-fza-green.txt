@@ -1,7 +1,0 @@
- Test Files  11 passed (11)
-      Tests  89 passed (89)
-Files=3, Tests=97,  0 wallclock secs ( 0.11 usr  0.07 sys +  0.08 cusr  0.08 csys =  0.34 CPU)
-Result: PASS
- Test Files  2 passed (2)
-      Tests  11 passed (11)
-  6 passed (45.0s)

@@ -1,7 +1,0 @@
-ROJO (antes de implementar):
-⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
- Test Files  2 failed (2)
-      Tests  8 failed | 20 passed (28)
-VERDE:
- Test Files  2 passed (2)
-      Tests  28 passed (28)
