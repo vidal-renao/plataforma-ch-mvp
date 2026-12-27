@@ -6,6 +6,7 @@ import { isContract, matchContracts } from "@/domain/rules/contract-gate";
 import { loadDataset } from "@/lib/data";
 import { requireUser } from "@/lib/session";
 import { localParsing } from "@/lib/upload-request";
+import { formatDate } from "@/services/review/display";
 import { EXTERNAL_PROVIDER } from "@/services/extraction/consent";
 
 export default async function ReviewPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
@@ -21,7 +22,7 @@ export default async function ReviewPage({ params }: { params: Promise<{ locale:
   const items = await getTranslations("guidance.items");
   const option = (d: (typeof documents)[number]) => ({
     id: d.id,
-    label: `${items(d.doc_type)} · ${d.employer_name} · ${d.period_start} – ${d.period_end ?? "∞"}`,
+    label: `${items(d.doc_type)} · ${d.employer_name} · ${formatDate(d.period_start)} – ${d.period_end ? formatDate(d.period_end) : "∞"}`,
   });
   const matched = isContract(document)
     ? []

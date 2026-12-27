@@ -189,11 +189,15 @@ export function UploadForm({ contracts }: { contracts: ContractChoice[] }) {
     >
       <label className="sm:col-span-2 lg:col-span-3">
         {t("file")}
-        <input name="file" type="file" required accept=".pdf,.png,.jpg,.jpeg,.eml" className="control" disabled={!ready} onChange={analyze} />
+        <input name="file" type="file" required accept=".pdf,.png,.jpg,.jpeg,.eml" className="control" disabled={!ready || busy} onChange={analyze} />
       </label>
       {progress && (
-        <div role="status" data-testid="upload-progress" className="sm:col-span-2 lg:col-span-3">
-          <span>{t(`progress.${progress.stage}`, { percent: progress.percent ?? 0 })}</span>
+        <div data-testid="upload-progress" className="sm:col-span-2 lg:col-span-3">
+          <span aria-hidden="true">{t(`progress.${progress.stage}`, { percent: progress.percent ?? 0 })}</span>
+          {/* para lectores de pantalla: solo cambia cada 25 %, no en cada evento */}
+          <span role="status" className="sr-only">
+            {t(`progress.${progress.stage}`, { percent: Math.floor((progress.percent ?? 0) / 25) * 25 })}
+          </span>
           <progress className="mt-1 block w-full" max={100} value={progress.percent} aria-label={t("progress.label")} />
         </div>
       )}

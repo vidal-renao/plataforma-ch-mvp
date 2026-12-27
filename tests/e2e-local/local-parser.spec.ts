@@ -33,6 +33,12 @@ test("pre-rellena, propone todas las líneas y cruza el contrato subido después
   await page.getByTestId("document-row").getByRole("link").click();
   await expect(page.getByTestId("entry-row")).toHaveCount(4);
   await expect(page.getByTestId("detected-line")).toHaveCount(4);
+  // lo que "confirmar todas" guardará en el documento está a la vista aunque el formulario esté plegado
+  await expect(page.getByTestId("manual-entry")).not.toHaveAttribute("open", "");
+  const summary = page.getByTestId("metadata-summary");
+  await expect(summary).toBeVisible();
+  await expect(summary).toContainText("Pharma Logistik BS");
+  await expect(summary).toContainText("01.03.2026 – 31.03.2026");
   await expect(page.getByTestId("extraction-consent")).toHaveCount(0);
   await page.getByTestId("detected-line").nth(1).getByRole("button").click();
   await expect(page.locator('input[name="quantity"]')).toHaveValue("40");

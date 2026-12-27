@@ -8,6 +8,7 @@ import { routing, TIME_ZONE } from "@/i18n/routing";
 import { serverClient } from "@/lib/supabase/server";
 import { signOut } from "./login/actions";
 import "../globals.css";
+import pkg from "../../../package.json";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -48,6 +49,9 @@ export default async function LocaleLayout({ children, params }: { children: Rea
             />
           </header>
           <main className="mx-auto max-w-5xl px-4 py-6">{children}</main>
+          <footer data-testid="app-footer" className="mx-auto max-w-5xl px-4 pb-6 text-xs text-slate-500">
+            © 2026 Vidal Ecosystem · v{pkg.version}
+          </footer>
     </>
   );
   // el orden de las claves es el de serialización: los hijos antes que el catálogo

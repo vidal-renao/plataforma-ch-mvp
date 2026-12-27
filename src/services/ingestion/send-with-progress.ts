@@ -16,6 +16,8 @@ export function sendWithProgress(
     xhr.upload.onprogress = (event) => {
       if (event.lengthComputable && event.total > 0) onProgress(Math.min(100, Math.floor((event.loaded / event.total) * 100)));
     };
+    // bytes enviados: la fase siguiente empieza aquí, no cuando el servidor contesta
+    xhr.upload.onload = () => onProgress(100);
     xhr.onload = () => {
       if (xhr.status >= 200 && xhr.status < 300) onProgress(100);
       const empty = [204, 205, 304].includes(xhr.status);

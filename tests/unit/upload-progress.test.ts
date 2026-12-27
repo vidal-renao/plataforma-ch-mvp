@@ -6,7 +6,10 @@ import { sendWithProgress } from "@/services/ingestion/send-with-progress";
 
 class FakeXhr {
   static last: FakeXhr;
-  upload: { onprogress: ((e: { lengthComputable: boolean; loaded: number; total: number }) => void) | null } = { onprogress: null };
+  upload: {
+    onprogress: ((e: { lengthComputable: boolean; loaded: number; total: number }) => void) | null;
+    onload: (() => void) | null;
+  } = { onprogress: null, onload: null };
   onload: (() => void) | null = null;
   onerror: (() => void) | null = null;
   onabort: (() => void) | null = null;
@@ -97,6 +100,12 @@ describe("sendWithProgress (EARS-DOC-001)", () => {
     const { done, xhr } = start();
     xhr.respond(204);
     expect((await done).status).toBe(204);
+  });
+
+  it("marca 100 al terminar de enviar, aunque el servidor aún no haya respondido", () => {
+    const { seen, xhr } = start();
+    xhr.upload.onload?.();
+    expect(seen).toEqual([100]);
   });
 
   it("rechaza si la red falla o se corta", async () => {

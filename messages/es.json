@@ -270,7 +270,9 @@
     "use_line": "Usar",
     "incomplete": "Incompleta",
     "scanned": "Este PDF está escaneado y no tiene capa de texto: no se puede leer automáticamente. Introduce los valores a mano.",
-    "confirm_all": "Guardar y confirmar todas las líneas válidas ({count})"
+    "confirm_all": "Guardar y confirmar todas las líneas válidas ({count})",
+    "manual": "Añadir o corregir a mano",
+    "will_save": "Al confirmar todas se guardará en el documento:"
   },
   "dossier": {
     "as_of": "Situación a {date}",

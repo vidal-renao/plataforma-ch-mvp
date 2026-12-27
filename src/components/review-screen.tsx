@@ -13,6 +13,7 @@ import {
 import { LedgerEntrySchema, type DocumentRecord, type LedgerEntry } from "@/domain/schemas";
 import { CONSENT_TEXT_VERSION } from "@/services/extraction/consent";
 import { planBulk } from "@/services/review/bulk";
+import { amounts, formatDate, lineAmounts, orderEntries } from "@/services/review/display";
 import { FIELD_NAMES, type ExtractedField, type ExtractionResult } from "@/services/extraction/types";
 import { DocumentViewer } from "./document-viewer";
 import { PARSE_CODES } from "./parse-codes";
@@ -69,6 +70,8 @@ export function ReviewScreen({
   const [busy, startTransition] = useTransition();
   const ready = useHydrated();
   const frozen = document.verification_status !== "pending";
+  /** Con apuntes ya creados, el formulario no se precarga a la vista: repetirlo solo daría "duplicado". */
+  const [manualOpen, setManualOpen] = useState(entries.length === 0);
 
   async function extract() {
     setExtractError("");
@@ -119,7 +122,12 @@ export function ReviewScreen({
   const confirmAll = () => {
     const data = new FormData(formRef.current!);
     setActionError("");
-    run(() => confirmAllLines(document.id, detected, data));
+    startTransition(async () => {
+      const { error } = await confirmAllLines(document.id, detected, data);
+      setActionError(error);
+      // un dato no válido está en el formulario: hay que verlo para corregirlo
+      if (error === "invalid") setManualOpen(true);
+    });
   };
 
   // sin `action` en el formulario: React 19 lo reiniciaría y vaciaría los desplegables
@@ -168,11 +176,13 @@ export function ReviewScreen({
                   return (
                     <li key={i} data-testid="detected-line" className="flex flex-wrap items-center justify-between gap-2 py-1" onMouseEnter={() => setActive(line[0] ?? null)}>
                       <span>
-                        {values(String(get("entry_type")))} · {get("quantity")} {values(String(get("unit")))}
-                        {get("amount_chf") !== undefined && ` · CHF ${get("amount_chf")}`}
+                        {[
+                          values(String(get("entry_type"))),
+                          ...lineAmounts(get("quantity"), get("unit") as LedgerEntry["unit"], values(String(get("unit"))), get("amount_chf")),
+                        ].join(" · ")}
                         {!get("settlement_date") && <span className="badge badge-warn ml-2">{t("incomplete")}</span>}
                       </span>
-                      <button type="button" className="btn-small" onClick={() => { apply(line, true); setActive(line[0] ?? null); }}>
+                      <button type="button" className="btn-small" onClick={() => { apply(line, true); setActive(line[0] ?? null); setManualOpen(true); }}>
                         {t("use_line")}
                       </button>
                     </li>
@@ -182,60 +192,38 @@ export function ReviewScreen({
             </div>
           )}
 
+          {pendingCount > 0 && !frozen && (
+            // el formulario puede estar plegado: lo que se escribirá en el documento debe verse siempre
+            <p data-testid="metadata-summary" className="hint mt-3">
+              {t("will_save")}{" "}
+              {[
+                form.employer_name,
+                form.target_company,
+                form.employer_address,
+                form.mission_reference,
+                `${form.period_start ? formatDate(form.period_start) : "—"} – ${form.period_end ? formatDate(form.period_end) : "—"}`,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          )}
+
           {pendingCount > 0 && (
             <button type="button" data-testid="confirm-all" disabled={busy || !ready} onClick={confirmAll} className="btn-primary mt-3">
               {t("confirm_all", { count: pendingCount })}
             </button>
           )}
 
-          <form ref={formRef} method="post" onSubmit={save} className="mt-3 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
-            {FIELD_NAMES.map((name) => {
-              const found = fields.find((f) => f.field_name === name) ?? null;
-              const props = {
-                name,
-                value: form[name] ?? "",
-                // los campos deshabilitados no se envían: los metadatos congelados se reenvían como solo lectura
-                readOnly: frozen && METADATA.has(name),
-                className: "control",
-                onChange: (e: { target: { value: string } }) => setForm((f) => ({ ...f, [name]: e.target.value })),
-                onFocus: () => setActive(found),
-              };
-              return (
-                <label key={name} onMouseEnter={() => setActive(found)}>
-                  {t(`fields.${name}`)}
-                  {found && (
-                    <span data-testid={`confidence-${name}`} className="ml-1 text-xs text-slate-500">
-                      {t("confidence", { percent: Math.round(found.confidence * 100) })}
-                    </span>
-                  )}
-                  {OPTIONS[name] ? (
-                    <select {...props}>
-                      <option value="">—</option>
-                      {OPTIONS[name].map((o) => (
-                        <option key={o} value={o}>{values(o)}</option>
-                      ))}
-                    </select>
-                  ) : (
-                    <input {...props} type={DATES.has(name) ? "date" : "text"} inputMode={name === "quantity" || name === "amount_chf" ? "decimal" : undefined} />
-                  )}
-                </label>
-              );
-            })}
-            <button data-testid="save-proposal" disabled={busy || !ready} className="btn-primary self-end">
-              {t("save")}
-            </button>
-          </form>
-          {actionError && <p role="alert" className="mt-2 text-red-700">{t(`errors.${actionError}`)}</p>}
-          {(document.verification_status === "pending" || document.verification_status === "self_declared") && (
-            <button type="button" data-testid="confirm-document" disabled={busy || !ready} onClick={() => run(() => confirmDocumentAction(document.id))} className="btn mt-3">
-              {t("confirm_document")}
-            </button>
-          )}
-
           <ul className="mt-4 divide-y divide-slate-200 text-sm">
-            {entries.map((e) => (
+            {orderEntries(entries, detected).map((e) => (
               <li key={e.id} data-testid="entry-row" data-status={e.status} className="py-2">
-                {values(e.entry_type)} · {e.accrual_start} – {e.accrual_end} · {e.quantity} {values(e.unit)} <StatusBadge status={e.status} label={values(e.status)} />
+                {[
+                  values(e.entry_type),
+                  `${formatDate(e.accrual_start)} – ${formatDate(e.accrual_end)}`,
+                  ...amounts(e.quantity, e.unit, values(e.unit), e.amount_chf),
+                  `${t("fields.settlement_date")} ${formatDate(e.settlement_date)}`,
+                ].join(" · ")}{" "}
+                <StatusBadge status={e.status} label={values(e.status)} />
                 {e.status === "proposed" && (
                   <span className="ml-2 inline-flex gap-3">
                     <button type="button" data-testid="confirm-entry" disabled={busy || !ready} className="btn-small" onClick={() => run(() => confirmEntry(document.id, e.id))}>
@@ -249,6 +237,52 @@ export function ReviewScreen({
               </li>
             ))}
           </ul>
+          {(document.verification_status === "pending" || document.verification_status === "self_declared") && (
+            <button type="button" data-testid="confirm-document" disabled={busy || !ready} onClick={() => run(() => confirmDocumentAction(document.id))} className="btn mt-3">
+              {t("confirm_document")}
+            </button>
+          )}
+          {actionError && <p role="alert" className="mt-2 text-red-700">{t(`errors.${actionError}`)}</p>}
+          <details data-testid="manual-entry" open={manualOpen} onToggle={(e) => setManualOpen(e.currentTarget.open)} className="mt-4 border-t border-slate-200 pt-3">
+            <summary className="cursor-pointer text-sm font-semibold">{t("manual")}</summary>
+            <form ref={formRef} method="post" onSubmit={save} className="mt-2 grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
+              {FIELD_NAMES.map((name) => {
+                const found = fields.find((f) => f.field_name === name) ?? null;
+                const props = {
+                  name,
+                  value: form[name] ?? "",
+                  // los campos deshabilitados no se envían: los metadatos congelados se reenvían como solo lectura
+                  readOnly: frozen && METADATA.has(name),
+                  className: "control",
+                  onChange: (e: { target: { value: string } }) => setForm((f) => ({ ...f, [name]: e.target.value })),
+                  onFocus: () => setActive(found),
+                };
+                return (
+                  <label key={name} onMouseEnter={() => setActive(found)}>
+                    {t(`fields.${name}`)}
+                    {found && (
+                      <span data-testid={`confidence-${name}`} className="ml-1 text-xs text-slate-500">
+                        {t("confidence", { percent: Math.round(found.confidence * 100) })}
+                      </span>
+                    )}
+                    {OPTIONS[name] ? (
+                      <select {...props}>
+                        <option value="">—</option>
+                        {OPTIONS[name].map((o) => (
+                          <option key={o} value={o}>{values(o)}</option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input {...props} type={DATES.has(name) ? "date" : "text"} inputMode={name === "quantity" || name === "amount_chf" ? "decimal" : undefined} />
+                    )}
+                  </label>
+                );
+              })}
+              <button data-testid="save-proposal" disabled={busy || !ready} className={`${pendingCount > 0 ? "btn" : "btn-primary"} self-end`}>
+                {t("save")}
+              </button>
+            </form>
+          </details>
         </div>
       </div>
     </section>

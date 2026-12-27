@@ -270,7 +270,9 @@
     "use_line": "Use",
     "incomplete": "Incomplete",
     "scanned": "This PDF is a scan without a text layer: it cannot be read automatically. Please enter the values by hand.",
-    "confirm_all": "Save and confirm all valid lines ({count})"
+    "confirm_all": "Save and confirm all valid lines ({count})",
+    "manual": "Add or correct manually",
+    "will_save": "Confirming all will save to the document:"
   },
   "dossier": {
     "as_of": "As of {date}",

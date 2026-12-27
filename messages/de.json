@@ -270,7 +270,9 @@
     "use_line": "Übernehmen",
     "incomplete": "Unvollständig",
     "scanned": "Dieses PDF ist gescannt und hat keine Textebene: Es kann nicht automatisch gelesen werden. Bitte Werte von Hand erfassen.",
-    "confirm_all": "Alle gültigen Zeilen speichern und bestätigen ({count})"
+    "confirm_all": "Alle gültigen Zeilen speichern und bestätigen ({count})",
+    "manual": "Von Hand erfassen oder korrigieren",
+    "will_save": "Beim Bestätigen aller Zeilen wird im Dokument gespeichert:"
   },
   "dossier": {
     "as_of": "Stand: {date}",
