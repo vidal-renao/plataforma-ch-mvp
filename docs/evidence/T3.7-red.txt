@@ -1,5 +1,5 @@
 
- RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+ RUN  v5.1.2 C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
 
  ❯ tests/unit/indefinite-contracts.test.ts (12 tests | 10 failed) 26ms
    ❯ T3.7 — esquema y validación (3)
@@ -215,7 +215,7 @@ Failed 10/12 subtests
 
 Test Summary Report
 -------------------
-/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/gate0.test.sql (Wstat: 768 (exited 3) Tests: 9 Failed: 7)
+/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/gate0.test.sql (Wstat: 768 (exited 3) Tests: 9 Failed: 7)
   Failed tests:  1-5, 7-8
   Non-zero exit status: 3
   Parse errors: Bad plan.  You planned 12 tests but ran 9.

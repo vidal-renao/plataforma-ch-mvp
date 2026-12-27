@@ -1,12 +1,12 @@
 
- RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+ RUN  v5.1.2 C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
 
  ❯ tests/unit/correction.test.ts (0 test)
 
 ⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
 
  FAIL  tests/unit/correction.test.ts [ tests/unit/correction.test.ts ]
-Error: Cannot find package '@/services/review/correction' imported from C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/correction.test.ts
+Error: Cannot find package '@/services/review/correction' imported from C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/correction.test.ts
  ❯ tests/unit/correction.test.ts:6:1
       4| import { LedgerEntrySchema, type LedgerEntry } from "@/domain/schemas";
       5| import { demo } from "@/lib/demo-data";

@@ -1,5 +1,5 @@
 
- RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+ RUN  v5.1.2 C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
 
  ❯ tests/unit/employment-modality.test.ts (10 tests | 7 failed) 23ms
    ❯ EARS-LEG-002 — empleo temporal frente a empleo directo (10)

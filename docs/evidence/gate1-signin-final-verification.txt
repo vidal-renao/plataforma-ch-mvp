@@ -15,7 +15,7 @@
 > vitest run
 
 
- RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+ RUN  v5.1.2 C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
 
 
  Test Files  36 passed (36)
@@ -31,28 +31,28 @@
 > supabase test db
 
 Connecting to local database...
-/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/abuse_budget.test.sql .... ok
-psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/audit_final.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
-/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/audit_final.test.sql ..... ok
-psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/audit_phase2.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
-/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/audit_phase2.test.sql .... ok
-psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/audit_phase31.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
-/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/audit_phase31.test.sql ... ok
-psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/case_grants.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
-/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/case_grants.test.sql ..... ok
-psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/consent.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
-/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/consent.test.sql ......... ok
-psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/document_links.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
-/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/document_links.test.sql .. ok
-psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/erasure.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
-/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/erasure.test.sql ......... ok
-/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/gate0.test.sql ........... ok
-psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/hardening.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
-/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/hardening.test.sql ....... ok
-psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/rls_isolation.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
-/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/rls_isolation.test.sql ... ok
-psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/verification.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
-/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/verification.test.sql .... ok
+/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/abuse_budget.test.sql .... ok
+psql:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/audit_final.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/audit_final.test.sql ..... ok
+psql:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/audit_phase2.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/audit_phase2.test.sql .... ok
+psql:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/audit_phase31.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/audit_phase31.test.sql ... ok
+psql:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/case_grants.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/case_grants.test.sql ..... ok
+psql:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/consent.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/consent.test.sql ......... ok
+psql:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/document_links.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/document_links.test.sql .. ok
+psql:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/erasure.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/erasure.test.sql ......... ok
+/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/gate0.test.sql ........... ok
+psql:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/hardening.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/hardening.test.sql ....... ok
+psql:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/rls_isolation.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/rls_isolation.test.sql ... ok
+psql:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/verification.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/verification.test.sql .... ok
 All tests successful.
 Files=12, Tests=246,  2 wallclock secs ( 0.13 usr  0.04 sys +  0.20 cusr  0.16 csys =  0.53 CPU)
 Result: PASS
@@ -63,7 +63,7 @@ We recommend updating regularly for new features and bug fixes: https://supabase
 > vitest run -c vitest.rls.config.ts
 
 
- RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+ RUN  v5.1.2 C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
 
 
  Test Files  6 passed (6)

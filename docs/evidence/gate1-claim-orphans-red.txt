@@ -1,5 +1,5 @@
 
- RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+ RUN  v5.1.2 C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
 
  ❯ tests/rls/storage-hygiene.test.ts (10 tests | 5 failed) 10234ms
    ❯ huérfanos: reclamación atómica (M3) (6)

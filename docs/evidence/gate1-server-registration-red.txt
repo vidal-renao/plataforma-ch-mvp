@@ -1,5 +1,5 @@
 
- RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+ RUN  v5.1.2 C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
 
  ❯ tests/rls/server-registration.test.ts (4 tests | 3 failed) 1235ms
    ❯ registro de documentos solo desde el backend (4)

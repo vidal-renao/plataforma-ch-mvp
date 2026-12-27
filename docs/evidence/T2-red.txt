@@ -1,9 +1,9 @@
 Connecting to local database...
-psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/rls_isolation.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
-psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/rls_isolation.test.sql:33: ERROR:  relation "public.ledger_entries" does not exist
+psql:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/rls_isolation.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+psql:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/rls_isolation.test.sql:33: ERROR:  relation "public.ledger_entries" does not exist
 LINE 1: select is((select status from public.ledger_entries where id...
                                       ^
-/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/rls_isolation.test.sql .. 
+/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/rls_isolation.test.sql .. 
 # Failed test 1: "RLS activo en las 4 tablas"
 #         have: 0
 #         want: 4
@@ -39,7 +39,7 @@ Failed 31/31 subtests
 
 Test Summary Report
 -------------------
-/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/rls_isolation.test.sql (Wstat: 768 (exited 3) Tests: 8 Failed: 8)
+/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/rls_isolation.test.sql (Wstat: 768 (exited 3) Tests: 8 Failed: 8)
   Failed tests:  1-8
   Non-zero exit status: 3
   Parse errors: Bad plan.  You planned 31 tests but ran 8.

@@ -15,7 +15,7 @@
 > vitest run
 
 
- RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+ RUN  v5.1.2 C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
 
 
  Test Files  12 passed (12)
@@ -31,16 +31,16 @@
 > supabase test db
 
 Connecting to local database...
-psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/case_grants.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
-/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/case_grants.test.sql .... ok
-psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/erasure.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
-/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/erasure.test.sql ........ ok
-psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/hardening.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
-/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/hardening.test.sql ...... ok
-psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/rls_isolation.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
-/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/rls_isolation.test.sql .. ok
-psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/verification.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
-/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/verification.test.sql ... ok
+psql:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/case_grants.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/case_grants.test.sql .... ok
+psql:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/erasure.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/erasure.test.sql ........ ok
+psql:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/hardening.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/hardening.test.sql ...... ok
+psql:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/rls_isolation.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/rls_isolation.test.sql .. ok
+psql:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/verification.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/verification.test.sql ... ok
 All tests successful.
 Files=5, Tests=156,  1 wallclock secs ( 0.08 usr  0.04 sys +  0.09 cusr  0.05 csys =  0.26 CPU)
 Result: PASS
@@ -51,7 +51,7 @@ We recommend updating regularly for new features and bug fixes: https://supabase
 > vitest run -c vitest.rls.config.ts
 
 
- RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+ RUN  v5.1.2 C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
 
 
  Test Files  4 passed (4)

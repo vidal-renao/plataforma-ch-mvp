@@ -1,5 +1,5 @@
 
- RUN  v3.2.7 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+ RUN  v3.2.7 C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
 
  ✓ tests/unit/schemas.test.ts (17 tests) 29ms
  ✓ tests/unit/period-filter.test.ts (4 tests) 9ms
@@ -12,7 +12,7 @@
 ⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
 
  FAIL  tests/unit/history-ui.test.ts [ tests/unit/history-ui.test.ts ]
-Error: Cannot find module '@/domain/export/dossier' imported from 'C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/history-ui.test.ts'.
+Error: Cannot find module '@/domain/export/dossier' imported from 'C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/history-ui.test.ts'.
 
 - If you rely on tsconfig.json's "paths" to resolve modules, please install "vite-tsconfig-paths" plugin to handle module resolution.
 - Make sure you don't have relative aliases in your Vitest config. Use absolute paths instead. Read more: https://vitest.dev/guide/common-errors

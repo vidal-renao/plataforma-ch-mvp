@@ -1,12 +1,12 @@
 
- RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+ RUN  v5.1.2 C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
 
  ❯ tests/unit/proration.test.ts (0 test)
 
 ⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
 
  FAIL  tests/unit/proration.test.ts [ tests/unit/proration.test.ts ]
-Error: Cannot find package '@/domain/query' imported from C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/proration.test.ts
+Error: Cannot find package '@/domain/query' imported from C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/proration.test.ts
  ❯ tests/unit/proration.test.ts:6:1
       4| import { netQuantities } from "@/domain/ledger/net";
       5| import { filterByAccrualPeriod } from "@/domain/ledger/period";

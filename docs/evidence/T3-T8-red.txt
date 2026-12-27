@@ -1,12 +1,12 @@
 
- RUN  v3.2.7 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+ RUN  v3.2.7 C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
 
  ✓ tests/unit/schemas.test.ts (17 tests) 136ms
 
 ⎯⎯⎯⎯⎯⎯ Failed Suites 6 ⎯⎯⎯⎯⎯⎯⎯
 
  FAIL  tests/unit/concepts.test.ts [ tests/unit/concepts.test.ts ]
-Error: Cannot find module '@/domain/rules/concepts' imported from 'C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/concepts.test.ts'.
+Error: Cannot find module '@/domain/rules/concepts' imported from 'C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/concepts.test.ts'.
 
 - If you rely on tsconfig.json's "paths" to resolve modules, please install "vite-tsconfig-paths" plugin to handle module resolution.
 - Make sure you don't have relative aliases in your Vitest config. Use absolute paths instead. Read more: https://vitest.dev/guide/common-errors
@@ -20,7 +20,7 @@ Error: Cannot find module '@/domain/rules/concepts' imported from 'C:/Users/Admi
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/6]⎯
 
  FAIL  tests/unit/contract-gate.test.ts [ tests/unit/contract-gate.test.ts ]
-Error: Cannot find module '@/domain/rules/contract-gate' imported from 'C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/contract-gate.test.ts'.
+Error: Cannot find module '@/domain/rules/contract-gate' imported from 'C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/contract-gate.test.ts'.
 
 - If you rely on tsconfig.json's "paths" to resolve modules, please install "vite-tsconfig-paths" plugin to handle module resolution.
 - Make sure you don't have relative aliases in your Vitest config. Use absolute paths instead. Read more: https://vitest.dev/guide/common-errors
@@ -34,7 +34,7 @@ Error: Cannot find module '@/domain/rules/contract-gate' imported from 'C:/Users
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/6]⎯
 
  FAIL  tests/unit/normative-guard.test.ts [ tests/unit/normative-guard.test.ts ]
-Error: Cannot find module '@/domain/rules/contract-gate' imported from 'C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/normative-guard.test.ts'.
+Error: Cannot find module '@/domain/rules/contract-gate' imported from 'C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/normative-guard.test.ts'.
 
 - If you rely on tsconfig.json's "paths" to resolve modules, please install "vite-tsconfig-paths" plugin to handle module resolution.
 - Make sure you don't have relative aliases in your Vitest config. Use absolute paths instead. Read more: https://vitest.dev/guide/common-errors
@@ -48,7 +48,7 @@ Error: Cannot find module '@/domain/rules/contract-gate' imported from 'C:/Users
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/6]⎯
 
  FAIL  tests/unit/period-filter.test.ts [ tests/unit/period-filter.test.ts ]
-Error: Cannot find module '@/domain/ledger/net' imported from 'C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/period-filter.test.ts'.
+Error: Cannot find module '@/domain/ledger/net' imported from 'C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/period-filter.test.ts'.
 
 - If you rely on tsconfig.json's "paths" to resolve modules, please install "vite-tsconfig-paths" plugin to handle module resolution.
 - Make sure you don't have relative aliases in your Vitest config. Use absolute paths instead. Read more: https://vitest.dev/guide/common-errors
@@ -62,7 +62,7 @@ Error: Cannot find module '@/domain/ledger/net' imported from 'C:/Users/Admin/Do
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/6]⎯
 
  FAIL  tests/unit/permits.test.ts [ tests/unit/permits.test.ts ]
-Error: Cannot find module '@/domain/rules/permits' imported from 'C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/permits.test.ts'.
+Error: Cannot find module '@/domain/rules/permits' imported from 'C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/permits.test.ts'.
 
 - If you rely on tsconfig.json's "paths" to resolve modules, please install "vite-tsconfig-paths" plugin to handle module resolution.
 - Make sure you don't have relative aliases in your Vitest config. Use absolute paths instead. Read more: https://vitest.dev/guide/common-errors
@@ -76,7 +76,7 @@ Error: Cannot find module '@/domain/rules/permits' imported from 'C:/Users/Admin
 ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/6]⎯
 
  FAIL  tests/unit/storno.test.ts [ tests/unit/storno.test.ts ]
-Error: Cannot find module '@/domain/ledger/net' imported from 'C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/storno.test.ts'.
+Error: Cannot find module '@/domain/ledger/net' imported from 'C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/storno.test.ts'.
 
 - If you rely on tsconfig.json's "paths" to resolve modules, please install "vite-tsconfig-paths" plugin to handle module resolution.
 - Make sure you don't have relative aliases in your Vitest config. Use absolute paths instead. Read more: https://vitest.dev/guide/common-errors

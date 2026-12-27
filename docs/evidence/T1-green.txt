@@ -1,5 +1,5 @@
 
- RUN  v3.2.7 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+ RUN  v3.2.7 C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
 
  ✓ tests/unit/schemas.test.ts (17 tests) 57ms
 

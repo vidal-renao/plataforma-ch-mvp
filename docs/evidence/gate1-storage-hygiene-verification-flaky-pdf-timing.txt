@@ -15,7 +15,7 @@
 > vitest run
 
 
- RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+ RUN  v5.1.2 C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
 
  ❯ tests/unit/audit-phase31.test.ts (12 tests | 1 failed) 17659ms
    ❯ A2 / B9 — el PDF no se bloquea ni admite caracteres invisibles (2)

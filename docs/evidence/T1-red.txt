@@ -1,11 +1,11 @@
 
- RUN  v3.2.7 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+ RUN  v3.2.7 C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
 
 
 ⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
 
  FAIL  tests/unit/schemas.test.ts [ tests/unit/schemas.test.ts ]
-Error: Cannot find module '@/domain/schemas' imported from 'C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/schemas.test.ts'.
+Error: Cannot find module '@/domain/schemas' imported from 'C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/schemas.test.ts'.
 
 - If you rely on tsconfig.json's "paths" to resolve modules, please install "vite-tsconfig-paths" plugin to handle module resolution.
 - Make sure you don't have relative aliases in your Vitest config. Use absolute paths instead. Read more: https://vitest.dev/guide/common-errors

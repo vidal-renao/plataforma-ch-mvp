@@ -1,5 +1,5 @@
 
- RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+ RUN  v5.1.2 C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
 
  ❯ tests/unit/pdf-worker.test.ts (21 tests | 12 failed) 703ms
    ❯ lectura a través del subproceso real (4)

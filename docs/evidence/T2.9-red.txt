@@ -1,12 +1,12 @@
 
- RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+ RUN  v5.1.2 C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
 
  ❯ tests/unit/dossier-pdf.test.ts (0 test)
 
 ⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
 
  FAIL  tests/unit/dossier-pdf.test.ts [ tests/unit/dossier-pdf.test.ts ]
-Error: Cannot find package '@/domain/export/model' imported from C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/dossier-pdf.test.ts
+Error: Cannot find package '@/domain/export/model' imported from C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/dossier-pdf.test.ts
  ❯ tests/unit/dossier-pdf.test.ts:3:1
       1| import { PDFDocument } from "pdf-lib";
       2| import { describe, expect, it } from "vitest";

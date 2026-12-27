@@ -1,12 +1,12 @@
 
- RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+ RUN  v5.1.2 C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
 
  ❯ tests/unit/bulk-confirm.test.ts (0 test)
 
 ⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
 
  FAIL  tests/unit/bulk-confirm.test.ts [ tests/unit/bulk-confirm.test.ts ]
-Error: Cannot find package '@/services/review/bulk' imported from C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/bulk-confirm.test.ts
+Error: Cannot find package '@/services/review/bulk' imported from C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/bulk-confirm.test.ts
  ❯ tests/unit/bulk-confirm.test.ts:5:1
       3| import type { LedgerEntry } from "@/domain/schemas";
       4| import { demo } from "@/lib/demo-data";

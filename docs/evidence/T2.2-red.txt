@@ -1,11 +1,11 @@
 Connecting to local database...
-psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/case_grants.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
-psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/case_grants.test.sql:53: ERROR:  relation "public.case_review_grants" does not exist
+psql:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/case_grants.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+psql:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/case_grants.test.sql:53: ERROR:  relation "public.case_review_grants" does not exist
 LINE 1:  select * from public.case_review_grants 
                        ^
 QUERY:   select * from public.case_review_grants 
 CONTEXT:  PL/pgSQL function is_empty(text,text) line 9 at FOR over EXECUTE statement
-/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/case_grants.test.sql .... 
+/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/case_grants.test.sql .... 
 # Failed test 1: "sin concesión: ningún documento"
 #     Unexpected records:
 #         (10000000-0000-4000-8000-0000000000a1)
@@ -44,32 +44,32 @@ CONTEXT:  PL/pgSQL function is_empty(text,text) line 9 at FOR over EXECUTE state
 #       wanted: 42501
 Dubious, test returned 3 (wstat 768, 0x300)
 Failed 36/36 subtests 
-psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/hardening.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
-/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/hardening.test.sql ...... ok
-psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/rls_isolation.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
-/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/rls_isolation.test.sql .. ok
-psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/verification.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
-psql:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/verification.test.sql:78: ERROR:  relation "public.case_review_grants" does not exist
+psql:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/hardening.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/hardening.test.sql ...... ok
+psql:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/rls_isolation.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/rls_isolation.test.sql .. ok
+psql:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/verification.test.sql:3: NOTICE:  extension "pgtap" already exists, skipping
+psql:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/verification.test.sql:78: ERROR:  relation "public.case_review_grants" does not exist
 LINE 1: insert into public.case_review_grants (user_id, reviewer_id,...
                     ^
-/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/verification.test.sql ... 
+/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/verification.test.sql ... 
 Dubious, test returned 3 (wstat 768, 0x300)
 Failed 20/40 subtests 
 
 Test Summary Report
 -------------------
-/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/case_grants.test.sql  (Wstat: 768 (exited 3) Tests: 11 Failed: 11)
+/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/case_grants.test.sql  (Wstat: 768 (exited 3) Tests: 11 Failed: 11)
   Failed tests:  1-11
   Non-zero exit status: 3
   Parse errors: Bad plan.  You planned 36 tests but ran 11.
-/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/verification.test.sql (Wstat: 768 (exited 3) Tests: 20 Failed: 0)
+/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/verification.test.sql (Wstat: 768 (exited 3) Tests: 20 Failed: 0)
   Non-zero exit status: 3
   Parse errors: Bad plan.  You planned 40 tests but ran 20.
 Files=4, Tests=88,  0 wallclock secs ( 0.05 usr  0.01 sys +  0.06 cusr  0.02 csys =  0.14 CPU)
 Result: FAIL
 error running container: exit 1
 
- RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+ RUN  v5.1.2 C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
 
  ❯ tests/rls/case-grants.test.ts (3 tests | 2 failed) 576ms
    ❯ acceso por caso del reviewer (API real) (3)

@@ -20,7 +20,7 @@ Failed 13/14 subtests
 
 Test Summary Report
 -------------------
-/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/audit_phase31.test.sql (Wstat: 768 (exited 3) Tests: 6 Failed: 5)
+/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/supabase/tests/audit_phase31.test.sql (Wstat: 768 (exited 3) Tests: 6 Failed: 5)
   Failed tests:  1-5
   Non-zero exit status: 3
   Parse errors: Bad plan.  You planned 14 tests but ran 6.

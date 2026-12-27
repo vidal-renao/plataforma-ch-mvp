@@ -1,12 +1,12 @@
 
- RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+ RUN  v5.1.2 C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
 
  ❯ tests/unit/upload-validation.test.ts (0 test)
 
 ⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
 
  FAIL  tests/unit/upload-validation.test.ts [ tests/unit/upload-validation.test.ts ]
-Error: Cannot find package '@/services/ingestion/metadata' imported from C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/upload-validation.test.ts
+Error: Cannot find package '@/services/ingestion/metadata' imported from C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/upload-validation.test.ts
  ❯ tests/unit/upload-validation.test.ts:2:1
       1| import { describe, expect, it } from "vitest";
       2| import { DocumentMetadataSchema } from "@/services/ingestion/metadata";

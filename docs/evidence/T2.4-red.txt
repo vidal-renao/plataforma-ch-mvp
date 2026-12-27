@@ -1,12 +1,12 @@
 
- RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+ RUN  v5.1.2 C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
 
  ❯ tests/unit/auth-guard.test.ts (0 test)
 
 ⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
 
  FAIL  tests/unit/auth-guard.test.ts [ tests/unit/auth-guard.test.ts ]
-Error: Cannot find package '@/lib/supabase/routes' imported from C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/auth-guard.test.ts
+Error: Cannot find package '@/lib/supabase/routes' imported from C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/auth-guard.test.ts
  ❯ tests/unit/auth-guard.test.ts:4:1
       2| import { buildGuidance } from "@/domain/guidance";
       3| import { demo } from "@/lib/demo-data";

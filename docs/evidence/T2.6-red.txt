@@ -1,12 +1,12 @@
 
- RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+ RUN  v5.1.2 C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
 
  ❯ tests/unit/extraction.test.ts (0 test)
 
 ⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
 
  FAIL  tests/unit/extraction.test.ts [ tests/unit/extraction.test.ts ]
-Error: Cannot find package '@/services/extraction/claude' imported from C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/extraction.test.ts
+Error: Cannot find package '@/services/extraction/claude' imported from C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/extraction.test.ts
  ❯ tests/unit/extraction.test.ts:2:1
       1| import { describe, expect, it, vi } from "vitest";
       2| import { claudeExtractor } from "@/services/extraction/claude";

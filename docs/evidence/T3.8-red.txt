@@ -1,12 +1,12 @@
 
- RUN  v5.1.2 C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
+ RUN  v5.1.2 C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp
 
  ❯ tests/unit/swiss-gav-parser.test.ts (0 test)
 
 ⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
 
  FAIL  tests/unit/swiss-gav-parser.test.ts [ tests/unit/swiss-gav-parser.test.ts ]
-Error: Cannot find package '@/services/ingestion/inherit' imported from C:/Users/Admin/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/swiss-gav-parser.test.ts
+Error: Cannot find package '@/services/ingestion/inherit' imported from C:/Users/<usuario>/Documents/VIDAL ECOSYSTEM/plataforma-ch-mvp/tests/unit/swiss-gav-parser.test.ts
  ❯ tests/unit/swiss-gav-parser.test.ts:11:1
       9| import { ExtractionResultSchema, type ExtractionResult } from "@/servi…
      10| import { proposalsFrom } from "@/services/ingestion/auto-propose";
